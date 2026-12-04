@@ -20,7 +20,7 @@ export function PostRow({ post }: { post: Post }) {
   const source = postSourceLink(post);
   const when = post.publishedAt ?? post.scheduledAt;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-sm">
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface shadow-xs px-4 py-3 text-sm">
       <div className="min-w-0 space-y-1">
         <p className="truncate font-medium">
           {PLATFORM_RULES[post.platform].label} · {source.href ? <Link href={source.href} className="hover:underline">{source.label}</Link> : source.label}
@@ -33,12 +33,12 @@ export function PostRow({ post }: { post: Post }) {
               .join(" · ") || "No stats yet"}
           </p>
         )}
-        {post.error && <p className={`text-xs ${post.status === "published" ? "text-amber-300" : "text-red-400"}`}>{post.error}</p>}
+        {post.error && <p className={`text-xs ${post.status === "published" ? "text-warning" : "text-danger"}`}>{post.error}</p>}
       </div>
       <div className="flex items-center gap-3 text-xs text-muted">
         {when && <span>{format(when, "d MMM yyyy, HH:mm")}</span>}
         {post.remoteUrl && (
-          <a href={post.remoteUrl} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">
+          <a href={post.remoteUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
             Open
           </a>
         )}

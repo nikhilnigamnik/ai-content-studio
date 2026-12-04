@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { BackLink } from "@/components/layout/back-link";
+import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { Section } from "@/components/layout/section";
@@ -40,7 +41,7 @@ function loadCampaign(id: string): AdCampaign {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-line p-3">
+    <div className="rounded-lg border border-line bg-subtle p-3">
       <p className="text-xs text-muted">{label}</p>
       <p className="text-lg font-semibold">{value}</p>
     </div>
@@ -52,7 +53,7 @@ function PlanView({ campaign }: { campaign: AdCampaign }) {
   if (!plan) return null;
   return (
     <Section title="Plan">
-      <div className="space-y-4 rounded-lg border border-line p-5 text-sm">
+      <div className="space-y-4 rounded-xl border border-line bg-surface shadow-card p-5 text-sm">
         <p>{plan.summary}</p>
         <p className="text-secondary">
           Objective: {plan.objective} · {campaign.dailyBudget?.toLocaleString()} {campaign.currency}/day for {campaignDays(campaign.startDate, campaign.endDate)} days ·{" "}
@@ -60,7 +61,7 @@ function PlanView({ campaign }: { campaign: AdCampaign }) {
         </p>
         <div className="grid gap-3 md:grid-cols-3">
           {plan.adSets.map((adSet) => (
-            <div key={adSet.name} className="rounded-md bg-surface p-3">
+            <div key={adSet.name} className="rounded-lg bg-subtle p-3">
               <p className="font-medium">
                 {adSet.name} · {Math.round(adSet.budgetShare * 100)}%
               </p>
@@ -80,7 +81,7 @@ function PlanView({ campaign }: { campaign: AdCampaign }) {
           {campaign.platform === "google" && <p className="text-secondary">Keywords: {plan.searchKeywords.join(", ")}</p>}
         </div>
         {plan.risks.length > 0 && (
-          <ul className="list-disc space-y-1 pl-5 text-amber-300">
+          <ul className="list-disc space-y-1 pl-5 text-warning">
             {plan.risks.map((risk) => (
               <li key={risk}>{risk}</li>
             ))}
@@ -113,9 +114,9 @@ async function CampaignDetail({ params }: CampaignPageProps) {
         <Badge status={campaign.status} />
       </header>
       <p className="text-sm whitespace-pre-line text-secondary">{campaign.brief}</p>
-      {campaign.error && <p className="text-sm text-red-400">{campaign.error}</p>}
-      {campaign.status === "planning" && <p className="text-sm text-amber-300">Claude is planning the campaign...</p>}
-      {campaign.status === "creating" && <p className="text-sm text-amber-300">Creating the campaign on the platform (paused)...</p>}
+      {campaign.error && <p className="text-sm text-danger">{campaign.error}</p>}
+      {campaign.status === "planning" && <p className="text-sm text-warning">Claude is planning the campaign...</p>}
+      {campaign.status === "creating" && <p className="text-sm text-warning">Creating the campaign on the platform (paused)...</p>}
 
       <div className="flex flex-wrap gap-2">
         {campaign.status === "draft" && (
@@ -162,7 +163,7 @@ async function CampaignDetail({ params }: CampaignPageProps) {
             <Stat label="Cost per click" value={stats.cpc !== null ? money(stats.cpc) : "-"} />
             <Stat label="Results" value={stats.conversions !== null ? stats.conversions.toLocaleString() : "-"} />
           </div>
-          {campaign.alertSentAt && <p className="text-sm text-amber-300">Spend passed your alert level {formatAgo(campaign.alertSentAt)}.</p>}
+          {campaign.alertSentAt && <p className="text-sm text-warning">Spend passed your alert level {formatAgo(campaign.alertSentAt)}.</p>}
           {campaign.report && <p className="text-sm text-secondary">{campaign.report}</p>}
         </Section>
       )}
@@ -170,7 +171,7 @@ async function CampaignDetail({ params }: CampaignPageProps) {
       {pending.length > 0 && (
         <Section title="Recommendations">
           {pending.map((item) => (
-            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line p-3 text-sm">
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface shadow-xs p-3 text-sm">
               <p>
                 <span className="font-medium">
                   {item.action === "set_daily_budget" ? `Set daily budget to ${money(item.dailyBudget ?? 0)}` : item.action === "pause" ? "Pause the campaign" : "Resume the campaign"}
@@ -193,10 +194,8 @@ async function CampaignDetail({ params }: CampaignPageProps) {
 
 export function CampaignPage({ params }: CampaignPageProps) {
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
-      <Link href={ROUTES.ads} className="text-sm text-secondary hover:text-fg">
-        Back to ads
-      </Link>
+    <main className={PAGE_CLASSES}>
+      <BackLink href={ROUTES.ads} label="Back to ads" />
       <Suspense fallback={<p className="text-sm text-muted">Loading campaign...</p>}>
         <CampaignDetail params={params} />
       </Suspense>

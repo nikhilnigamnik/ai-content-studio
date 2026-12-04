@@ -19,7 +19,7 @@ export function MusicTrackRow({ id, title, details, error }: MusicTrackRowProps)
   const [isRemoving, startRemoving] = useTransition();
 
   return (
-    <li className="space-y-2 rounded-lg border border-line p-3">
+    <li className="space-y-2 rounded-xl border border-line bg-surface shadow-card p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{title}</p>
@@ -38,7 +38,7 @@ export function MusicTrackRow({ id, title, details, error }: MusicTrackRowProps)
         />
       </div>
       <audio src={ROUTES.musicFile(id)} controls preload="none" className="h-8 w-full" />
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
     </li>
   );
 }

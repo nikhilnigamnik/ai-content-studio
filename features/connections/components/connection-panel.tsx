@@ -26,8 +26,8 @@ export function ConnectionPanel({ provider, account, expiresAt, connectHref, red
   }
 
   return (
-    <div className="space-y-2 rounded-md bg-surface p-3 text-sm">
-      <p className={account ? "text-emerald-300" : "text-secondary"}>
+    <div className="space-y-2 rounded-lg border border-line bg-subtle p-3 text-sm">
+      <p className={account ? "text-success" : "text-secondary"}>
         {account ? `Connected: ${account}` : "Not connected"}
         {expiresAt && <span className="text-muted"> · expires {new Date(expiresAt).toLocaleDateString()}</span>}
       </p>
@@ -51,7 +51,7 @@ export function ConnectionPanel({ provider, account, expiresAt, connectHref, red
           </Button>
         )}
       </div>
-      {message && <p className={message.isError ? "text-red-400" : "text-emerald-400"}>{message.text}</p>}
+      {message && <p className={message.isError ? "text-danger" : "text-success"}>{message.text}</p>}
     </div>
   );
 }

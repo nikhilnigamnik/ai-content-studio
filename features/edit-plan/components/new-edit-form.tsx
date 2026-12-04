@@ -49,14 +49,14 @@ export function NewEditForm({ assetId, presetOptions, musicOptions }: NewEditFor
         name="instructions"
         rows={2}
         placeholder="Optional notes for the editor, e.g. open on the DJ, keep the speech at the end"
-        className="w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm placeholder:text-muted"
+        className="w-full rounded-lg border border-line-strong bg-field px-3 py-1.5 text-sm shadow-xs placeholder:text-muted outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15"
       />
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending}>
           {isPending ? "Starting..." : "Create edit"}
         </Button>
-        {state.error && <p className="text-sm text-red-400">{state.error}</p>}
-        {state.success && <p className="text-sm text-emerald-400">Edit queued.</p>}
+        {state.error && <p className="text-sm text-danger">{state.error}</p>}
+        {state.success && <p className="text-sm text-success">Edit queued.</p>}
       </div>
     </form>
   );

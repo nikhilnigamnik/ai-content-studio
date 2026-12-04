@@ -4,20 +4,39 @@
   --font-sans: ui-sans-serif, -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  --color-canvas: #0a0a0b;
-  --color-sidebar: #0e0e10;
-  --color-surface: #111113;
-  --color-surface-hover: #18181b;
-  --color-field: #0f0f11;
-  --color-line: #222226;
-  --color-line-strong: #303036;
-  --color-fg: #ededef;
-  --color-secondary: #a8a8b0;
-  --color-muted: #84848e;
+  --color-canvas: #f3f4f6;
+  --color-sidebar: transparent;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f5f6f8;
+  --color-subtle: #f9fafb;
+  --color-field: #ffffff;
+  --color-line: #e8eaee;
+  --color-line-strong: #d6dae1;
+  --color-fg: #111827;
+  --color-secondary: #4b5563;
+  --color-muted: #6b7280;
+
+  --color-accent: #2557d6;
+  --color-accent-hover: #1d47b3;
+  --color-accent-soft: #edf2fd;
+  --color-accent-fg: #ffffff;
+
+  --color-success: #15803d;
+  --color-success-soft: #ecf8f0;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf5e6;
+  --color-danger: #c2312b;
+  --color-danger-soft: #fdeeed;
+  --color-idle: #9ca3af;
+
+  --shadow-xs: 0 1px 2px rgb(17 24 39 / 0.05);
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 1px 3px rgb(17 24 39 / 0.04);
+  --shadow-panel: 0 1px 2px rgb(17 24 39 / 0.04), 0 8px 24px -12px rgb(17 24 39 / 0.12);
+  --shadow-float: 0 4px 12px -2px rgb(17 24 39 / 0.08), 0 16px 40px -8px rgb(17 24 39 / 0.18);
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -25,5 +44,5 @@ body {
 }
 
 ::selection {
-  background: rgb(255 255 255 / 0.18);
+  background: rgb(37 87 214 / 0.16);
 }

@@ -31,7 +31,7 @@ export async function ThumbnailPanel({ editId, isPortrait }: ThumbnailPanelProps
               <HeadlineEditor thumbnailId={thumbnail.id} headline={thumbnail.headline} />
               <div className="flex flex-wrap gap-2">
                 {!thumbnail.isEnhanced && <ActionButton label="Enhance with AI" action={enhanceThumbnailAction.bind(null, thumbnail.id)} successMessage="Queued" />}
-                {thumbnail.isEnhanced && <span className="text-emerald-400">AI enhanced</span>}
+                {thumbnail.isEnhanced && <span className="text-success">AI enhanced</span>}
                 <ActionButton label="Delete" variant="danger" action={deleteThumbnailAction.bind(null, thumbnail.id)} />
               </div>
             </figcaption>

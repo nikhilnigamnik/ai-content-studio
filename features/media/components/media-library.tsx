@@ -27,7 +27,7 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
   return (
     <ul className="space-y-3">
       {assets.map((asset) => (
-        <li key={asset.id} className="space-y-3 rounded-lg border border-line p-4">
+        <li key={asset.id} className="space-y-3 rounded-xl border border-line bg-surface shadow-card p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="truncate font-medium">{asset.fileName}</p>
@@ -42,7 +42,7 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
               <Badge status={asset.status} />
             </div>
           </div>
-          {asset.error && <p className="text-sm text-red-400">{asset.error}</p>}
+          {asset.error && <p className="text-sm text-danger">{asset.error}</p>}
           {asset.status === "ready" && (
             <InsightsPanel
               insights={asset.insights}

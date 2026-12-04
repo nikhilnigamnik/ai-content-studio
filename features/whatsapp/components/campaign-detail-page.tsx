@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { format } from "date-fns";
 
+import { BackLink } from "@/components/layout/back-link";
+import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { Badge } from "@/components/ui/badge";
@@ -60,10 +61,10 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
         </div>
         <Badge status={campaign.status} />
       </header>
-      {campaign.error && <p className="text-sm text-red-400">{campaign.error}</p>}
+      {campaign.error && <p className="text-sm text-danger">{campaign.error}</p>}
       <div className="grid grid-cols-3 gap-3 md:grid-cols-7">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-md border border-line p-3">
+          <div key={label} className="rounded-lg border border-line bg-subtle p-3">
             <p className="text-xs text-muted">{label}</p>
             <p className="text-lg font-semibold">{value}</p>
           </div>
@@ -84,7 +85,7 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
             <th>Reply</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-900">
+        <tbody className="divide-y divide-line">
           {messages.map(({ message, contact }) => (
             <tr key={message.id}>
               <td className="py-2">
@@ -92,7 +93,7 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
               </td>
               <td>
                 <Badge status={message.status} />
-                {message.error && <span className="ml-2 text-xs text-red-400">{message.error}</span>}
+                {message.error && <span className="ml-2 text-xs text-danger">{message.error}</span>}
               </td>
               <td className="text-secondary">{message.sentAt ? format(message.sentAt, "d MMM HH:mm") : "-"}</td>
               <td className="text-secondary">{message.replyText ?? ""}</td>
@@ -106,10 +107,8 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
 
 export function CampaignDetailPage({ params }: CampaignDetailPageProps) {
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
-      <Link href={ROUTES.whatsapp} className="text-sm text-secondary hover:text-fg">
-        Back to WhatsApp
-      </Link>
+    <main className={PAGE_CLASSES}>
+      <BackLink href={ROUTES.whatsapp} label="Back to WhatsApp" />
       <Suspense fallback={<p className="text-sm text-muted">Loading campaign...</p>}>
         <CampaignDetail params={params} />
       </Suspense>

@@ -20,7 +20,7 @@ interface SettingsFormProps {
 
 const INITIAL_STATE: ActionResult = { success: false };
 const INPUT_CLASSES =
-  "h-8 w-full rounded-md border border-line-strong bg-surface px-2.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-white/40";
+  "h-8 w-full rounded-lg border border-line-strong bg-field px-2.5 text-sm text-fg shadow-xs outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15";
 
 function textValue(value: FieldValue | undefined): string {
   if (Array.isArray(value)) return value.join("\n");
@@ -46,7 +46,7 @@ export function SettingsForm({ sectionId, fields, values, savedSecrets }: Settin
             rows={field.type === "list" ? 3 : 2}
             defaultValue={textValue(value)}
             placeholder={field.placeholder}
-            className="w-full rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg"
+            className="w-full rounded-lg border border-line-strong bg-field px-2.5 py-1.5 text-sm text-fg shadow-xs outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15"
           />
         );
       case "color":
@@ -124,8 +124,8 @@ export function SettingsForm({ sectionId, fields, values, savedSecrets }: Settin
         <Button type="submit" disabled={isSaving}>
           {isSaving ? "Saving..." : "Save"}
         </Button>
-        {state.error && <p className="text-sm text-red-400">{state.error}</p>}
-        {state.success && <p className="text-sm text-emerald-400">Saved.</p>}
+        {state.error && <p className="text-sm text-danger">{state.error}</p>}
+        {state.success && <p className="text-sm text-success">Saved.</p>}
       </div>
     </form>
   );

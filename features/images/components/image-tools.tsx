@@ -146,8 +146,8 @@ export function ImageTools({ imageId, isBusy, brandColor }: ImageToolsProps) {
           },
         ]}
       />
-      {isBusy && <p className="text-sm text-amber-300">Working on the edit...</p>}
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {isBusy && <p className="text-sm text-warning">Working on the edit...</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

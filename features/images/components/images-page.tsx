@@ -21,9 +21,9 @@ async function ImageGrid() {
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       {images.map((image) => (
         <li key={image.id}>
-          <Link href={ROUTES.imageDetail(image.id)} className="block space-y-2 rounded-lg border border-line p-2 hover:border-white/25">
+          <Link href={ROUTES.imageDetail(image.id)} className="block space-y-2 rounded-lg border border-line p-2 bg-surface shadow-card transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-panel">
             {/* eslint-disable-next-line @next/next/no-img-element -- local files served by our own route */}
-            <img src={ROUTES.imageFile(image.id, currentVersion(image).id)} alt={image.title} className="aspect-square w-full rounded bg-surface object-contain" />
+            <img src={ROUTES.imageFile(image.id, currentVersion(image).id)} alt={image.title} className="aspect-square w-full rounded-lg bg-subtle object-contain" />
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="truncate">{image.title}</span>
               {image.status !== "ready" && <Badge status={image.status} />}

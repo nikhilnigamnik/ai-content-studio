@@ -1,10 +1,38 @@
 "use client";
 
+import type { ComponentType } from "react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import {
+  ActivityLogIcon,
+  CalendarIcon,
+  ChatBubbleIcon,
+  GearIcon,
+  ImageIcon,
+  MixerHorizontalIcon,
+  PaperPlaneIcon,
+  TargetIcon,
+  VideoIcon,
+} from "@radix-ui/react-icons";
+
 import { NAV_GROUPS } from "@/config/routes";
-import { APP_NAME } from "@/config/site";
+import { APP_LOCATION_LABEL, APP_NAME } from "@/config/site";
+
+type NavIcon = (typeof NAV_GROUPS)[number]["items"][number]["icon"];
+
+const NAV_ICONS: Record<NavIcon, ComponentType<{ className?: string }>> = {
+  library: VideoIcon,
+  images: ImageIcon,
+  presets: MixerHorizontalIcon,
+  publishing: PaperPlaneIcon,
+  calendar: CalendarIcon,
+  ads: TargetIcon,
+  whatsapp: ChatBubbleIcon,
+  activity: ActivityLogIcon,
+  settings: GearIcon,
+};
 
 function matches(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/" || pathname.startsWith("/edits");
@@ -25,26 +53,33 @@ export function Sidebar() {
 export function SidebarNav({ pathname }: { pathname: string }) {
   const current = activeHref(pathname);
   return (
-    <aside className="sticky top-0 flex h-screen w-52 shrink-0 flex-col border-r border-line bg-sidebar">
-      <Link href="/" className="flex h-14 items-center px-5 text-sm font-semibold tracking-tight text-fg">
-        {APP_NAME}
+    <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col bg-sidebar px-3 py-4">
+      <Link href="/" className="mb-6 flex items-center gap-2.5 px-2">
+        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-lg bg-fg text-xs font-semibold text-surface">
+          {APP_NAME.charAt(0)}
+        </span>
+        <span className="text-sm font-semibold tracking-tight text-fg">{APP_NAME}</span>
       </Link>
-      <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
+      <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto">
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="space-y-1">
-            <p className="px-2 text-xs text-muted">{group.label}</p>
+            <p className="px-2 pb-1 text-xs font-medium text-muted">{group.label}</p>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const isCurrent = item.href === current;
+                const Icon = NAV_ICONS[item.icon];
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       aria-current={isCurrent ? "page" : undefined}
-                      className={`block rounded-md px-2 py-1.5 text-sm transition-colors ${
-                        isCurrent ? "bg-surface-hover text-fg" : "text-secondary hover:bg-surface hover:text-fg"
+                      className={`flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors ${
+                        isCurrent
+                          ? "bg-surface font-medium text-fg shadow-card ring-1 ring-line"
+                          : "text-secondary hover:bg-fg/5 hover:text-fg"
                       }`}
                     >
+                      <Icon className={`size-4 shrink-0 ${isCurrent ? "text-accent" : "text-muted"}`} />
                       {item.label}
                     </Link>
                   </li>
@@ -54,6 +89,10 @@ export function SidebarNav({ pathname }: { pathname: string }) {
           </div>
         ))}
       </nav>
+      <p className="flex items-center gap-2 px-2 pt-4 text-xs text-muted">
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
+        {APP_LOCATION_LABEL}
+      </p>
     </aside>
   );
 }

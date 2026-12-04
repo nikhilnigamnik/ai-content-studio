@@ -20,9 +20,9 @@ interface ShotRowProps {
 }
 
 const NUDGE_SEC = 0.5;
-const INPUT_CLASSES = "w-20 rounded border border-line-strong bg-surface px-2 py-1 text-sm text-fg";
+const INPUT_CLASSES = "w-20 rounded-md border border-line-strong bg-field px-2 py-1 text-sm text-fg shadow-xs outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15";
 const ICON_BUTTON_CLASSES =
-  "rounded border border-line-strong px-2 py-1 text-xs text-secondary hover:bg-surface-hover disabled:opacity-40";
+  "rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-secondary shadow-xs hover:bg-surface-hover disabled:opacity-40";
 
 // Tailwind cannot generate arbitrary positions at runtime, so the preview uses thirds
 function focusClass(focusX: number): string {
@@ -47,7 +47,7 @@ export function ShotRow(props: ShotRowProps) {
   const frameTime = clip.sourceStart + clip.duration / 2;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-line p-2">
+    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-2 shadow-xs">
       {/* eslint-disable-next-line @next/next/no-img-element -- local frames served by our own route */}
       <img
         src={ROUTES.assetFrame(props.assetId, frameTime)}

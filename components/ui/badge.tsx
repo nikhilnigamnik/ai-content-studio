@@ -2,28 +2,36 @@ interface BadgeProps {
   status: string;
 }
 
-const STATUS_DOTS: Record<string, string> = {
-  ready: "bg-emerald-400",
-  done: "bg-emerald-400",
-  published: "bg-emerald-400",
-  active: "bg-emerald-400",
-  delivered: "bg-emerald-400",
-  read: "bg-emerald-400",
-  failed: "bg-red-400",
-  draft: "bg-neutral-500",
-  queued: "bg-neutral-500",
-  paused: "bg-neutral-500",
-  skipped: "bg-neutral-500",
-  completed: "bg-neutral-500",
+type Tone = "success" | "danger" | "idle" | "working";
+
+const STATUS_TONES: Record<string, Tone> = {
+  ready: "success",
+  done: "success",
+  published: "success",
+  active: "success",
+  delivered: "success",
+  read: "success",
+  failed: "danger",
+  draft: "idle",
+  queued: "idle",
+  paused: "idle",
+  skipped: "idle",
+  completed: "idle",
 };
 
-const ACTIVE_DOT = "bg-amber-400";
+const TONE_CLASSES: Record<Tone, { pill: string; dot: string }> = {
+  success: { pill: "bg-success-soft text-success", dot: "bg-success" },
+  danger: { pill: "bg-danger-soft text-danger", dot: "bg-danger" },
+  idle: { pill: "bg-surface-hover text-secondary", dot: "bg-idle" },
+  working: { pill: "bg-warning-soft text-warning", dot: "bg-warning" },
+};
 
 export function Badge({ status }: BadgeProps) {
+  const tone = TONE_CLASSES[STATUS_TONES[status] ?? "working"];
   const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs text-secondary">
-      <span aria-hidden="true" className={`size-1.5 rounded-full ${STATUS_DOTS[status] ?? ACTIVE_DOT}`} />
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${tone.pill}`}>
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${tone.dot}`} />
       {label}
     </span>
   );

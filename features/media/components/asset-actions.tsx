@@ -44,7 +44,7 @@ export function AssetActions({ assetId, fileName, isFailed, isBusy }: AssetActio
           </Button>
         }
       />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

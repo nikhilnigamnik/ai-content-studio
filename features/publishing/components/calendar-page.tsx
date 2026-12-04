@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import { addDays, addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isValid, parse, startOfMonth, startOfWeek } from "date-fns";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PLATFORM_RULES } from "@/config/platforms";
 import { buttonClasses } from "@/components/ui/button";
+import { CARD_CLASSES } from "@/components/ui/card";
 import { ROUTES } from "@/config/routes";
 
 import { postSourceLink } from "../labels";
@@ -15,11 +17,11 @@ import { listPostsBetween } from "../service";
 
 const MONTH_PARAM = "yyyy-MM";
 const STATUS_DOTS: Record<string, string> = {
-  draft: "bg-neutral-500",
-  scheduled: "bg-sky-400",
-  publishing: "bg-amber-400",
-  published: "bg-emerald-400",
-  failed: "bg-red-400",
+  draft: "bg-idle",
+  scheduled: "bg-accent",
+  publishing: "bg-warning",
+  published: "bg-success",
+  failed: "bg-danger",
 };
 
 interface CalendarPageProps {
@@ -35,28 +37,37 @@ async function CalendarGrid({ searchParams }: CalendarPageProps) {
   const gridEnd = endOfWeek(endOfMonth(current), { weekStartsOn: 1 });
   const posts = listPostsBetween(gridStart, addDays(gridEnd, 1));
   const days = eachDayOfInterval({ start: gridStart, end: gridEnd });
-  const navLink = (offset: number, label: string) => (
-    <Link href={`${ROUTES.calendar}?month=${format(addMonths(current, offset), MONTH_PARAM)}`} className={buttonClasses("secondary")}>
-      {label}
-    </Link>
-  );
+  const monthHref = (date: Date) => `${ROUTES.calendar}?month=${format(date, MONTH_PARAM)}`;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        {navLink(-1, "Previous")}
-        <h2 className="min-w-40 text-center font-medium">{format(current, "MMMM yyyy")}</h2>
-        {navLink(1, "Next")}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold tracking-tight">{format(current, "MMMM yyyy")}</h2>
+        <div className="flex items-center gap-1.5">
+          <Link href={monthHref(new Date())} className={buttonClasses("secondary")}>
+            Today
+          </Link>
+          <Link href={monthHref(addMonths(current, -1))} aria-label="Previous month" className={`${buttonClasses("secondary")} w-8 px-0`}>
+            <ChevronLeftIcon className="size-4" />
+          </Link>
+          <Link href={monthHref(addMonths(current, 1))} aria-label="Next month" className={`${buttonClasses("secondary")} w-8 px-0`}>
+            <ChevronRightIcon className="size-4" />
+          </Link>
+        </div>
       </div>
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-line bg-surface-hover text-xs">
+      <div className={`grid grid-cols-7 gap-px overflow-hidden bg-line text-xs ${CARD_CLASSES}`}>
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
-          <div key={day} className="bg-canvas px-2 py-1 text-muted">
+          <div key={day} className="bg-subtle px-2.5 py-2 font-medium text-muted">
             {day}
           </div>
         ))}
         {days.map((day) => (
-          <div key={day.toISOString()} className={`min-h-28 space-y-1 bg-canvas p-2 ${isSameMonth(day, current) ? "" : "opacity-40"}`}>
-            <p className={isSameDay(day, new Date()) ? "font-semibold text-white" : "text-muted"}>{format(day, "d")}</p>
+          <div key={day.toISOString()} className={`min-h-28 space-y-1 p-2 ${isSameMonth(day, current) ? "bg-surface" : "bg-subtle text-idle"}`}>
+            <p
+              className={`flex size-6 items-center justify-center rounded-full ${isSameDay(day, new Date()) ? "bg-accent font-semibold text-accent-fg" : "text-muted"}`}
+            >
+              {format(day, "d")}
+            </p>
             {posts
               .filter((post) => post.scheduledAt && isSameDay(post.scheduledAt, day))
               .map((post) => {
@@ -68,11 +79,11 @@ async function CalendarGrid({ searchParams }: CalendarPageProps) {
                   </span>
                 );
                 return source.href ? (
-                  <Link key={post.id} href={source.href} title={source.label} className="block rounded bg-surface px-1.5 py-1 hover:bg-surface-hover">
+                  <Link key={post.id} href={source.href} title={source.label} className="block rounded-md border border-line bg-surface px-1.5 py-1 text-secondary shadow-xs hover:border-line-strong hover:text-fg">
                     {content}
                   </Link>
                 ) : (
-                  <div key={post.id} className="rounded bg-surface px-1.5 py-1">
+                  <div key={post.id} className="rounded-md border border-line bg-surface px-1.5 py-1 text-secondary shadow-xs">
                     {content}
                   </div>
                 );

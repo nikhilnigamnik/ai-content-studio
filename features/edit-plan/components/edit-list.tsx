@@ -25,7 +25,7 @@ export function EditList({ edits, assets, presetLabels }: EditListProps) {
       {edits.map((edit) => {
         const format = EXPORT_FORMATS[edit.formatId as ExportFormatId];
         return (
-          <li key={edit.id} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3">
+          <li key={edit.id} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <Link href={ROUTES.editDetail(edit.id)} className="block truncate text-sm font-medium hover:underline">
@@ -43,7 +43,7 @@ export function EditList({ edits, assets, presetLabels }: EditListProps) {
                 src={ROUTES.renderFile(edit.id, edit.updatedAt.getTime())}
                 controls
                 preload="metadata"
-                className="aspect-[4/5] w-full rounded-md bg-black object-contain"
+                className="aspect-[4/5] w-full rounded-lg bg-black object-contain"
               />
             )}
             {edit.plan && (
@@ -51,7 +51,7 @@ export function EditList({ edits, assets, presetLabels }: EditListProps) {
                 {formatDuration(edit.plan.durationSec)} · {edit.plan.clips.length} shots · {edit.plan.summary}
               </p>
             )}
-            {edit.error && <p className="line-clamp-4 text-xs text-red-400" title={edit.error}>{edit.error}</p>}
+            {edit.error && <p className="line-clamp-4 text-xs text-danger" title={edit.error}>{edit.error}</p>}
           </li>
         );
       })}

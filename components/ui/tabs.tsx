@@ -24,7 +24,7 @@ export function Tabs({ items, defaultValue, ariaLabel }: TabsProps) {
           <TabsPrimitive.Trigger
             key={item.value}
             value={item.value}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-secondary outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-white/40 data-[state=active]:border-white data-[state=active]:text-white"
+            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-secondary outline-none hover:text-fg focus-visible:ring-3 focus-visible:ring-accent/25 data-[state=active]:border-accent data-[state=active]:font-medium data-[state=active]:text-fg"
           >
             {item.label}
           </TabsPrimitive.Trigger>

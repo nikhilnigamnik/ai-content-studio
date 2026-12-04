@@ -65,7 +65,7 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
           disabled={isDisabled}
           placeholder="None"
           onChange={(event) => setHookText(event.target.value)}
-          className="mt-1 block w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm text-fg"
+          className="mt-1 block w-full rounded-lg border border-line-strong bg-field px-3 py-1.5 text-sm text-fg shadow-xs outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15"
         />
       </label>
       <ul className="space-y-2">
@@ -104,7 +104,7 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
           {clips.length} shots · {formatDuration(total)} · manual changes are not snapped to the beat
         </p>
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

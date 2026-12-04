@@ -5,6 +5,7 @@ import { connection } from "next/server";
 
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
+import { EmptyState } from "@/components/common/empty-state";
 import { PageContainer } from "@/components/layout/page-container";
 import { Section } from "@/components/layout/section";
 import { buttonClasses } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import { getPerformanceReport } from "../stats";
 import { PostRow } from "./post-row";
 
 function PostList({ posts, empty }: { posts: Post[]; empty: string }) {
-  if (posts.length === 0) return <p className="text-sm text-muted">{empty}</p>;
+  if (posts.length === 0) return <EmptyState title={empty} />;
   return (
     <ul className="space-y-2">
       {posts.map((post) => (
@@ -50,24 +51,24 @@ async function PublishQueue() {
   return (
     <div className="space-y-10">
       <AutoRefresh isActive={posts.some((post) => post.status === "publishing")} />
-      <Section title="Queue">
-        <PostList posts={queue} empty="Nothing scheduled. Write posts from a finished edit or an image." />
+      <Section title="Queue" description="Write posts from a finished edit or an image.">
+        <PostList posts={queue} empty="Nothing scheduled" />
       </Section>
       <Section title="Needs attention">
-        <PostList posts={posts.filter((post) => post.status === "failed")} empty="No failed posts." />
+        <PostList posts={posts.filter((post) => post.status === "failed")} empty="No failed posts" />
       </Section>
       <Section title="Drafts">
-        <PostList posts={posts.filter((post) => post.status === "draft")} empty="No drafts." />
+        <PostList posts={posts.filter((post) => post.status === "draft")} empty="No drafts" />
       </Section>
       <Section
         title="Published"
         actions={<ActionButton label="Refresh stats" action={refreshStatsAction} successMessage="Queued" />}
       >
-        <PostList posts={posts.filter((post) => post.status === "published")} empty="Nothing published yet." />
+        <PostList posts={posts.filter((post) => post.status === "published")} empty="Nothing published yet" />
       </Section>
       <Section title="Performance" actions={<ActionButton label="Analyse with Claude" action={performanceReportAction} successMessage="Queued. Refresh in a minute." />}>
         {report ? (
-          <div className="space-y-4 rounded-lg border border-line p-5">
+          <div className="space-y-4 rounded-xl border border-line bg-surface p-5 shadow-card">
             <p className="font-medium">{report.headline}</p>
             <ReportList title="What worked" items={report.whatWorked} />
             <ReportList title="What did not" items={report.whatDidNot} />
@@ -76,7 +77,7 @@ async function PublishQueue() {
             <p className="text-xs text-muted">Written {formatAgo(new Date(report.createdAt))}</p>
           </div>
         ) : (
-          <p className="text-sm text-muted">After a few posts have stats, Claude can compare them and suggest what to post next.</p>
+          <EmptyState title="No report yet" description="After a few posts have stats, Claude can compare them and suggest what to post next." />
         )}
       </Section>
     </div>

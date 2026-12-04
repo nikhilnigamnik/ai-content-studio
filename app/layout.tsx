@@ -19,7 +19,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<SidebarNav pathname="" />}>
           <Sidebar />
         </Suspense>
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1 py-2 pr-2">
+          <div className="min-h-[calc(100vh-1rem)] rounded-xl border border-line bg-surface shadow-panel">{children}</div>
+        </div>
       </body>
     </html>
   );

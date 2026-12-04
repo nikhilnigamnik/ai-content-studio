@@ -27,9 +27,9 @@ export function PathImportForm({ action, placeholder, noun, children }: PathImpo
         </Button>
         {children}
       </form>
-      {state.error && <p className="text-sm text-red-400">{state.error}</p>}
+      {state.error && <p className="text-sm text-danger">{state.error}</p>}
       {state.success && (
-        <p className="text-sm text-emerald-400">
+        <p className="text-sm text-success">
           {state.data === 0 ? "Already in the library." : `Imported ${state.data} ${noun.toLowerCase()} file(s).`}
         </p>
       )}

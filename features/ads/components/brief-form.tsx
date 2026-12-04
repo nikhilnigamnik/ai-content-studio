@@ -32,7 +32,7 @@ export function BriefForm({ creativeOptions, currency, maxCampaignBudget, defaul
   }, [state, router]);
 
   return (
-    <form action={formAction} className="grid gap-4 rounded-lg border border-line p-5 md:grid-cols-2">
+    <form action={formAction} className="grid gap-4 rounded-xl border border-line bg-surface shadow-card p-5 md:grid-cols-2">
       <FormField label="Platform" htmlFor="platform">
         <Select id="platform" name="platform" ariaLabel="Platform" defaultValue="meta" options={AD_PLATFORMS.map((platform) => ({ value: platform, label: AD_PLATFORM_LABELS[platform] }))} />
       </FormField>
@@ -66,7 +66,7 @@ export function BriefForm({ creativeOptions, currency, maxCampaignBudget, defaul
         </Button>
         <p className="text-xs text-muted">Claude drafts the campaign. Nothing is created on the ad platform until you approve it, and it starts paused.</p>
       </div>
-      {state.error && <p className="text-sm text-red-400 md:col-span-2">{state.error}</p>}
+      {state.error && <p className="text-sm text-danger md:col-span-2">{state.error}</p>}
     </form>
   );
 }

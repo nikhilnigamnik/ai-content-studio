@@ -47,7 +47,7 @@ export function PostEditor({ post, thumbnails }: PostEditorProps) {
   }
 
   return (
-    <article className="space-y-3 rounded-lg border border-line p-4">
+    <article className="space-y-3 rounded-xl border border-line bg-surface shadow-card p-4">
       <header className="flex items-center justify-between gap-3">
         <h3 className="font-medium">{rules.label}</h3>
         <div className="flex items-center gap-2 text-xs text-muted">
@@ -80,9 +80,9 @@ export function PostEditor({ post, thumbnails }: PostEditorProps) {
         </FormField>
       )}
 
-      {post.error && <p className={`text-sm ${post.status === "published" ? "text-amber-300" : "text-red-400"}`}>{post.error}</p>}
+      {post.error && <p className={`text-sm ${post.status === "published" ? "text-warning" : "text-danger"}`}>{post.error}</p>}
       {post.remoteUrl && (
-        <a href={post.remoteUrl} target="_blank" rel="noreferrer" className="text-sm text-sky-400 hover:underline">
+        <a href={post.remoteUrl} target="_blank" rel="noreferrer" className="text-sm text-accent hover:underline">
           View on {rules.label}
         </a>
       )}

@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { BackLink } from "@/components/layout/back-link";
+import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { Badge } from "@/components/ui/badge";
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
@@ -60,10 +61,10 @@ async function EditDetail({ params }: EditDetailPageProps) {
               key={edit.updatedAt.getTime()}
               src={ROUTES.renderFile(edit.id, edit.updatedAt.getTime())}
               controls
-              className={`w-full rounded bg-black ${isPortrait ? "max-h-[70vh]" : ""}`}
+              className={`w-full rounded-lg bg-black ${isPortrait ? "max-h-[70vh]" : ""}`}
             />
           ) : (
-            <div className="flex aspect-[9/16] w-full items-center justify-center rounded bg-surface text-sm text-muted">
+            <div className="flex aspect-[9/16] w-full items-center justify-center rounded-lg bg-subtle text-sm text-muted">
               {isBusy ? `${edit.status === "planning" ? "Planning" : "Rendering"}...` : "No video"}
             </div>
           )}
@@ -72,7 +73,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
               {formatDuration(edit.plan.durationSec)} · {edit.plan.summary}
             </p>
           )}
-          {edit.error && <p className="text-sm text-red-400">{edit.error}</p>}
+          {edit.error && <p className="text-sm text-danger">{edit.error}</p>}
           <EditActions
             editId={edit.id}
             instructions={edit.instructions}
@@ -114,10 +115,8 @@ async function EditDetail({ params }: EditDetailPageProps) {
 
 export function EditDetailPage({ params }: EditDetailPageProps) {
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
-      <Link href={ROUTES.home} className="text-sm text-secondary hover:text-fg">
-        Back to library
-      </Link>
+    <main className={PAGE_CLASSES}>
+      <BackLink href={ROUTES.home} label="Back to library" />
       <Suspense fallback={<p className="text-sm text-muted">Loading edit...</p>}>
         <EditDetail params={params} />
       </Suspense>

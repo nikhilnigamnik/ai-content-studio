@@ -34,7 +34,7 @@ function SectionCard({
 }) {
   const values = getAtPath(getSettings(section.settingsKey), section.path) as Record<string, FieldValue>;
   return (
-    <section className="space-y-4 rounded-lg border border-line p-5">
+    <section className="space-y-4 rounded-xl border border-line bg-surface shadow-card p-5">
       <div>
         <h2 className="font-medium">{section.title}</h2>
         <p className="text-sm text-muted">{section.description}</p>

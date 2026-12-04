@@ -49,7 +49,7 @@ export function ActionButton({ label, pendingLabel, variant = "secondary", isDis
   return (
     <span className="inline-flex flex-col gap-1">
       {confirm ? <ConfirmDialog trigger={button} title={confirm.title} description={confirm.description} confirmLabel={confirm.confirmLabel} onConfirm={run} /> : button}
-      {message && <span className={`text-xs ${message.isError ? "text-red-400" : "text-emerald-400"}`}>{message.text}</span>}
+      {message && <span className={`text-xs ${message.isError ? "text-danger" : "text-success"}`}>{message.text}</span>}
     </span>
   );
 }

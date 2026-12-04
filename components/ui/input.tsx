@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 export const FIELD_CLASSES =
-  "w-full rounded-md border border-line-strong bg-field px-3 text-sm text-fg placeholder:text-muted/70 outline-none transition-colors hover:border-white/20 focus:border-white/40 disabled:opacity-50";
+  "w-full rounded-lg border border-line-strong bg-field px-3 text-sm text-fg shadow-xs placeholder:text-muted/80 outline-none transition-[border-color,box-shadow] hover:border-idle focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-subtle disabled:opacity-60";
 
 export function Input({ className = "", ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`h-8 ${FIELD_CLASSES} ${className}`} {...props} />;

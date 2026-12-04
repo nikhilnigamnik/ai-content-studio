@@ -20,6 +20,28 @@ export const JOB_TYPES = [
   "maintenance",
 ] as const;
 
+export const JOB_LABELS: Record<(typeof JOB_TYPES)[number], string> = {
+  ingest: "Read file details",
+  proxy: "Make preview copy",
+  analyze: "Analyse footage",
+  insights: "Claude content insights",
+  beats: "Detect beats",
+  plan: "Claude edit plan",
+  render: "Render video",
+  publish: "Publish post",
+  thumbnails: "Make thumbnails",
+  imageEdit: "Edit image",
+  imageInsights: "Claude image insights",
+  adPlan: "Claude ad plan",
+  adCreate: "Create ad campaign",
+  adSync: "Sync ad stats",
+  waSync: "Sync WhatsApp templates",
+  waSend: "Send WhatsApp messages",
+  statsRefresh: "Refresh post stats",
+  performanceReport: "Performance report",
+  maintenance: "Daily maintenance",
+};
+
 export const JOB_POLL_INTERVAL_MS = 2000;
 export const INBOX_SCAN_INTERVAL_MS = 15000;
 export const DEFAULT_MAX_ATTEMPTS = 3;

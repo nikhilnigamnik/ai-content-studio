@@ -19,8 +19,8 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, onCon
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/70" />
-        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-lg border border-line bg-canvas p-6 shadow-2xl outline-none">
+        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-fg/25 backdrop-blur-[2px]" />
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-float outline-none">
           <AlertDialog.Title className="text-base font-semibold">{title}</AlertDialog.Title>
           <AlertDialog.Description className="text-sm text-secondary">{description}</AlertDialog.Description>
           <div className="flex justify-end gap-2">

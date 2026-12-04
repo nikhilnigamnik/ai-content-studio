@@ -26,25 +26,25 @@ export const NAV_GROUPS = [
   {
     label: "Create",
     items: [
-      { href: "/", label: "Library" },
-      { href: "/images", label: "Images" },
-      { href: "/presets", label: "Presets" },
+      { href: "/", label: "Library", icon: "library" },
+      { href: "/images", label: "Images", icon: "images" },
+      { href: "/presets", label: "Presets", icon: "presets" },
     ],
   },
   {
     label: "Distribute",
     items: [
-      { href: "/publish", label: "Publishing" },
-      { href: "/publish/calendar", label: "Calendar" },
-      { href: "/ads", label: "Ads" },
-      { href: "/whatsapp", label: "WhatsApp" },
+      { href: "/publish", label: "Publishing", icon: "publishing" },
+      { href: "/publish/calendar", label: "Calendar", icon: "calendar" },
+      { href: "/ads", label: "Ads", icon: "ads" },
+      { href: "/whatsapp", label: "WhatsApp", icon: "whatsapp" },
     ],
   },
   {
     label: "Studio",
     items: [
-      { href: "/activity", label: "Activity" },
-      { href: "/settings", label: "Settings" },
+      { href: "/activity", label: "Activity", icon: "activity" },
+      { href: "/settings", label: "Settings", icon: "settings" },
     ],
   },
 ] as const;

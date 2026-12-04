@@ -19,6 +19,7 @@ Done:
 - Storage: free space and usage panel, clear cache, remove a video with everything made from it, retry a failed video, disk-space guard before proxy and render jobs, clear error when a source file or drive is missing
 - `pnpm studio` runs the dashboard and worker together after a build
 - Form controls use Radix UI (Select, Slider, Dialog, AlertDialog, Label) wrapped in `components/ui` and `components/common`
+- Light theme with a floating page panel, icon sidebar, one blue accent and tinted status badges (`docs/decisions/2026-12-04-ui-system.md`)
 
 Verified:
 - Unit tests for plan normalisation, captions and the FFmpeg command builder

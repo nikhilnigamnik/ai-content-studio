@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon } from "@radix-ui/react-icons";
 import { Checkbox as RadixCheckbox, Label } from "radix-ui";
 
 interface CheckboxProps {
@@ -22,9 +23,11 @@ export function Checkbox({ id, label, name, isChecked, defaultChecked, isDisable
         defaultChecked={defaultChecked}
         disabled={isDisabled}
         onCheckedChange={(state) => onCheckedChange?.(state === true)}
-        className="flex size-4 shrink-0 items-center justify-center rounded border border-white/25 bg-surface data-[state=checked]:border-white data-[state=checked]:bg-white disabled:opacity-50"
+        className="flex size-4 shrink-0 items-center justify-center rounded border border-line-strong bg-surface shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-accent/25 data-[state=checked]:border-accent data-[state=checked]:bg-accent disabled:opacity-50"
       >
-        <RadixCheckbox.Indicator className="size-2 rounded-sm bg-canvas" />
+        <RadixCheckbox.Indicator className="text-accent-fg">
+          <CheckIcon className="size-3.5" />
+        </RadixCheckbox.Indicator>
       </RadixCheckbox.Root>
       <Label.Root htmlFor={id} className="text-sm text-secondary">
         {label}

@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { BackLink } from "@/components/layout/back-link";
+import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { ROUTES } from "@/config/routes";
@@ -48,12 +49,12 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
         <div className="space-y-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- local files served by our own route */}
           <img src={ROUTES.imageFile(image.id, version.id)} alt={image.title} className="max-h-[70vh] w-full rounded bg-[repeating-conic-gradient(#262626_0_25%,#171717_0_50%)] bg-[length:24px_24px] object-contain" />
-          {image.error && <p className="text-sm text-red-400">{image.error}</p>}
+          {image.error && <p className="text-sm text-danger">{image.error}</p>}
           <ol className="flex gap-2 overflow-x-auto">
             {image.versions.map((item, index) => (
               <li key={item.id} className="w-24 shrink-0 space-y-1 text-xs text-muted" title={item.prompt ?? item.operation}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- local files served by our own route */}
-                <img src={ROUTES.imageFile(image.id, item.id)} alt={`Version ${index + 1}`} className={`aspect-square w-24 rounded object-cover ${item.id === version.id ? "ring-2 ring-white" : ""}`} />
+                <img src={ROUTES.imageFile(image.id, item.id)} alt={`Version ${index + 1}`} className={`aspect-square w-24 rounded object-cover ${item.id === version.id ? "ring-2 ring-accent ring-offset-2" : ""}`} />
                 <p className="truncate">{item.operation}</p>
               </li>
             ))}
@@ -86,10 +87,8 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
 
 export function ImageDetailPage({ params }: ImageDetailPageProps) {
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
-      <Link href={ROUTES.images} className="text-sm text-secondary hover:text-fg">
-        Back to images
-      </Link>
+    <main className={PAGE_CLASSES}>
+      <BackLink href={ROUTES.images} label="Back to images" />
       <Suspense fallback={<p className="text-sm text-muted">Loading image...</p>}>
         <ImageDetail params={params} />
       </Suspense>

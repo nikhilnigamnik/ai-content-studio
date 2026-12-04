@@ -51,13 +51,13 @@ export function InsightsPanel({ insights, error, isWorking, musicId, isDefaultOp
   const music = musicSummary(musicId);
 
   return (
-    <Collapsible.Root defaultOpen={isDefaultOpen} className="rounded-md border border-line">
+    <Collapsible.Root defaultOpen={isDefaultOpen} className="rounded-xl border border-line bg-surface shadow-card">
       <Collapsible.Trigger className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-surface-hover data-[state=open]:border-b data-[state=open]:border-line">
         <span className="text-fg">AI insights</span>
         <span className="truncate text-xs text-muted">{statusLabel(insights, error, isWorking)}</span>
       </Collapsible.Trigger>
       <Collapsible.Content className="space-y-4 p-3">
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
         {insights && (
           <>
             <p className="text-sm leading-relaxed text-fg">{insights.summary}</p>

@@ -16,7 +16,7 @@ async function ActivityList() {
   if (entries.length === 0) return <EmptyState title="No activity yet" description="Posts, ads, messages and connection changes are listed here." />;
 
   return (
-    <ul className="divide-y divide-neutral-900 rounded-lg border border-line">
+    <ul className="divide-y divide-line rounded-xl border border-line bg-surface shadow-card">
       {entries.map((entry) => (
         <li key={entry.id} className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[8rem_6rem_1fr]">
           <span className="text-muted">{formatAgo(entry.createdAt)}</span>

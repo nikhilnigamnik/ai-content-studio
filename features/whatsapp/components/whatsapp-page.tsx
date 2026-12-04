@@ -65,7 +65,7 @@ async function WhatsappContent() {
               const counts = campaignCounts(campaign.id);
               return (
                 <li key={campaign.id}>
-                  <Link href={ROUTES.whatsappCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-sm hover:border-white/25">
+                  <Link href={ROUTES.whatsappCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface shadow-xs px-4 py-3 text-sm bg-surface shadow-card transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-panel">
                     <span className="font-medium">{campaign.name}</span>
                     <span className="flex items-center gap-3 text-xs text-muted">
                       <span>
@@ -100,13 +100,13 @@ async function WhatsappContent() {
               <th />
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-900">
+          <tbody className="divide-y divide-line">
             {contacts.slice(0, CONTACTS_SHOWN).map((contact) => (
               <tr key={contact.id}>
                 <td className="py-2">{contact.name ?? "-"}</td>
                 <td>+{contact.phone}</td>
                 <td className="text-secondary">{contact.tags.join(", ")}</td>
-                <td>{contact.optedOutAt ? <span className="text-red-400">opted out</span> : contact.isOptedIn ? <span className="text-emerald-400">opted in</span> : <span className="text-muted">no consent</span>}</td>
+                <td>{contact.optedOutAt ? <span className="text-danger">opted out</span> : contact.isOptedIn ? <span className="text-success">opted in</span> : <span className="text-muted">no consent</span>}</td>
                 <td className="space-x-2 text-right">
                   <ActionButton label={contact.isOptedIn ? "Opt out" : "Mark opted in"} action={setOptInAction.bind(null, contact.id, !contact.isOptedIn)} />
                   <ActionButton label="Delete" variant="danger" action={deleteContactAction.bind(null, contact.id)} />

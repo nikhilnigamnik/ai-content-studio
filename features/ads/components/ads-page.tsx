@@ -39,7 +39,7 @@ async function AdsContent() {
           <ul className="space-y-2">
             {campaigns.map((campaign) => (
               <li key={campaign.id}>
-                <Link href={ROUTES.adCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-sm hover:border-white/25">
+                <Link href={ROUTES.adCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface shadow-xs px-4 py-3 text-sm bg-surface shadow-card transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-panel">
                   <span className="font-medium">{campaign.name}</span>
                   <span className="flex items-center gap-3 text-xs text-muted">
                     <span>{AD_PLATFORM_SHORT_LABELS[campaign.platform]}</span>

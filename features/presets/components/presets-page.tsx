@@ -41,7 +41,7 @@ async function PresetGrid() {
       />
       <ul className="grid gap-4 md:grid-cols-2">
         {presets.map((preset) => (
-          <li key={preset.id} className="flex flex-col justify-between gap-4 rounded-lg border border-line p-4">
+          <li key={preset.id} className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-surface shadow-card p-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-medium">{preset.label}</h2>

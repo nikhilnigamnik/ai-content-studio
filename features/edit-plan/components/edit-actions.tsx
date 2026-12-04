@@ -44,7 +44,7 @@ export function EditActions({ editId, instructions, isFinal, hasPlan, isBusy }: 
           rows={3}
           onChange={(event) => setNotes(event.target.value)}
           placeholder="Notes for the next version, e.g. more crowd shots, end on the logo"
-          className="w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm placeholder:text-muted"
+          className="w-full rounded-lg border border-line-strong bg-field px-3 py-1.5 text-sm shadow-xs placeholder:text-muted outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15"
         />
         <Button type="button" disabled={isPending} onClick={() => run(() => regenerateAction({ editId, instructions: notes }))}>
           Regenerate with Claude
@@ -70,7 +70,7 @@ export function EditActions({ editId, instructions, isFinal, hasPlan, isBusy }: 
           </Button>
         }
       />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

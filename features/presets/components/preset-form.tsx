@@ -29,7 +29,7 @@ interface PresetFormProps {
 
 const INITIAL_STATE: ActionResult<string> = { success: false };
 const INPUT_CLASSES =
-  "h-8 w-full rounded-md border border-line-strong bg-surface px-2.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-white/40";
+  "h-8 w-full rounded-lg border border-line-strong bg-field px-2.5 text-sm text-fg shadow-xs outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15";
 const { shotSec, volume } = PRESET_LIMITS;
 
 function formatVolume(value: number): string {
@@ -80,7 +80,7 @@ export function PresetForm({ presetId, initial, lutFiles, onSaved }: PresetFormP
           rows={4}
           maxLength={PRESET_LIMITS.briefMaxLength}
           defaultValue={initial.brief}
-          className="w-full rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="w-full rounded-lg border border-line-strong bg-field px-2.5 py-1.5 text-sm text-fg shadow-xs outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15"
         />
       </FormField>
 
@@ -220,7 +220,7 @@ export function PresetForm({ presetId, initial, lutFiles, onSaved }: PresetFormP
         <Button type="submit" disabled={isPending}>
           {isPending ? "Saving..." : "Save preset"}
         </Button>
-        {state.error && <p className="text-sm text-red-400">{state.error}</p>}
+        {state.error && <p className="text-sm text-danger">{state.error}</p>}
       </div>
     </form>
   );

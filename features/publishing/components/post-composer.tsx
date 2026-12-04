@@ -52,7 +52,7 @@ export function PostComposer({ source, connectedPlatforms }: PostComposerProps) 
         {isPending ? "Claude is writing..." : "Write posts with Claude"}
       </Button>
       <p className="text-xs text-muted">Creates editable drafts with SEO titles, captions and hashtags in your brand voice. Nothing is posted until you approve it.</p>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

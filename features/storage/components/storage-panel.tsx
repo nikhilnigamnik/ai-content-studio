@@ -9,16 +9,16 @@ interface StoragePanelProps {
 
 export function StoragePanel({ report }: StoragePanelProps) {
   return (
-    <div className="space-y-3 rounded-lg border border-line p-3 text-sm">
+    <div className="space-y-3 rounded-xl border border-line bg-surface shadow-card p-3 text-sm">
       <div>
-        <p className={report.isLow ? "font-medium text-amber-300" : "font-medium"}>
+        <p className={report.isLow ? "font-medium text-warning" : "font-medium"}>
           {formatBytes(report.freeBytes)} free
         </p>
         <p className="truncate text-xs text-muted" title={report.dataDir}>
           {report.dataDir}
         </p>
         {report.isLow && (
-          <p className="mt-1 text-xs text-amber-300/80">
+          <p className="mt-1 text-xs text-warning">
             Disk is nearly full. Point STUDIO_DATA_DIR at the external drive before importing more footage.
           </p>
         )}

@@ -4,7 +4,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { idSchema, metaGet, metaPost, metaPostForm, requireMetaId } from "@/features/connections/meta";
+import { idSchema, metaGet, metaPostForm, metaPostJson, requireMetaId } from "@/features/connections/meta";
 import { PlatformApiError } from "@/features/connections/service";
 import { saveSettings } from "@/features/settings/service";
 import { db } from "@/lib/db";
@@ -125,7 +125,7 @@ export async function sendTemplateMessage(input: SendTemplateInput): Promise<str
       })),
     });
   }
-  const result = await metaPost(
+  const result = await metaPostJson(
     "WhatsApp send",
     `${input.phoneNumberId}/messages`,
     {

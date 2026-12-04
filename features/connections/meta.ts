@@ -56,6 +56,16 @@ export async function metaPost<T>(label: string, path: string, params: MetaParam
   return schema.parse(await response.json());
 }
 
+export async function metaPostJson<T>(label: string, path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
+  const token = await getMetaToken();
+  const response = await apiFetch(label, `${META_GRAPH_BASE}/${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return schema.parse(await response.json());
+}
+
 export async function metaPostForm<T>(label: string, path: string, form: FormData, schema: z.ZodType<T>): Promise<T> {
   const token = await getMetaToken();
   const response = await apiFetch(label, `${META_GRAPH_BASE}/${path}`, {

@@ -6,7 +6,10 @@ import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 
 import { DATA_PATHS, MIGRATIONS_DIR } from "@/config/paths";
 
-import * as schema from "./db-schema";
+import * as coreSchema from "./db-schema";
+import * as platformSchema from "./db-schema-platform";
+
+const schema = { ...coreSchema, ...platformSchema };
 
 function createDb() {
   fs.mkdirSync(DATA_PATHS.root, { recursive: true });

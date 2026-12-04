@@ -39,3 +39,9 @@ export const LINKEDIN_ORGANIZATION_SCOPES = ["w_organization_social", "r_organiz
 export const OAUTH_STATE_COOKIE = "studio_oauth";
 
 export const CLOUDFLARE_API_BASE = "https://api.cloudflare.com/client/v4";
+
+export const GOOGLE_ADS_API_BASE = "https://googleads.googleapis.com/v26";
+// Currencies whose budgets have no minor unit on Meta
+export const ZERO_DECIMAL_CURRENCIES = ["JPY", "KRW", "VND", "CLP", "ISK", "TWD", "HUF"];
+export const META_CITY_RADIUS_KM = 25;
+export const AD_VIDEO_POLL_INTERVAL_MS = 15_000;

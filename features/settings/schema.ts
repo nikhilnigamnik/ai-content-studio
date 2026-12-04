@@ -51,6 +51,7 @@ export const adLimitsSchema = z.object({
 export const whatsappLimitsSchema = z.object({
   minDelaySec: z.coerce.number().min(0.5).max(60).default(1.5),
   maxDelaySec: z.coerce.number().min(0.5).max(120).default(2),
+  defaultCountryCode: z.string().trim().regex(/^\d{1,3}$/, "Digits only, like 91").default("91"),
 });
 
 const connectionStatus = z.object({
@@ -68,6 +69,32 @@ export const connectionsSchema = z.object({
   cloudflare: connectionStatus.nullable().default(null),
 });
 
+export const performanceReportSchema = z.object({
+  headline: z.string().default(""),
+  whatWorked: z.array(z.string()).default([]),
+  whatDidNot: z.array(z.string()).default([]),
+  nextSteps: z.array(z.string()).default([]),
+  bestTimes: z.string().default(""),
+  createdAt: z.string().default(""),
+});
+
+export const whatsappAccountSchema = z.object({
+  numbers: z
+    .array(
+      z.object({
+        id: z.string(),
+        displayPhoneNumber: z.string(),
+        verifiedName: z.string().nullable(),
+        qualityRating: z.string().nullable(),
+        messagingLimit: z.string().nullable(),
+      }),
+    )
+    .default([]),
+  syncedAt: z.string().nullable().default(null),
+});
+
+export const schedulerSchema = z.record(z.string(), z.string()).default({});
+
 export const SETTINGS_SCHEMAS = {
   connections: connectionsSchema,
   brandVoice: brandVoiceSchema,
@@ -75,6 +102,9 @@ export const SETTINGS_SCHEMAS = {
   integrations: integrationsSchema,
   adLimits: adLimitsSchema,
   whatsappLimits: whatsappLimitsSchema,
+  performanceReport: performanceReportSchema,
+  whatsappAccount: whatsappAccountSchema,
+  scheduler: schedulerSchema,
 };
 
 export type SettingsKey = keyof typeof SETTINGS_SCHEMAS;

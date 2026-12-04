@@ -15,6 +15,9 @@ export const DATA_PATHS = {
   luts: path.join(root, "luts"),
   renders: path.join(root, "renders"),
   work: path.join(root, "work"),
+  images: path.join(root, "images"),
+  thumbnails: path.join(root, "thumbnails"),
+  backups: path.join(root, "backups"),
 } as const;
 
 export const PYTHON_PROJECT_DIR = path.resolve("python");

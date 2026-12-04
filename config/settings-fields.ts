@@ -36,6 +36,7 @@ export const SECRET_KEYS = {
   acoustidApiKey: "acoustid.api_key",
   acoustidUserKey: "acoustid.user_key",
   whatsappVerifyToken: "whatsapp.verify_token",
+  mediaSigningKey: "media.signing_key",
 } as const;
 
 export const BRAND_SECTIONS: SettingsSectionDef[] = [
@@ -190,6 +191,7 @@ export const LIMIT_SECTIONS: SettingsSectionDef[] = [
     fields: [
       { name: "minDelaySec", label: "Minimum delay (seconds)", type: "number" },
       { name: "maxDelaySec", label: "Maximum delay (seconds)", type: "number" },
+      { name: "defaultCountryCode", label: "Country code for numbers without one", type: "text", placeholder: "91" },
     ],
   },
 ];

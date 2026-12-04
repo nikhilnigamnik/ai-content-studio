@@ -23,8 +23,10 @@ export async function apiFetch(label: string, url: string, init: RequestInit = {
   if (response.ok) return response;
   const body = await response.text().catch(() => "");
   let detail = body.slice(0, 500);
+  let code: number | null = null;
   try {
-    const parsed = JSON.parse(body) as { error?: { message?: string } | string; message?: string; error_description?: string };
+    const parsed = JSON.parse(body) as { error?: { message?: string; code?: number } | string; message?: string; error_description?: string };
+    if (typeof parsed.error === "object" && typeof parsed.error?.code === "number") code = parsed.error.code;
     detail =
       (typeof parsed.error === "object" ? parsed.error?.message : parsed.error_description ?? parsed.error) ??
       parsed.message ??
@@ -32,13 +34,15 @@ export async function apiFetch(label: string, url: string, init: RequestInit = {
   } catch {
     // keep the raw body
   }
-  throw new PlatformApiError(`${label} failed (${response.status}): ${detail}`, response.status);
+  throw new PlatformApiError(`${label} failed (${response.status}): ${detail}`, response.status, code);
 }
 
 export class PlatformApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    // Platform error code from the response body, such as Meta's 131056
+    readonly code: number | null = null,
   ) {
     super(message);
     this.name = "PlatformApiError";

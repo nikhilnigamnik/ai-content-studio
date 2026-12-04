@@ -1,9 +1,10 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { INBOX_SCAN_INTERVAL_MS, JOB_POLL_INTERVAL_MS } from "@/config/jobs";
+import { INBOX_SCAN_INTERVAL_MS, JOB_POLL_INTERVAL_MS, SCHEDULER_CHECK_INTERVAL_MS } from "@/config/jobs";
 import { PermanentJobError } from "@/features/jobs/errors";
 import { claimNextJob, completeJob, failJob, requeueInterruptedJobs } from "@/features/jobs/service";
 import type { JobType } from "@/features/jobs/types";
+import { enqueueDueRecurringJobs } from "@/features/maintenance/service";
 import { scanInbox } from "@/features/media/service";
 import { scanMusicLibrary } from "@/features/music/service";
 import { createLogger } from "@/lib/logger";
@@ -54,7 +55,17 @@ async function main(): Promise<void> {
   log.info("Worker started");
 
   let lastScan = 0;
+  let lastSchedulerCheck = 0;
   while (!shouldStop) {
+    if (Date.now() - lastSchedulerCheck >= SCHEDULER_CHECK_INTERVAL_MS) {
+      lastSchedulerCheck = Date.now();
+      try {
+        const enqueued = enqueueDueRecurringJobs();
+        if (enqueued.length > 0) log.info(`Scheduled ${enqueued.join(", ")}`);
+      } catch (error) {
+        log.error("Scheduler check failed", error);
+      }
+    }
     if (Date.now() - lastScan >= INBOX_SCAN_INTERVAL_MS) {
       lastScan = Date.now();
       await scanLibraries();

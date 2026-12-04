@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { NewEditForm } from "@/features/edit-plan/components/new-edit-form";
+import { InsightsPanel } from "@/features/insights/components/insights-panel";
 import type { MediaAsset, MusicTrack } from "@/lib/db-schema";
 import { formatBytes, formatDuration } from "@/lib/format";
 import type { SelectOption } from "@/types/common";
@@ -40,6 +41,9 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
             </div>
           </div>
           {asset.error && <p className="text-sm text-red-400">{asset.error}</p>}
+          {asset.status === "ready" && (
+            <InsightsPanel assetId={asset.id} insights={asset.insights} musicId={asset.musicId} error={asset.insightsError} />
+          )}
           {asset.status === "ready" && <NewEditForm assetId={asset.id} presetOptions={presetOptions} musicOptions={musicOptions} />}
           <AssetActions
             assetId={asset.id}

@@ -3,6 +3,7 @@ import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core
 
 import type { PresetSettings } from "@/config/presets";
 import type { AssetAnalysis, BeatGrid } from "@/features/analysis/types";
+import type { ContentInsight, MusicIdResult } from "@/features/insights/schema";
 import type { EditPlan } from "@/features/edit-plan/schema";
 
 const timestamps = {
@@ -32,6 +33,9 @@ export const mediaAssets = sqliteTable("media_assets", {
   proxyPath: text("proxy_path"),
   audioPath: text("audio_path"),
   analysis: text("analysis", { mode: "json" }).$type<AssetAnalysis>(),
+  insights: text("insights", { mode: "json" }).$type<ContentInsight>(),
+  musicId: text("music_id", { mode: "json" }).$type<MusicIdResult>(),
+  insightsError: text("insights_error"),
   error: text("error"),
   ...timestamps,
 });
@@ -98,8 +102,29 @@ export const jobs = sqliteTable(
   (table) => [index("jobs_status_run_after_idx").on(table.status, table.runAfter)],
 );
 
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value", { mode: "json" }).$type<unknown>().notNull(),
+  updatedAt: timestamps.updatedAt,
+});
+
+// Every outbound action (posts, ad changes, messages, connections) is recorded here
+export const auditLog = sqliteTable(
+  "audit_log",
+  {
+    id: text("id").primaryKey(),
+    actor: text("actor", { enum: ["user", "ai", "system"] }).notNull(),
+    action: text("action").notNull(),
+    target: text("target"),
+    details: text("details", { mode: "json" }).$type<Record<string, unknown>>(),
+    createdAt: timestamps.createdAt,
+  },
+  (table) => [index("audit_log_created_idx").on(table.createdAt)],
+);
+
 export type MediaAsset = typeof mediaAssets.$inferSelect;
 export type MusicTrack = typeof musicTracks.$inferSelect;
 export type Edit = typeof edits.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
+export type AuditEntry = typeof auditLog.$inferSelect;
 export type StylePresetRow = typeof stylePresets.$inferSelect;

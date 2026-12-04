@@ -1,12 +1,11 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 
-import Link from "next/link";
 import { connection } from "next/server";
 
 import { AutoRefresh } from "@/components/common/auto-refresh";
+import { PageContainer } from "@/components/layout/page-container";
+import { Section } from "@/components/layout/section";
 import { DATA_PATHS } from "@/config/paths";
-import { ROUTES } from "@/config/routes";
-import { APP_DESCRIPTION, APP_NAME } from "@/config/site";
 import { EditList } from "@/features/edit-plan/components/edit-list";
 import { listEdits } from "@/features/edit-plan/service";
 import { JobList } from "@/features/jobs/components/job-list";
@@ -22,15 +21,6 @@ import { getStorageReport } from "@/features/storage/service";
 
 const ACTIVE_ASSET_STATUSES = new Set(["queued", "probing", "proxying", "analyzing"]);
 const ACTIVE_EDIT_STATUSES = new Set(["planning", "rendering"]);
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-semibold tracking-wide text-neutral-400 uppercase">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 async function DashboardData() {
   await connection();
@@ -75,25 +65,11 @@ async function DashboardData() {
 
 export function DashboardPage() {
   return (
-    <main className="mx-auto max-w-7xl space-y-10 px-6 py-8">
-      <header className="space-y-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-semibold">{APP_NAME}</h1>
-            <p className="text-sm text-neutral-500">{APP_DESCRIPTION}</p>
-          </div>
-          <Link
-            href={ROUTES.presets}
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-200 hover:bg-neutral-800"
-          >
-            Style presets
-          </Link>
-        </div>
-        <ImportForm inboxPath={DATA_PATHS.inbox} />
-      </header>
+    <PageContainer title="Library" description="Import footage and music, create edits and follow the job queue.">
+      <ImportForm inboxPath={DATA_PATHS.inbox} />
       <Suspense fallback={<p className="text-sm text-neutral-500">Loading library...</p>}>
         <DashboardData />
       </Suspense>
-    </main>
+    </PageContainer>
   );
 }

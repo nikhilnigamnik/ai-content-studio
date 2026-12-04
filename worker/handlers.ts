@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { handleAnalyze } from "@/features/analysis/handlers";
+import { handleInsights } from "@/features/insights/service";
 import { handlePlan, updateEdit } from "@/features/edit-plan/service";
 import type { JobType } from "@/features/jobs/types";
 import { handleIngest, handleProxy } from "@/features/media/handlers";
@@ -37,6 +38,10 @@ export const JOB_HANDLERS: Record<JobType, JobHandler> = {
   ingest: assetHandler(handleIngest),
   proxy: assetHandler(handleProxy),
   analyze: assetHandler(handleAnalyze),
+  insights: {
+    run: (payload) => handleInsights(assetPayload.parse(payload).assetId),
+    onFinalFailure: (payload, error) => updateAsset(assetPayload.parse(payload).assetId, { insightsError: error }),
+  },
   beats: {
     run: (payload) => handleBeats(trackPayload.parse(payload).trackId),
     onFinalFailure: (payload, error) =>

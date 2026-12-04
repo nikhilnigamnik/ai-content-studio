@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { DATA_PATHS } from "@/config/paths";
+import { enqueueJob } from "@/features/jobs/service";
 import { getAsset, updateAsset } from "@/features/media/service";
 
 import { transcribeAudio } from "./python";
@@ -30,4 +31,6 @@ export async function handleAnalyze(assetId: string): Promise<void> {
   const transcript = asset.audioPath ? await transcribeAudio(asset.audioPath) : EMPTY_TRANSCRIPT;
 
   updateAsset(assetId, { status: "ready", analysis: { transcript, scenes, keyframes } });
+  // Insights are extra: a failure there leaves the video ready to edit
+  enqueueJob("insights", { assetId });
 }

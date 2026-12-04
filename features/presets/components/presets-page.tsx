@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 
-import Link from "next/link";
 import { connection } from "next/server";
 
+import { PageContainer } from "@/components/layout/page-container";
 import { BUILT_IN_PRESETS, CAPTION_STYLE_OPTIONS, DEFAULT_PRESET_ID, TRANSITION_OPTIONS } from "@/config/presets";
-import { ROUTES } from "@/config/routes";
 
 import { listLutFiles, listPresets, type PresetSummary } from "../service";
 import { PresetActions, PresetEditor } from "./preset-actions";
@@ -67,20 +66,13 @@ async function PresetGrid() {
 
 export function PresetsPage() {
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
-      <Link href={ROUTES.home} className="text-sm text-neutral-400 hover:text-neutral-200">
-        Back to library
-      </Link>
-      <header>
-        <h1 className="text-xl font-semibold">Style presets</h1>
-        <p className="text-sm text-neutral-500">
-          Pacing, colour grade, transitions, captions and audio mix for each kind of edit. Built-in presets are read-only;
-          duplicate one to make your own.
-        </p>
-      </header>
+    <PageContainer
+      title="Style presets"
+      description="Pacing, colour grade, transitions, captions and audio mix for each kind of edit. Built-in presets are read-only; duplicate one to make your own."
+    >
       <Suspense fallback={<p className="text-sm text-neutral-500">Loading presets...</p>}>
         <PresetGrid />
       </Suspense>
-    </main>
+    </PageContainer>
   );
 }

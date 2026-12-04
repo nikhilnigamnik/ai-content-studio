@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Navbar } from "@/components/layout/navbar";
 import { APP_DESCRIPTION, APP_NAME } from "@/config/site";
 
 import "./globals.css";
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-neutral-950 font-sans text-neutral-100">{children}</body>
+      <body className="min-h-full bg-neutral-950 font-sans text-neutral-100">
+        <Navbar />
+        {children}
+      </body>
     </html>
   );
 }

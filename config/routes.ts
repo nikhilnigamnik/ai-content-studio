@@ -22,15 +22,31 @@ export const ROUTES = {
   oauthCallback: (provider: string) => `/api/oauth/${provider}/callback`,
 } as const;
 
-export const NAV_ITEMS = [
-  { href: "/", label: "Library" },
-  { href: "/presets", label: "Presets" },
-  { href: "/publish", label: "Publish" },
-  { href: "/images", label: "Images" },
-  { href: "/ads", label: "Ads" },
-  { href: "/whatsapp", label: "WhatsApp" },
-  { href: "/activity", label: "Activity" },
-  { href: "/settings", label: "Settings" },
+export const NAV_GROUPS = [
+  {
+    label: "Create",
+    items: [
+      { href: "/", label: "Library" },
+      { href: "/images", label: "Images" },
+      { href: "/presets", label: "Presets" },
+    ],
+  },
+  {
+    label: "Distribute",
+    items: [
+      { href: "/publish", label: "Publishing" },
+      { href: "/publish/calendar", label: "Calendar" },
+      { href: "/ads", label: "Ads" },
+      { href: "/whatsapp", label: "WhatsApp" },
+    ],
+  },
+  {
+    label: "Studio",
+    items: [
+      { href: "/activity", label: "Activity" },
+      { href: "/settings", label: "Settings" },
+    ],
+  },
 ] as const;
 
 export const DASHBOARD_REFRESH_MS = 3000;

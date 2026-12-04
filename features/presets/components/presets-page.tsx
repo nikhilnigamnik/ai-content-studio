@@ -41,16 +41,16 @@ async function PresetGrid() {
       />
       <ul className="grid gap-4 md:grid-cols-2">
         {presets.map((preset) => (
-          <li key={preset.id} className="flex flex-col justify-between gap-4 rounded-lg border border-neutral-800 p-4">
+          <li key={preset.id} className="flex flex-col justify-between gap-4 rounded-lg border border-line p-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-medium">{preset.label}</h2>
-                <span className="rounded bg-neutral-800 px-2 py-0.5 text-xs text-neutral-400">
+                <span className="rounded bg-surface-hover px-2 py-0.5 text-xs text-secondary">
                   {preset.isBuiltIn ? "Built-in" : "Custom"}
                 </span>
               </div>
-              <p className="line-clamp-3 text-sm text-neutral-400">{preset.brief}</p>
-              <ul className="space-y-0.5 text-xs text-neutral-500">
+              <p className="line-clamp-3 text-sm text-secondary">{preset.brief}</p>
+              <ul className="space-y-0.5 text-xs text-muted">
                 <li>{describePacing(preset)}</li>
                 <li>{describeLook(preset)}</li>
                 <li>{describeMix(preset)}</li>
@@ -70,7 +70,7 @@ export function PresetsPage() {
       title="Style presets"
       description="Pacing, colour grade, transitions, captions and audio mix for each kind of edit. Built-in presets are read-only; duplicate one to make your own."
     >
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading presets...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading presets...</p>}>
         <PresetGrid />
       </Suspense>
     </PageContainer>

@@ -4,18 +4,24 @@ interface PageContainerProps {
   title: string;
   description?: string;
   actions?: ReactNode;
+  backLink?: ReactNode;
   children: ReactNode;
 }
 
-export function PageContainer({ title, description, actions, children }: PageContainerProps) {
+export const PAGE_CLASSES = "mx-auto w-full max-w-6xl space-y-10 px-8 py-8";
+
+export function PageContainer({ title, description, actions, backLink, children }: PageContainerProps) {
   return (
-    <main className="mx-auto max-w-7xl space-y-8 px-6 py-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold">{title}</h1>
-          {description && <p className="text-sm text-neutral-500">{description}</p>}
+    <main className={PAGE_CLASSES}>
+      <header className="space-y-3">
+        {backLink}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-xl font-semibold tracking-tight text-fg">{title}</h1>
+            {description && <p className="max-w-2xl text-sm text-muted">{description}</p>}
+          </div>
+          {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
-        {actions}
       </header>
       {children}
     </main>

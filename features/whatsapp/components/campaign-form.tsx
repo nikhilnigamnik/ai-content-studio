@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { FormField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -80,10 +81,10 @@ export function CampaignForm({ templates, segments, numbers, attributeKeys, imag
     });
   }
 
-  if (templates.length === 0) return <p className="text-sm text-neutral-500">No approved templates yet. Create one in WhatsApp Manager, then sync.</p>;
+  if (templates.length === 0) return <EmptyState title="No approved templates" description="Create one in WhatsApp Manager, then sync." />;
 
   return (
-    <div className="space-y-4 rounded-lg border border-neutral-800 p-5">
+    <div className="space-y-4 rounded-lg border border-line p-5">
       <div className="grid gap-4 md:grid-cols-2">
         <FormField label="Campaign name" htmlFor="wa-name">
           <Input id="wa-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="December offer" />
@@ -92,7 +93,7 @@ export function CampaignForm({ templates, segments, numbers, attributeKeys, imag
           <Select id="wa-template" ariaLabel="Template" value={templateId} onValueChange={(value) => { setTemplateId(value); setSources([]); setCustomValues([]); }} options={templates.map((item) => ({ value: item.id, label: item.label }))} />
         </FormField>
       </div>
-      {template && <p className="rounded-md bg-neutral-900 p-3 text-sm whitespace-pre-line text-neutral-300">{template.body}</p>}
+      {template && <p className="rounded-md bg-surface p-3 text-sm whitespace-pre-line text-secondary">{template.body}</p>}
       {template?.variables.map((variable, index) => (
         <div key={variable} className="grid gap-2 md:grid-cols-2">
           <FormField label={`{{${variable}}}`} htmlFor={`var-${variable}`}>
@@ -117,7 +118,7 @@ export function CampaignForm({ templates, segments, numbers, attributeKeys, imag
         </FormField>
       )}
       <fieldset className="space-y-2">
-        <legend className="text-xs font-medium text-neutral-400">Segments (none means every opted-in contact)</legend>
+        <legend className="text-xs font-medium text-secondary">Segments (none means every opted-in contact)</legend>
         <div className="flex flex-wrap gap-4">
           {segments.map((segment) => (
             <Checkbox
@@ -131,7 +132,7 @@ export function CampaignForm({ templates, segments, numbers, attributeKeys, imag
         </div>
       </fieldset>
       <fieldset className="space-y-2">
-        <legend className="text-xs font-medium text-neutral-400">Send from (rotates between the numbers you pick)</legend>
+        <legend className="text-xs font-medium text-secondary">Send from (rotates between the numbers you pick)</legend>
         <div className="flex flex-wrap gap-4">
           {numbers.map((number) => (
             <Checkbox
@@ -148,7 +149,7 @@ export function CampaignForm({ templates, segments, numbers, attributeKeys, imag
         <Button type="button" disabled={isPending || !name.trim()} onClick={submit}>
           {isPending ? "Creating..." : `Create campaign for about ${recipients} contacts`}
         </Button>
-        <p className="text-xs text-neutral-500">Only opted-in contacts are included. You review it before anything is sent.</p>
+        <p className="text-xs text-muted">Only opted-in contacts are included. You review it before anything is sent.</p>
       </div>
       {error && <p className="text-sm text-red-400">{error}</p>}
     </div>

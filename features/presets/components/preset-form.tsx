@@ -29,7 +29,7 @@ interface PresetFormProps {
 
 const INITIAL_STATE: ActionResult<string> = { success: false };
 const INPUT_CLASSES =
-  "h-8 w-full rounded-md border border-neutral-700 bg-neutral-900 px-2.5 text-sm text-neutral-100 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500";
+  "h-8 w-full rounded-md border border-line-strong bg-surface px-2.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-white/40";
 const { shotSec, volume } = PRESET_LIMITS;
 
 function formatVolume(value: number): string {
@@ -80,12 +80,12 @@ export function PresetForm({ presetId, initial, lutFiles, onSaved }: PresetFormP
           rows={4}
           maxLength={PRESET_LIMITS.briefMaxLength}
           defaultValue={initial.brief}
-          className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-sm text-neutral-100 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+          className="w-full rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         />
       </FormField>
 
       <fieldset className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">Pacing</legend>
+        <legend className="mb-3 text-sm font-medium text-fg">Pacing</legend>
         <FormField label="Target length (s)" htmlFor={fieldId("target")}>
           <input
             id={fieldId("target")}
@@ -138,7 +138,7 @@ export function PresetForm({ presetId, initial, lutFiles, onSaved }: PresetFormP
       </fieldset>
 
       <fieldset className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">Look</legend>
+        <legend className="mb-3 text-sm font-medium text-fg">Look</legend>
         <FormField label="Transition" htmlFor={fieldId("transition")}>
           <Select
             id={fieldId("transition")}
@@ -187,7 +187,7 @@ export function PresetForm({ presetId, initial, lutFiles, onSaved }: PresetFormP
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">Audio mix</legend>
+        <legend className="mb-3 text-sm font-medium text-fg">Audio mix</legend>
         <FormField label="Music volume" htmlFor={fieldId("music-volume")}>
           <Slider
             name="musicVolume"

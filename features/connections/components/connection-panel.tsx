@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 
 import { checkConnectionAction, disconnectAction } from "../actions";
 
@@ -26,19 +26,19 @@ export function ConnectionPanel({ provider, account, expiresAt, connectHref, red
   }
 
   return (
-    <div className="space-y-2 rounded-md bg-neutral-900 p-3 text-sm">
-      <p className={account ? "text-emerald-300" : "text-neutral-400"}>
+    <div className="space-y-2 rounded-md bg-surface p-3 text-sm">
+      <p className={account ? "text-emerald-300" : "text-secondary"}>
         {account ? `Connected: ${account}` : "Not connected"}
-        {expiresAt && <span className="text-neutral-500"> · expires {new Date(expiresAt).toLocaleDateString()}</span>}
+        {expiresAt && <span className="text-muted"> · expires {new Date(expiresAt).toLocaleDateString()}</span>}
       </p>
       {redirectUri && (
-        <p className="text-xs text-neutral-500">
-          Redirect URI: <code className="text-neutral-300">{redirectUri}</code>
+        <p className="text-xs text-muted">
+          Redirect URI: <code className="text-secondary">{redirectUri}</code>
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         {connectHref && (
-          <a href={connectHref} className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-neutral-950 hover:bg-neutral-200">
+          <a href={connectHref} className={buttonClasses()}>
             {account ? "Reconnect" : "Connect"}
           </a>
         )}

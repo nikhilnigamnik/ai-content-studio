@@ -26,7 +26,7 @@ export function ClearCacheButton() {
       >
         {isClearing ? "Clearing..." : "Clear cache"}
       </Button>
-      {message && <p className="text-xs text-neutral-400">{message}</p>}
+      {message && <p className="text-xs text-secondary">{message}</p>}
     </div>
   );
 }

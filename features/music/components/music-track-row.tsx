@@ -19,11 +19,11 @@ export function MusicTrackRow({ id, title, details, error }: MusicTrackRowProps)
   const [isRemoving, startRemoving] = useTransition();
 
   return (
-    <li className="space-y-2 rounded-lg border border-neutral-800 p-3">
+    <li className="space-y-2 rounded-lg border border-line p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{title}</p>
-          <p className="text-xs text-neutral-500">{details}</p>
+          <p className="text-xs text-muted">{details}</p>
         </div>
         <ConfirmDialog
           title={`Remove ${title}?`}

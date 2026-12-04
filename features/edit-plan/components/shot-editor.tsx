@@ -57,7 +57,7 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
 
   return (
     <div className="space-y-3">
-      <label className="block text-xs text-neutral-500">
+      <label className="block text-xs text-muted">
         Hook text (first 2.5 seconds)
         <input
           value={hookText}
@@ -65,7 +65,7 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
           disabled={isDisabled}
           placeholder="None"
           onChange={(event) => setHookText(event.target.value)}
-          className="mt-1 block w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-100"
+          className="mt-1 block w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm text-fg"
         />
       </label>
       <ul className="space-y-2">
@@ -100,7 +100,7 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
         >
           Reset
         </Button>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-muted">
           {clips.length} shots · {formatDuration(total)} · manual changes are not snapped to the beat
         </p>
       </div>

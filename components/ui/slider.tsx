@@ -49,15 +49,15 @@ export function Slider({
         }}
         className="relative flex h-5 w-full touch-none items-center select-none data-disabled:opacity-50"
       >
-        <SliderPrimitive.Track className="relative h-1 grow rounded-full bg-neutral-700">
-          <SliderPrimitive.Range className="absolute h-full rounded-full bg-neutral-200" />
+        <SliderPrimitive.Track className="relative h-1 grow rounded-full bg-line-strong">
+          <SliderPrimitive.Range className="absolute h-full rounded-full bg-fg" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
           aria-label={ariaLabel}
-          className="block size-3.5 rounded-full bg-white shadow outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+          className="block size-3.5 rounded-full bg-white shadow outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         />
       </SliderPrimitive.Root>
-      <span className="w-10 shrink-0 text-right text-xs text-neutral-400 tabular-nums">{formatValue(current)}</span>
+      <span className="w-10 shrink-0 text-right text-xs text-secondary tabular-nums">{formatValue(current)}</span>
     </div>
   );
 }

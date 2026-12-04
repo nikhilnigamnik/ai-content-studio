@@ -1,9 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: ui-sans-serif, -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-canvas: #0a0a0b;
+  --color-sidebar: #0e0e10;
+  --color-surface: #111113;
+  --color-surface-hover: #18181b;
+  --color-field: #0f0f11;
+  --color-line: #222226;
+  --color-line-strong: #303036;
+  --color-fg: #ededef;
+  --color-secondary: #a8a8b0;
+  --color-muted: #84848e;
 }
 
 :root {
   color-scheme: dark;
+}
+
+body {
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: rgb(255 255 255 / 0.18);
 }

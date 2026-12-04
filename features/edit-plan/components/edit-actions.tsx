@@ -44,19 +44,19 @@ export function EditActions({ editId, instructions, isFinal, hasPlan, isBusy }: 
           rows={3}
           onChange={(event) => setNotes(event.target.value)}
           placeholder="Notes for the next version, e.g. more crowd shots, end on the logo"
-          className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm placeholder:text-neutral-600"
+          className="w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm placeholder:text-muted"
         />
         <Button type="button" disabled={isPending} onClick={() => run(() => regenerateAction({ editId, instructions: notes }))}>
           Regenerate with Claude
         </Button>
-        <p className="text-xs text-neutral-500">Creates a new version. This one is kept.</p>
+        <p className="text-xs text-muted">Creates a new version. This one is kept.</p>
       </div>
       {!isFinal && hasPlan && (
         <div className="space-y-1">
           <Button type="button" variant="secondary" disabled={isPending || isBusy} onClick={() => run(() => renderFinalAction(editId))}>
             Render final quality
           </Button>
-          <p className="text-xs text-neutral-500">Same shots, rendered from the original footage.</p>
+          <p className="text-xs text-muted">Same shots, rendered from the original footage.</p>
         </div>
       )}
       <ConfirmDialog

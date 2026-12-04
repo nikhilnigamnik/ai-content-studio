@@ -3,6 +3,7 @@
 import { useActionState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { ActionResult } from "@/types/common";
 
 interface PathImportFormProps {
@@ -20,12 +21,7 @@ export function PathImportForm({ action, placeholder, noun, children }: PathImpo
   return (
     <div className="space-y-2">
       <form action={formAction} className="flex gap-2">
-        <input
-          name="path"
-          aria-label={`${noun} file or folder path`}
-          placeholder={placeholder}
-          className="min-w-0 flex-1 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-100 placeholder:text-neutral-600"
-        />
+        <Input name="path" aria-label={`${noun} file or folder path`} placeholder={placeholder} className="min-w-0 flex-1 font-mono text-xs" />
         <Button type="submit" disabled={isImporting}>
           {isImporting ? "Importing..." : "Import"}
         </Button>

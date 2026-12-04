@@ -9,12 +9,12 @@ interface StoragePanelProps {
 
 export function StoragePanel({ report }: StoragePanelProps) {
   return (
-    <div className="space-y-3 rounded-lg border border-neutral-800 p-3 text-sm">
+    <div className="space-y-3 rounded-lg border border-line p-3 text-sm">
       <div>
         <p className={report.isLow ? "font-medium text-amber-300" : "font-medium"}>
           {formatBytes(report.freeBytes)} free
         </p>
-        <p className="truncate text-xs text-neutral-500" title={report.dataDir}>
+        <p className="truncate text-xs text-muted" title={report.dataDir}>
           {report.dataDir}
         </p>
         {report.isLow && (
@@ -23,7 +23,7 @@ export function StoragePanel({ report }: StoragePanelProps) {
           </p>
         )}
       </div>
-      <ul className="space-y-0.5 text-xs text-neutral-400">
+      <ul className="space-y-0.5 text-xs text-secondary">
         {report.usage.map((item) => (
           <li key={item.label} className="flex justify-between">
             <span>{item.label}</span>

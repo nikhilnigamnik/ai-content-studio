@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { ActionButton } from "@/components/common/action-button";
 import { PageContainer } from "@/components/layout/page-container";
 import { Section } from "@/components/layout/section";
@@ -57,16 +58,16 @@ async function WhatsappContent() {
       </Section>
       <Section title="Campaigns">
         {campaigns.length === 0 ? (
-          <p className="text-sm text-neutral-500">No campaigns yet.</p>
+          <EmptyState title="No campaigns yet" description="Import opted-in contacts, then create a campaign from an approved template." />
         ) : (
           <ul className="space-y-2">
             {campaigns.map((campaign) => {
               const counts = campaignCounts(campaign.id);
               return (
                 <li key={campaign.id}>
-                  <Link href={ROUTES.whatsappCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-800 px-4 py-3 text-sm hover:border-neutral-600">
+                  <Link href={ROUTES.whatsappCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-sm hover:border-white/25">
                     <span className="font-medium">{campaign.name}</span>
-                    <span className="flex items-center gap-3 text-xs text-neutral-500">
+                    <span className="flex items-center gap-3 text-xs text-muted">
                       <span>
                         {counts.sent + counts.delivered + counts.read} sent · {counts.delivered + counts.read} delivered · {counts.read} read · {counts.replied} replied
                       </span>
@@ -85,12 +86,12 @@ async function WhatsappContent() {
   const contactsTab = (
     <div className="space-y-8 pt-4">
       <ContactsImport businessName={getSettings("brandVoice").businessName} />
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm text-secondary">
         {contacts.length} contacts · {contacts.filter((contact) => contact.isOptedIn && !contact.optedOutAt).length} opted in · segments: {segments.map((segment) => `${segment.tag} (${segment.count})`).join(", ") || "none"}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-neutral-500">
+          <thead className="text-xs text-muted">
             <tr>
               <th className="py-2">Name</th>
               <th>Phone</th>
@@ -104,8 +105,8 @@ async function WhatsappContent() {
               <tr key={contact.id}>
                 <td className="py-2">{contact.name ?? "-"}</td>
                 <td>+{contact.phone}</td>
-                <td className="text-neutral-400">{contact.tags.join(", ")}</td>
-                <td>{contact.optedOutAt ? <span className="text-red-400">opted out</span> : contact.isOptedIn ? <span className="text-emerald-400">opted in</span> : <span className="text-neutral-500">no consent</span>}</td>
+                <td className="text-secondary">{contact.tags.join(", ")}</td>
+                <td>{contact.optedOutAt ? <span className="text-red-400">opted out</span> : contact.isOptedIn ? <span className="text-emerald-400">opted in</span> : <span className="text-muted">no consent</span>}</td>
                 <td className="space-x-2 text-right">
                   <ActionButton label={contact.isOptedIn ? "Opt out" : "Mark opted in"} action={setOptInAction.bind(null, contact.id, !contact.isOptedIn)} />
                   <ActionButton label="Delete" variant="danger" action={deleteContactAction.bind(null, contact.id)} />
@@ -114,7 +115,7 @@ async function WhatsappContent() {
             ))}
           </tbody>
         </table>
-        {contacts.length > CONTACTS_SHOWN && <p className="pt-2 text-xs text-neutral-500">Showing the first {CONTACTS_SHOWN}.</p>}
+        {contacts.length > CONTACTS_SHOWN && <p className="pt-2 text-xs text-muted">Showing the first {CONTACTS_SHOWN}.</p>}
       </div>
     </div>
   );
@@ -123,11 +124,11 @@ async function WhatsappContent() {
     <div className="space-y-6 pt-4 text-sm">
       <div className="flex items-center gap-3">
         <ActionButton label="Sync templates and numbers" action={syncAccountAction} successMessage="Queued. Refresh in a few seconds." />
-        <span className="text-xs text-neutral-500">{account.syncedAt ? `Last synced ${formatAgo(new Date(account.syncedAt))}` : "Never synced"}</span>
+        <span className="text-xs text-muted">{account.syncedAt ? `Last synced ${formatAgo(new Date(account.syncedAt))}` : "Never synced"}</span>
       </div>
       <Section title="Numbers">
         {account.numbers.length === 0 ? (
-          <p className="text-neutral-500">No numbers synced.</p>
+          <p className="text-muted">No numbers synced.</p>
         ) : (
           account.numbers.map((number) => (
             <p key={number.id}>
@@ -144,9 +145,9 @@ async function WhatsappContent() {
         ))}
       </Section>
       <Section title="Delivery tracking">
-        <p className="text-neutral-400">
+        <p className="text-secondary">
           Webhook URL for the Meta app (WhatsApp &gt; Configuration, field <code>messages</code>):{" "}
-          <code className="text-neutral-200">{publicUrl ? `${publicUrl.replace(/\/+$/, "")}/api/webhooks/whatsapp` : "set a public URL in Settings first"}</code>. Use the verify token from Settings. Without it, messages still send but delivered, read and reply status stay empty.
+          <code className="text-fg">{publicUrl ? `${publicUrl.replace(/\/+$/, "")}/api/webhooks/whatsapp` : "set a public URL in Settings first"}</code>. Use the verify token from Settings. Without it, messages still send but delivered, read and reply status stay empty.
         </p>
       </Section>
     </div>
@@ -167,7 +168,7 @@ async function WhatsappContent() {
 export function WhatsappPage() {
   return (
     <PageContainer title="WhatsApp" description="Template campaigns to opted-in contacts, with number rotation, delays, and delivery, read and reply tracking.">
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading WhatsApp...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading WhatsApp...</p>}>
         <WhatsappContent />
       </Suspense>
     </PageContainer>

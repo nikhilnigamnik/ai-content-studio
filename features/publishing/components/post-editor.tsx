@@ -47,10 +47,10 @@ export function PostEditor({ post, thumbnails }: PostEditorProps) {
   }
 
   return (
-    <article className="space-y-3 rounded-lg border border-neutral-800 p-4">
+    <article className="space-y-3 rounded-lg border border-line p-4">
       <header className="flex items-center justify-between gap-3">
         <h3 className="font-medium">{rules.label}</h3>
-        <div className="flex items-center gap-2 text-xs text-neutral-500">
+        <div className="flex items-center gap-2 text-xs text-muted">
           {post.scheduledAt && post.status === "scheduled" && <span>{format(post.scheduledAt, "d MMM, HH:mm")}</span>}
           <Badge status={post.status} />
         </div>

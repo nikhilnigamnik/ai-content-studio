@@ -20,9 +20,9 @@ interface ShotRowProps {
 }
 
 const NUDGE_SEC = 0.5;
-const INPUT_CLASSES = "w-20 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm text-neutral-100";
+const INPUT_CLASSES = "w-20 rounded border border-line-strong bg-surface px-2 py-1 text-sm text-fg";
 const ICON_BUTTON_CLASSES =
-  "rounded border border-neutral-700 px-2 py-1 text-xs text-neutral-300 hover:bg-neutral-800 disabled:opacity-40";
+  "rounded border border-line-strong px-2 py-1 text-xs text-secondary hover:bg-surface-hover disabled:opacity-40";
 
 // Tailwind cannot generate arbitrary positions at runtime, so the preview uses thirds
 function focusClass(focusX: number): string {
@@ -47,18 +47,18 @@ export function ShotRow(props: ShotRowProps) {
   const frameTime = clip.sourceStart + clip.duration / 2;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-800 p-2">
+    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-line p-2">
       {/* eslint-disable-next-line @next/next/no-img-element -- local frames served by our own route */}
       <img
         src={ROUTES.assetFrame(props.assetId, frameTime)}
         alt={`Shot ${props.index + 1}`}
         className={`h-16 w-28 rounded object-cover ${focusClass(clip.focusX)}`}
       />
-      <div className="w-14 text-xs text-neutral-500">
-        <p className="font-medium text-neutral-300">#{props.index + 1}</p>
+      <div className="w-14 text-xs text-muted">
+        <p className="font-medium text-secondary">#{props.index + 1}</p>
         <p>{formatDuration(props.outStart)}</p>
       </div>
-      <label className="text-xs text-neutral-500">
+      <label className="text-xs text-muted">
         Start
         <div className="flex items-center gap-1">
           <button
@@ -88,7 +88,7 @@ export function ShotRow(props: ShotRowProps) {
           </button>
         </div>
       </label>
-      <label className="text-xs text-neutral-500">
+      <label className="text-xs text-muted">
         Length
         <input
           type="number"
@@ -100,7 +100,7 @@ export function ShotRow(props: ShotRowProps) {
           onChange={(event) => props.onChange({ ...clip, duration: toNumber(event.target.value, clip.duration) })}
         />
       </label>
-      <div className="w-36 text-xs text-neutral-500">
+      <div className="w-36 text-xs text-muted">
         Crop focus
         <Slider
           ariaLabel={`Crop focus for shot ${props.index + 1}`}
@@ -113,7 +113,7 @@ export function ShotRow(props: ShotRowProps) {
           onValueChange={(focusX) => props.onChange({ ...clip, focusX })}
         />
       </div>
-      <p className="min-w-0 flex-1 truncate text-xs text-neutral-500" title={clip.reason}>
+      <p className="min-w-0 flex-1 truncate text-xs text-muted" title={clip.reason}>
         {clip.reason}
       </p>
       <div className="flex gap-1">

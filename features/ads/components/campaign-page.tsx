@@ -40,8 +40,8 @@ function loadCampaign(id: string): AdCampaign {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-neutral-800 p-3">
-      <p className="text-xs text-neutral-500">{label}</p>
+    <div className="rounded-md border border-line p-3">
+      <p className="text-xs text-muted">{label}</p>
       <p className="text-lg font-semibold">{value}</p>
     </div>
   );
@@ -52,32 +52,32 @@ function PlanView({ campaign }: { campaign: AdCampaign }) {
   if (!plan) return null;
   return (
     <Section title="Plan">
-      <div className="space-y-4 rounded-lg border border-neutral-800 p-5 text-sm">
+      <div className="space-y-4 rounded-lg border border-line p-5 text-sm">
         <p>{plan.summary}</p>
-        <p className="text-neutral-400">
+        <p className="text-secondary">
           Objective: {plan.objective} · {campaign.dailyBudget?.toLocaleString()} {campaign.currency}/day for {campaignDays(campaign.startDate, campaign.endDate)} days ·{" "}
           {plan.targeting.countries.join(", ")} {plan.targeting.cities.length > 0 && `(${plan.targeting.cities.join(", ")})`} · ages {plan.targeting.ageMin}-{plan.targeting.ageMax} · {plan.targeting.genders}
         </p>
         <div className="grid gap-3 md:grid-cols-3">
           {plan.adSets.map((adSet) => (
-            <div key={adSet.name} className="rounded-md bg-neutral-900 p-3">
+            <div key={adSet.name} className="rounded-md bg-surface p-3">
               <p className="font-medium">
                 {adSet.name} · {Math.round(adSet.budgetShare * 100)}%
               </p>
-              <p className="text-xs text-neutral-400">{adSet.interests.join(", ")}</p>
-              <p className="mt-1 text-xs text-neutral-500">{adSet.rationale}</p>
+              <p className="text-xs text-secondary">{adSet.interests.join(", ")}</p>
+              <p className="mt-1 text-xs text-muted">{adSet.rationale}</p>
             </div>
           ))}
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-neutral-400 uppercase">Copy</p>
+          <p className="text-sm font-medium text-fg">Copy</p>
           {plan.copy.primaryTexts.map((text) => (
             <p key={text}>{text}</p>
           ))}
-          <p className="text-neutral-400">Headlines: {plan.copy.headlines.join(" | ")}</p>
-          <p className="text-neutral-400">Descriptions: {plan.copy.descriptions.join(" | ")}</p>
-          <p className="text-neutral-400">Button: {plan.copy.callToAction.replace(/_/g, " ").toLowerCase()}</p>
-          {campaign.platform === "google" && <p className="text-neutral-400">Keywords: {plan.searchKeywords.join(", ")}</p>}
+          <p className="text-secondary">Headlines: {plan.copy.headlines.join(" | ")}</p>
+          <p className="text-secondary">Descriptions: {plan.copy.descriptions.join(" | ")}</p>
+          <p className="text-secondary">Button: {plan.copy.callToAction.replace(/_/g, " ").toLowerCase()}</p>
+          {campaign.platform === "google" && <p className="text-secondary">Keywords: {plan.searchKeywords.join(", ")}</p>}
         </div>
         {plan.risks.length > 0 && (
           <ul className="list-disc space-y-1 pl-5 text-amber-300">
@@ -106,13 +106,13 @@ async function CampaignDetail({ params }: CampaignPageProps) {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold">{campaign.name}</h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-muted">
             {AD_PLATFORM_LABELS[campaign.platform]} · {campaign.startDate} to {campaign.endDate} · total {money(campaign.totalBudget)}
           </p>
         </div>
         <Badge status={campaign.status} />
       </header>
-      <p className="text-sm whitespace-pre-line text-neutral-400">{campaign.brief}</p>
+      <p className="text-sm whitespace-pre-line text-secondary">{campaign.brief}</p>
       {campaign.error && <p className="text-sm text-red-400">{campaign.error}</p>}
       {campaign.status === "planning" && <p className="text-sm text-amber-300">Claude is planning the campaign...</p>}
       {campaign.status === "creating" && <p className="text-sm text-amber-300">Creating the campaign on the platform (paused)...</p>}
@@ -163,19 +163,19 @@ async function CampaignDetail({ params }: CampaignPageProps) {
             <Stat label="Results" value={stats.conversions !== null ? stats.conversions.toLocaleString() : "-"} />
           </div>
           {campaign.alertSentAt && <p className="text-sm text-amber-300">Spend passed your alert level {formatAgo(campaign.alertSentAt)}.</p>}
-          {campaign.report && <p className="text-sm text-neutral-300">{campaign.report}</p>}
+          {campaign.report && <p className="text-sm text-secondary">{campaign.report}</p>}
         </Section>
       )}
 
       {pending.length > 0 && (
         <Section title="Recommendations">
           {pending.map((item) => (
-            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-800 p-3 text-sm">
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line p-3 text-sm">
               <p>
                 <span className="font-medium">
                   {item.action === "set_daily_budget" ? `Set daily budget to ${money(item.dailyBudget ?? 0)}` : item.action === "pause" ? "Pause the campaign" : "Resume the campaign"}
                 </span>
-                <span className="text-neutral-400"> · {item.reason}</span>
+                <span className="text-secondary"> · {item.reason}</span>
               </p>
               <div className="flex gap-2">
                 <ActionButton label="Apply" variant="primary" action={applyRecommendationAction.bind(null, campaign.id, item.id)} />
@@ -193,11 +193,11 @@ async function CampaignDetail({ params }: CampaignPageProps) {
 
 export function CampaignPage({ params }: CampaignPageProps) {
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
-      <Link href={ROUTES.ads} className="text-sm text-neutral-400 hover:text-neutral-200">
+    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
+      <Link href={ROUTES.ads} className="text-sm text-secondary hover:text-fg">
         Back to ads
       </Link>
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading campaign...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading campaign...</p>}>
         <CampaignDetail params={params} />
       </Suspense>
     </main>

@@ -34,10 +34,10 @@ function SectionCard({
 }) {
   const values = getAtPath(getSettings(section.settingsKey), section.path) as Record<string, FieldValue>;
   return (
-    <section className="space-y-4 rounded-lg border border-neutral-800 p-5">
+    <section className="space-y-4 rounded-lg border border-line p-5">
       <div>
         <h2 className="font-medium">{section.title}</h2>
-        <p className="text-sm text-neutral-500">{section.description}</p>
+        <p className="text-sm text-muted">{section.description}</p>
       </div>
       {extra}
       <SettingsForm sectionId={section.id} fields={section.fields} values={values} savedSecrets={savedSecrets} />
@@ -75,7 +75,7 @@ export function SettingsPage({ connectionPanels, notice }: SettingsPageProps) {
       description="Brand voice, account connections and safety limits. Credentials are stored in the macOS Keychain."
     >
       {notice && <Suspense>{notice}</Suspense>}
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading settings...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading settings...</p>}>
         <SettingsTabs connectionPanels={connectionPanels} />
       </Suspense>
     </PageContainer>

@@ -1,20 +1,21 @@
 import type { ButtonHTMLAttributes } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "danger";
 }
 
 const VARIANT_CLASSES = {
-  primary: "bg-white text-neutral-950 hover:bg-neutral-200",
-  secondary: "border border-neutral-700 text-neutral-200 hover:bg-neutral-800",
-  danger: "bg-red-600 text-white hover:bg-red-500",
+  primary: "bg-fg text-canvas hover:bg-white",
+  secondary: "border border-line-strong bg-surface text-fg hover:bg-surface-hover",
+  ghost: "text-secondary hover:bg-surface-hover hover:text-fg",
+  danger: "border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20",
 };
 
+// Also used for links that look like buttons
+export function buttonClasses(variant: keyof typeof VARIANT_CLASSES = "primary"): string {
+  return `inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:pointer-events-none disabled:opacity-50 ${VARIANT_CLASSES[variant]}`;
+}
+
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
-  return (
-    <button
-      className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${className}`}
-      {...props}
-    />
-  );
+  return <button className={`${buttonClasses(variant)} ${className}`} {...props} />;
 }

@@ -20,7 +20,7 @@ interface SettingsFormProps {
 
 const INITIAL_STATE: ActionResult = { success: false };
 const INPUT_CLASSES =
-  "h-8 w-full rounded-md border border-neutral-700 bg-neutral-900 px-2.5 text-sm text-neutral-100 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500";
+  "h-8 w-full rounded-md border border-line-strong bg-surface px-2.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-white/40";
 
 function textValue(value: FieldValue | undefined): string {
   if (Array.isArray(value)) return value.join("\n");
@@ -46,7 +46,7 @@ export function SettingsForm({ sectionId, fields, values, savedSecrets }: Settin
             rows={field.type === "list" ? 3 : 2}
             defaultValue={textValue(value)}
             placeholder={field.placeholder}
-            className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-sm text-neutral-100"
+            className="w-full rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg"
           />
         );
       case "color":

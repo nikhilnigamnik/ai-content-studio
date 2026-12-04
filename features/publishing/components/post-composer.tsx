@@ -35,7 +35,7 @@ export function PostComposer({ source, connectedPlatforms }: PostComposerProps) 
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-dashed border-neutral-700 p-4">
+    <div className="space-y-3 rounded-lg border border-dashed border-line-strong p-4">
       <div className="flex flex-wrap gap-4">
         {available.map((platform) => (
           <Checkbox
@@ -51,7 +51,7 @@ export function PostComposer({ source, connectedPlatforms }: PostComposerProps) 
       <Button type="button" disabled={isPending || platforms.length === 0} onClick={generate}>
         {isPending ? "Claude is writing..." : "Write posts with Claude"}
       </Button>
-      <p className="text-xs text-neutral-500">Creates editable drafts with SEO titles, captions and hashtags in your brand voice. Nothing is posted until you approve it.</p>
+      <p className="text-xs text-muted">Creates editable drafts with SEO titles, captions and hashtags in your brand voice. Nothing is posted until you approve it.</p>
       {error && <p className="text-sm text-red-400">{error}</p>}
     </div>
   );

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { PageContainer } from "@/components/layout/page-container";
 import { Section } from "@/components/layout/section";
 import { Badge } from "@/components/ui/badge";
@@ -33,14 +34,14 @@ async function AdsContent() {
       </Section>
       <Section title="Campaigns">
         {campaigns.length === 0 ? (
-          <p className="text-sm text-neutral-500">No campaigns yet.</p>
+          <EmptyState title="No campaigns yet" description="Describe a goal and budget above. Claude drafts the campaign for you to review." />
         ) : (
           <ul className="space-y-2">
             {campaigns.map((campaign) => (
               <li key={campaign.id}>
-                <Link href={ROUTES.adCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-800 px-4 py-3 text-sm hover:border-neutral-600">
+                <Link href={ROUTES.adCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-sm hover:border-white/25">
                   <span className="font-medium">{campaign.name}</span>
-                  <span className="flex items-center gap-3 text-xs text-neutral-500">
+                  <span className="flex items-center gap-3 text-xs text-muted">
                     <span>{AD_PLATFORM_SHORT_LABELS[campaign.platform]}</span>
                     {campaign.stats && (
                       <span>
@@ -63,7 +64,7 @@ async function AdsContent() {
 export function AdsPage() {
   return (
     <PageContainer title="Ads" description="Give a goal and a budget; Claude plans the campaign, you approve it, and Studio watches spend against your caps.">
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading campaigns...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading campaigns...</p>}>
         <AdsContent />
       </Suspense>
     </PageContainer>

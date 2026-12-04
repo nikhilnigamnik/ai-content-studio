@@ -1,8 +1,10 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { ROUTES } from "@/config/routes";
 import { enqueueJob } from "@/features/jobs/service";
 import { toResult } from "@/lib/action-result";
 import type { ActionResult } from "@/types/common";
@@ -61,6 +63,8 @@ export async function dismissRecommendationAction(campaignId: string, recommenda
   return wrap(() => setRecommendationStatus(idSchema.parse(campaignId), idSchema.parse(recommendationId), "rejected"))();
 }
 
-export async function deleteDraftAction(campaignId: string) {
-  return wrap(() => deleteCampaignDraft(idSchema.parse(campaignId)))();
+export async function deleteDraftAction(campaignId: string): Promise<ActionResult> {
+  const result = await toResult(() => deleteCampaignDraft(idSchema.parse(campaignId)));
+  if (!result.success) return { success: false, error: result.error };
+  redirect(ROUTES.ads);
 }

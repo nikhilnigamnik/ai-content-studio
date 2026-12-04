@@ -45,7 +45,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
       <header className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold">{edit.plan?.title ?? asset.fileName}</h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-muted">
             {asset.fileName} · {getPreset(edit.presetId)?.label ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
             {edit.quality} · {formatAgo(edit.createdAt)}
           </p>
@@ -63,12 +63,12 @@ async function EditDetail({ params }: EditDetailPageProps) {
               className={`w-full rounded bg-black ${isPortrait ? "max-h-[70vh]" : ""}`}
             />
           ) : (
-            <div className="flex aspect-[9/16] w-full items-center justify-center rounded bg-neutral-900 text-sm text-neutral-500">
+            <div className="flex aspect-[9/16] w-full items-center justify-center rounded bg-surface text-sm text-muted">
               {isBusy ? `${edit.status === "planning" ? "Planning" : "Rendering"}...` : "No video"}
             </div>
           )}
           {edit.plan && (
-            <p className="text-sm text-neutral-400">
+            <p className="text-sm text-secondary">
               {formatDuration(edit.plan.durationSec)} · {edit.plan.summary}
             </p>
           )}
@@ -83,7 +83,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold tracking-wide text-neutral-400 uppercase">Shots</h2>
+          <h2 className="text-sm font-medium text-fg">Shots</h2>
           {edit.plan ? (
             <ShotEditor
               key={edit.updatedAt.getTime()}
@@ -94,7 +94,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
               isBusy={isBusy}
             />
           ) : (
-            <p className="text-sm text-neutral-500">The shot list appears once Claude has planned the edit.</p>
+            <p className="text-sm text-muted">The shot list appears once Claude has planned the edit.</p>
           )}
         </section>
       </div>
@@ -106,7 +106,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
         </>
       )}
       {edit.outputPath && !isBusy && edit.quality !== "final" && (
-        <p className="text-sm text-neutral-500">Render final quality to make thumbnails and publish this edit.</p>
+        <p className="text-sm text-muted">Render final quality to make thumbnails and publish this edit.</p>
       )}
     </div>
   );
@@ -114,11 +114,11 @@ async function EditDetail({ params }: EditDetailPageProps) {
 
 export function EditDetailPage({ params }: EditDetailPageProps) {
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
-      <Link href={ROUTES.home} className="text-sm text-neutral-400 hover:text-neutral-200">
+    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
+      <Link href={ROUTES.home} className="text-sm text-secondary hover:text-fg">
         Back to library
       </Link>
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading edit...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading edit...</p>}>
         <EditDetail params={params} />
       </Suspense>
     </main>

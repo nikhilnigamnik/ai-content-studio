@@ -49,7 +49,7 @@ export function NewEditForm({ assetId, presetOptions, musicOptions }: NewEditFor
         name="instructions"
         rows={2}
         placeholder="Optional notes for the editor, e.g. open on the DJ, keep the speech at the end"
-        className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm placeholder:text-neutral-600"
+        className="w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm placeholder:text-muted"
       />
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending}>

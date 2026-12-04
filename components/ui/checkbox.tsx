@@ -22,11 +22,11 @@ export function Checkbox({ id, label, name, isChecked, defaultChecked, isDisable
         defaultChecked={defaultChecked}
         disabled={isDisabled}
         onCheckedChange={(state) => onCheckedChange?.(state === true)}
-        className="flex size-4 shrink-0 items-center justify-center rounded border border-neutral-600 bg-neutral-900 data-[state=checked]:border-white data-[state=checked]:bg-white disabled:opacity-50"
+        className="flex size-4 shrink-0 items-center justify-center rounded border border-white/25 bg-surface data-[state=checked]:border-white data-[state=checked]:bg-white disabled:opacity-50"
       >
-        <RadixCheckbox.Indicator className="size-2 rounded-sm bg-neutral-950" />
+        <RadixCheckbox.Indicator className="size-2 rounded-sm bg-canvas" />
       </RadixCheckbox.Root>
-      <Label.Root htmlFor={id} className="text-sm text-neutral-300">
+      <Label.Root htmlFor={id} className="text-sm text-secondary">
         {label}
       </Label.Root>
     </div>

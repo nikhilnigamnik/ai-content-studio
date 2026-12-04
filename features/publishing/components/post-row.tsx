@@ -20,14 +20,14 @@ export function PostRow({ post }: { post: Post }) {
   const source = postSourceLink(post);
   const when = post.publishedAt ?? post.scheduledAt;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-800 px-4 py-3 text-sm">
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-sm">
       <div className="min-w-0 space-y-1">
         <p className="truncate font-medium">
           {PLATFORM_RULES[post.platform].label} · {source.href ? <Link href={source.href} className="hover:underline">{source.label}</Link> : source.label}
         </p>
-        <p className="truncate text-neutral-500">{post.title || post.body.split("\n")[0]}</p>
+        <p className="truncate text-muted">{post.title || post.body.split("\n")[0]}</p>
         {post.stats && (
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-secondary">
             {STAT_LABELS.filter(([key]) => post.stats?.[key] !== null && post.stats?.[key] !== undefined)
               .map(([key, label]) => `${post.stats?.[key]?.toLocaleString()} ${label}`)
               .join(" · ") || "No stats yet"}
@@ -35,7 +35,7 @@ export function PostRow({ post }: { post: Post }) {
         )}
         {post.error && <p className={`text-xs ${post.status === "published" ? "text-amber-300" : "text-red-400"}`}>{post.error}</p>}
       </div>
-      <div className="flex items-center gap-3 text-xs text-neutral-500">
+      <div className="flex items-center gap-3 text-xs text-muted">
         {when && <span>{format(when, "d MMM yyyy, HH:mm")}</span>}
         {post.remoteUrl && (
           <a href={post.remoteUrl} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">

@@ -2,19 +2,29 @@ interface BadgeProps {
   status: string;
 }
 
-const STATUS_TONES: Record<string, string> = {
-  ready: "bg-emerald-500/15 text-emerald-300",
-  done: "bg-emerald-500/15 text-emerald-300",
-  failed: "bg-red-500/15 text-red-300",
-  queued: "bg-neutral-500/15 text-neutral-300",
+const STATUS_DOTS: Record<string, string> = {
+  ready: "bg-emerald-400",
+  done: "bg-emerald-400",
+  published: "bg-emerald-400",
+  active: "bg-emerald-400",
+  delivered: "bg-emerald-400",
+  read: "bg-emerald-400",
+  failed: "bg-red-400",
+  draft: "bg-neutral-500",
+  queued: "bg-neutral-500",
+  paused: "bg-neutral-500",
+  skipped: "bg-neutral-500",
+  completed: "bg-neutral-500",
 };
 
-const ACTIVE_TONE = "bg-amber-500/15 text-amber-300";
+const ACTIVE_DOT = "bg-amber-400";
 
 export function Badge({ status }: BadgeProps) {
+  const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS_TONES[status] ?? ACTIVE_TONE}`}>
-      {status}
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs text-secondary">
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${STATUS_DOTS[status] ?? ACTIVE_DOT}`} />
+      {label}
     </span>
   );
 }

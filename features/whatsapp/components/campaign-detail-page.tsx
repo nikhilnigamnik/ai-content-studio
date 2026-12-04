@@ -53,7 +53,7 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold">{campaign.name}</h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-muted">
             Template {getTemplate(campaign.templateId).name} · segments {campaign.segmentTags.join(", ") || "all opted-in"} · {campaign.phoneNumberIds.length} number(s)
             {campaign.scheduledAt && campaign.status === "scheduled" && ` · scheduled ${format(campaign.scheduledAt, "d MMM, HH:mm")}`}
           </p>
@@ -63,8 +63,8 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
       {campaign.error && <p className="text-sm text-red-400">{campaign.error}</p>}
       <div className="grid grid-cols-3 gap-3 md:grid-cols-7">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-md border border-neutral-800 p-3">
-            <p className="text-xs text-neutral-500">{label}</p>
+          <div key={label} className="rounded-md border border-line p-3">
+            <p className="text-xs text-muted">{label}</p>
             <p className="text-lg font-semibold">{value}</p>
           </div>
         ))}
@@ -76,7 +76,7 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
         {(isSending || campaign.status === "scheduled") && <ActionButton label="Pause" variant="danger" action={pauseCampaignAction.bind(null, campaign.id)} />}
       </div>
       <table className="w-full text-left text-sm">
-        <thead className="text-xs text-neutral-500">
+        <thead className="text-xs text-muted">
           <tr>
             <th className="py-2">Contact</th>
             <th>Status</th>
@@ -88,14 +88,14 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
           {messages.map(({ message, contact }) => (
             <tr key={message.id}>
               <td className="py-2">
-                {contact.name ?? "-"} <span className="text-neutral-500">+{contact.phone}</span>
+                {contact.name ?? "-"} <span className="text-muted">+{contact.phone}</span>
               </td>
               <td>
                 <Badge status={message.status} />
                 {message.error && <span className="ml-2 text-xs text-red-400">{message.error}</span>}
               </td>
-              <td className="text-neutral-400">{message.sentAt ? format(message.sentAt, "d MMM HH:mm") : "-"}</td>
-              <td className="text-neutral-300">{message.replyText ?? ""}</td>
+              <td className="text-secondary">{message.sentAt ? format(message.sentAt, "d MMM HH:mm") : "-"}</td>
+              <td className="text-secondary">{message.replyText ?? ""}</td>
             </tr>
           ))}
         </tbody>
@@ -106,11 +106,11 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
 
 export function CampaignDetailPage({ params }: CampaignDetailPageProps) {
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
-      <Link href={ROUTES.whatsapp} className="text-sm text-neutral-400 hover:text-neutral-200">
+    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
+      <Link href={ROUTES.whatsapp} className="text-sm text-secondary hover:text-fg">
         Back to WhatsApp
       </Link>
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading campaign...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading campaign...</p>}>
         <CampaignDetail params={params} />
       </Suspense>
     </main>

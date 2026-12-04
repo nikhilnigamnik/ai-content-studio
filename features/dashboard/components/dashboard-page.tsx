@@ -67,7 +67,7 @@ export function DashboardPage() {
   return (
     <PageContainer title="Library" description="Import footage and music, create edits and follow the job queue.">
       <ImportForm inboxPath={DATA_PATHS.inbox} />
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading library...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading library...</p>}>
         <DashboardData />
       </Suspense>
     </PageContainer>

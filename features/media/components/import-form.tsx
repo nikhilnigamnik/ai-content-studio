@@ -26,9 +26,9 @@ export function ImportForm({ inboxPath }: ImportFormProps) {
           {isScanning ? "Scanning..." : "Scan inbox"}
         </Button>
       </PathImportForm>
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-muted">
         Paste a file or folder path to use footage where it is, or drop files into{" "}
-        <code className="text-neutral-400">{inboxPath}</code>. Files are never copied.
+        <code className="text-secondary">{inboxPath}</code>. Files are never copied.
       </p>
     </div>
   );

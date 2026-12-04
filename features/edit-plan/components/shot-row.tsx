@@ -1,5 +1,6 @@
 "use client";
 
+import { Slider } from "@/components/ui/slider";
 import { ROUTES } from "@/config/routes";
 import { formatDuration } from "@/lib/format";
 
@@ -28,6 +29,12 @@ function focusClass(focusX: number): string {
   if (focusX < 1 / 3) return "object-left";
   if (focusX > 2 / 3) return "object-right";
   return "object-center";
+}
+
+function formatFocus(focusX: number): string {
+  if (focusX < 1 / 3) return "Left";
+  if (focusX > 2 / 3) return "Right";
+  return "Centre";
 }
 
 function toNumber(value: string, fallback: number): number {
@@ -93,19 +100,19 @@ export function ShotRow(props: ShotRowProps) {
           onChange={(event) => props.onChange({ ...clip, duration: toNumber(event.target.value, clip.duration) })}
         />
       </label>
-      <label className="text-xs text-neutral-500">
+      <div className="w-36 text-xs text-neutral-500">
         Crop focus
-        <input
-          type="range"
+        <Slider
+          ariaLabel={`Crop focus for shot ${props.index + 1}`}
           min={0}
           max={1}
           step={0.05}
           value={clip.focusX}
-          disabled={isDisabled}
-          className="block w-28"
-          onChange={(event) => props.onChange({ ...clip, focusX: toNumber(event.target.value, clip.focusX) })}
+          isDisabled={isDisabled}
+          formatValue={formatFocus}
+          onValueChange={(focusX) => props.onChange({ ...clip, focusX })}
         />
-      </label>
+      </div>
       <p className="min-w-0 flex-1 truncate text-xs text-neutral-500" title={clip.reason}>
         {clip.reason}
       </p>

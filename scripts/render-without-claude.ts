@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
-import { DEFAULT_PRESET_ID, getPreset } from "@/config/presets";
+import { DEFAULT_PRESET_ID } from "@/config/presets";
 import { normalizePlan } from "@/features/edit-plan/normalize-plan";
 import type { EditPlanDraft } from "@/features/edit-plan/schema";
 import { enqueueJob } from "@/features/jobs/service";
 import { listAssets } from "@/features/media/service";
 import { ensureBeatGrid, listMusicTracks } from "@/features/music/service";
+import { getPreset } from "@/features/presets/service";
 import { db } from "@/lib/db";
 import { edits } from "@/lib/db-schema";
 

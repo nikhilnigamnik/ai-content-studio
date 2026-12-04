@@ -7,9 +7,9 @@ import { connection } from "next/server";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { Badge } from "@/components/ui/badge";
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
-import { getPreset } from "@/config/presets";
 import { ROUTES } from "@/config/routes";
 import { getAsset } from "@/features/media/service";
+import { getPreset } from "@/features/presets/service";
 import { formatAgo, formatDuration } from "@/lib/format";
 
 import { getEdit } from "../service";

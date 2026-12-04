@@ -2,18 +2,20 @@ import { Badge } from "@/components/ui/badge";
 import { NewEditForm } from "@/features/edit-plan/components/new-edit-form";
 import type { MediaAsset, MusicTrack } from "@/lib/db-schema";
 import { formatBytes, formatDuration } from "@/lib/format";
+import type { SelectOption } from "@/types/common";
 
 interface MediaLibraryProps {
   assets: MediaAsset[];
   musicTracks: MusicTrack[];
+  presetOptions: SelectOption[];
 }
 
-export function MediaLibrary({ assets, musicTracks }: MediaLibraryProps) {
+export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibraryProps) {
   if (assets.length === 0) {
     return <p className="text-sm text-neutral-500">No videos yet. Import a path or drop files into the inbox.</p>;
   }
 
-  const musicOptions = musicTracks.map((track) => ({ id: track.id, title: track.title }));
+  const musicOptions = musicTracks.map((track) => ({ value: track.id, label: track.title }));
 
   return (
     <ul className="space-y-3">
@@ -32,7 +34,7 @@ export function MediaLibrary({ assets, musicTracks }: MediaLibraryProps) {
             <Badge status={asset.status} />
           </div>
           {asset.error && <p className="text-sm text-red-400">{asset.error}</p>}
-          {asset.status === "ready" && <NewEditForm assetId={asset.id} musicOptions={musicOptions} />}
+          {asset.status === "ready" && <NewEditForm assetId={asset.id} presetOptions={presetOptions} musicOptions={musicOptions} />}
         </li>
       ))}
     </ul>

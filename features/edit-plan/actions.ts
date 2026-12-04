@@ -4,15 +4,16 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { EXPORT_FORMAT_IDS } from "@/config/export-formats";
-import { NO_MUSIC_TRACK_VALUE, STYLE_PRESETS } from "@/config/presets";
+import { NO_MUSIC_TRACK_VALUE } from "@/config/presets";
 import { getAsset } from "@/features/media/service";
+import { isActivePreset } from "@/features/presets/service";
 import type { ActionResult } from "@/types/common";
 
 import { createEdit } from "./service";
 
 const createEditSchema = z.object({
   assetId: z.string().min(1),
-  presetId: z.enum(STYLE_PRESETS.map((preset) => preset.id) as [string, ...string[]]),
+  presetId: z.string().min(1),
   formatId: z.enum(EXPORT_FORMAT_IDS as [string, ...string[]]),
   musicTrackId: z.string(),
   quality: z.enum(["preview", "final"]),
@@ -27,6 +28,7 @@ export async function createEditAction(
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
 
   const input = parsed.data;
+  if (!isActivePreset(input.presetId)) return { success: false, error: "Pick a style preset" };
   if (getAsset(input.assetId).status !== "ready") {
     return { success: false, error: "This video is still being analysed" };
   }

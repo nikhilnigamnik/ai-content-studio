@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+import type { PresetSettings } from "@/config/presets";
 import type { AssetAnalysis, BeatGrid } from "@/features/analysis/types";
 import type { EditPlan } from "@/features/edit-plan/schema";
 
@@ -66,6 +67,16 @@ export const edits = sqliteTable("edits", {
   ...timestamps,
 });
 
+export const stylePresets = sqliteTable("style_presets", {
+  id: text("id").primaryKey(),
+  label: text("label").notNull(),
+  brief: text("brief").notNull(),
+  settings: text("settings", { mode: "json" }).$type<PresetSettings>().notNull(),
+  // Deleted presets are archived, not removed, so older edits can still re-render
+  archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+  ...timestamps,
+});
+
 export const jobs = sqliteTable(
   "jobs",
   {
@@ -90,3 +101,4 @@ export type MediaAsset = typeof mediaAssets.$inferSelect;
 export type MusicTrack = typeof musicTracks.$inferSelect;
 export type Edit = typeof edits.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
+export type StylePresetRow = typeof stylePresets.$inferSelect;

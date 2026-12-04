@@ -3,11 +3,12 @@ import path from "node:path";
 
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { DATA_PATHS } from "@/config/paths";
-import { getPreset, MIN_ORIGINAL_VOLUME_FOR_CAPTIONS } from "@/config/presets";
+import { MIN_ORIGINAL_VOLUME_FOR_CAPTIONS } from "@/config/presets";
 import { getEdit, updateEdit } from "@/features/edit-plan/service";
 import { PermanentJobError } from "@/features/jobs/errors";
 import { getAsset } from "@/features/media/service";
 import { getMusicTrack } from "@/features/music/service";
+import { getPreset } from "@/features/presets/service";
 import { env } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
 import { runCommand } from "@/lib/process";

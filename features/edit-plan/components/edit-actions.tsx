@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 
@@ -21,7 +22,6 @@ export function EditActions({ editId, instructions, isFinal, hasPlan, isBusy }: 
   const router = useRouter();
   const [notes, setNotes] = useState(instructions ?? "");
   const [error, setError] = useState<string | null>(null);
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function run(action: () => Promise<{ success: boolean; data?: string; error?: string }>) {
@@ -59,22 +59,17 @@ export function EditActions({ editId, instructions, isFinal, hasPlan, isBusy }: 
           <p className="text-xs text-neutral-500">Same shots, rendered from the original footage.</p>
         </div>
       )}
-      <div>
-        {isConfirmingDelete ? (
-          <div className="flex gap-2">
-            <Button type="button" disabled={isPending} onClick={() => run(() => deleteEditAction(editId))}>
-              Delete edit and video
-            </Button>
-            <Button type="button" variant="secondary" onClick={() => setIsConfirmingDelete(false)}>
-              Cancel
-            </Button>
-          </div>
-        ) : (
-          <Button type="button" variant="secondary" disabled={isBusy} onClick={() => setIsConfirmingDelete(true)}>
+      <ConfirmDialog
+        title="Delete this edit?"
+        description="The edit and its rendered video are removed. Other versions and the source footage are kept."
+        confirmLabel="Delete edit and video"
+        onConfirm={() => run(() => deleteEditAction(editId))}
+        trigger={
+          <Button type="button" variant="secondary" disabled={isBusy || isPending}>
             Delete
           </Button>
-        )}
-      </div>
+        }
+      />
       {error && <p className="text-sm text-red-400">{error}</p>}
     </div>
   );

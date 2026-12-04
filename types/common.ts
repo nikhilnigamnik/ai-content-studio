@@ -3,3 +3,8 @@ export interface ActionResult<T = undefined> {
   data?: T;
   error?: string;
 }
+
+export interface SelectOption<T extends string = string> {
+  value: T;
+  label: string;
+}

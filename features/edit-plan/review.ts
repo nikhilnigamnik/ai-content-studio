@@ -6,9 +6,9 @@ import { eq } from "drizzle-orm";
 
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { DATA_PATHS } from "@/config/paths";
-import { getPreset } from "@/config/presets";
 import { enqueueJob } from "@/features/jobs/service";
 import { getAsset } from "@/features/media/service";
+import { getPreset } from "@/features/presets/service";
 import { renderOutputPath } from "@/features/render/service";
 import { db } from "@/lib/db";
 import { edits, type Edit } from "@/lib/db-schema";

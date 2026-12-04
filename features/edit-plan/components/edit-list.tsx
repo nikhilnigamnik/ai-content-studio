@@ -3,16 +3,16 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { ROUTES } from "@/config/routes";
-import { getPreset } from "@/config/presets";
 import type { Edit, MediaAsset } from "@/lib/db-schema";
 import { formatAgo, formatDuration } from "@/lib/format";
 
 interface EditListProps {
   edits: Edit[];
   assets: MediaAsset[];
+  presetLabels: Map<string, string>;
 }
 
-export function EditList({ edits, assets }: EditListProps) {
+export function EditList({ edits, assets, presetLabels }: EditListProps) {
   if (edits.length === 0) {
     return <p className="text-sm text-neutral-500">No edits yet. Create one from a ready video.</p>;
   }
@@ -31,7 +31,7 @@ export function EditList({ edits, assets }: EditListProps) {
                   {edit.plan?.title ?? assetNames.get(edit.assetId)}
                 </Link>
                 <p className="text-xs text-neutral-500">
-                  {getPreset(edit.presetId)?.label ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
+                  {presetLabels.get(edit.presetId) ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
                   {edit.quality} · {formatAgo(edit.createdAt)}
                 </p>
               </div>

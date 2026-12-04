@@ -1,5 +1,6 @@
 export const ROUTES = {
   home: "/",
+  presets: "/presets",
   editDetail: (editId: string) => `/edits/${editId}`,
   renderFile: (editId: string, version?: number) =>
     `/api/renders/${editId}${version === undefined ? "" : `?v=${version}`}`,

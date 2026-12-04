@@ -1,3 +1,5 @@
+import type { SelectOption } from "@/types/common";
+
 export type CaptionStyleId = "pop" | "karaoke" | "clean" | "none";
 export type TransitionId = "cut" | "crossfade";
 
@@ -17,7 +19,9 @@ export interface StylePreset {
   originalAudioVolume: number;
 }
 
-export const STYLE_PRESETS: StylePreset[] = [
+export type PresetSettings = Omit<StylePreset, "id" | "label" | "brief">;
+
+export const BUILT_IN_PRESETS: StylePreset[] = [
   {
     id: "club-recap",
     label: "Club Recap",
@@ -86,9 +90,31 @@ export const STYLE_PRESETS: StylePreset[] = [
 
 export const DEFAULT_PRESET_ID = "event-highlights";
 
-export function getPreset(id: string): StylePreset | undefined {
-  return STYLE_PRESETS.find((preset) => preset.id === id);
-}
+export const CUSTOM_PRESET_ID_PREFIX = "custom-";
+export const NO_LUT_VALUE = "none";
+
+export const TRANSITION_OPTIONS: SelectOption<TransitionId>[] = [
+  { value: "cut", label: "Hard cut" },
+  { value: "crossfade", label: "Crossfade" },
+];
+
+export const CAPTION_STYLE_OPTIONS: SelectOption<CaptionStyleId>[] = [
+  { value: "pop", label: "Pop words" },
+  { value: "karaoke", label: "Karaoke" },
+  { value: "clean", label: "Clean subtitles" },
+  { value: "none", label: "No captions" },
+];
+
+export const BEATS_PER_CUT_OPTIONS = [1, 2, 4, 8];
+
+export const PRESET_LIMITS = {
+  labelMaxLength: 40,
+  briefMaxLength: 1000,
+  targetDurationSec: { min: 5, max: 600 },
+  shotSec: { min: 0.2, max: 30 },
+  crossfadeSec: { min: 0.1, max: 1.5, default: 0.3 },
+  volume: { min: 0, max: 1.5, step: 0.05 },
+} as const;
 
 // Speech captions only make sense when the original audio is loud enough to hear
 export const MIN_ORIGINAL_VOLUME_FOR_CAPTIONS = 0.3;

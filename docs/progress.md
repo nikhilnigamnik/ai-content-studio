@@ -14,12 +14,15 @@ Done:
 - Starter LUTs, synthetic sample media script, render test without Claude
 - Edit review page: shot list with frames, nudge start and length, crop focus, reorder, remove, hook text, save and re-render without Claude; regenerate with new notes as a new version; render final quality from the original footage; delete an edit and its video
 - Renders write to a temporary file and only replace the video on success
+- Custom style presets at `/presets`: create, duplicate (built-ins too), edit and delete your own pacing, brief, transition, grade, captions and audio mix. Built-ins stay read-only in code
+- Form controls use Radix UI (Select, Slider, Dialog, AlertDialog, Label) wrapped in `components/ui` and `components/common`
 
 Verified:
 - Unit tests for plan normalisation, captions and the FFmpeg command builder
 - End-to-end on a synthetic 32 s clip: import, analysis (4 scenes, transcript), renders for 3 presets in 2 formats, viewed in the dashboard
 - Missing API key fails the plan job at once with a clear message
 - Edit review in the browser: removed a shot and added a hook, re-rendered (13 s to 11 s); final render is 1080x1920 at about 12 Mbit/s from the 1080p original; delete removes the row, video and work files
+- Custom presets in the browser: duplicated Club Recap into a crossfade preset, edited it, rendered with it through the worker (Reels and Shorts), then deleted it; its edits still show the preset name and the picker no longer offers it
 - Real Claude edit plans on the sample clip (Event Highlights, Reels): opens on speech, cuts on sentence boundaries, drops weak footage instead of padding. Fixed after the first run: spare shots were played at the end, and beat snapping could stretch a shot into footage another shot uses
 
 Not yet verified:
@@ -27,7 +30,6 @@ Not yet verified:
 - Whisper large-v3-turbo (tested with whisper-base to save disk)
 
 Next in phase 1:
-- Custom presets stored in the database
 - Licensed music library (Artlist) in `data/music`
 
 ## Later phases

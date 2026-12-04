@@ -3,11 +3,12 @@ import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
-import { getPreset, TARGET_DURATION_TOLERANCE } from "@/config/presets";
+import { TARGET_DURATION_TOLERANCE } from "@/config/presets";
 import { PermanentJobError } from "@/features/jobs/errors";
 import { enqueueJob } from "@/features/jobs/service";
 import { getAsset } from "@/features/media/service";
 import { ensureBeatGrid, getMusicTrack } from "@/features/music/service";
+import { getPreset } from "@/features/presets/service";
 import { db } from "@/lib/db";
 import { edits, type Edit } from "@/lib/db-schema";
 

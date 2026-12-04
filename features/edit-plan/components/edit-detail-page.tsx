@@ -10,6 +10,8 @@ import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { ROUTES } from "@/config/routes";
 import { getAsset } from "@/features/media/service";
 import { getPreset } from "@/features/presets/service";
+import { PublishPanel } from "@/features/publishing/components/publish-panel";
+import { ThumbnailPanel } from "@/features/thumbnails/components/thumbnail-panel";
 import { formatAgo, formatDuration } from "@/lib/format";
 
 import { getEdit } from "../service";
@@ -96,6 +98,16 @@ async function EditDetail({ params }: EditDetailPageProps) {
           )}
         </section>
       </div>
+
+      {edit.outputPath && !isBusy && edit.quality === "final" && (
+        <>
+          <ThumbnailPanel editId={edit.id} isPortrait={isPortrait} />
+          <PublishPanel source={{ kind: "edit", id: edit.id }} />
+        </>
+      )}
+      {edit.outputPath && !isBusy && edit.quality !== "final" && (
+        <p className="text-sm text-neutral-500">Render final quality to make thumbnails and publish this edit.</p>
+      )}
     </div>
   );
 }

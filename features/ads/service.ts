@@ -42,7 +42,6 @@ export function createCampaignFromBrief(brief: AdBrief, creative: CreativeChoice
     `Goal: ${brief.goal}`,
     `Location: ${brief.location}`,
     brief.audience && `Audience: ${brief.audience}`,
-    brief.creative && `Creative notes: ${brief.creative}`,
   ]
     .filter(Boolean)
     .join("\n");

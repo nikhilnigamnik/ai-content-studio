@@ -15,7 +15,7 @@ import { recordAudit } from "@/features/audit/service";
 import { PermanentJobError } from "@/features/jobs/errors";
 import { imageBlock, requestStructured, textBlock } from "@/lib/claude";
 import { env } from "@/lib/env";
-import { runCommand } from "@/lib/process";
+import { CommandError, runCommand } from "@/lib/process";
 
 import { interpretedEditSchema, type ImageOperation, type InterpretedEdit } from "./schema";
 import { addVersion, currentVersion, getImage, imageDir, imageSize, newVersionPath, updateImage } from "./service";
@@ -57,7 +57,14 @@ async function removeBackground(imageId: string, sourcePath: string): Promise<st
     throw new PermanentJobError("Background removal tool is missing. Run pnpm tools:build once.");
   });
   const output = newVersionPath(imageId);
-  await runCommand(REMOVE_BG_BINARY, [sourcePath, output]);
+  try {
+    await runCommand(REMOVE_BG_BINARY, [sourcePath, output]);
+  } catch (error) {
+    if (error instanceof CommandError && error.stderrTail.includes("no foreground")) {
+      throw new PermanentJobError("No clear subject (person, product or animal) was found to cut out of this image");
+    }
+    throw error;
+  }
   return output;
 }
 

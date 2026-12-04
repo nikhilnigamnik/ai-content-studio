@@ -17,6 +17,7 @@ import { posts, thumbnails, type Post } from "@/lib/db-schema-platform";
 import { env } from "@/lib/env";
 import { runCommand } from "@/lib/process";
 
+import { composeCaptionPreview } from "./caption";
 import type { PostSource } from "./types";
 
 export interface PostMedia {
@@ -91,8 +92,7 @@ export function createDraftPost(source: PostSource, platform: PlatformId, copy: 
 }
 
 export function composeCaption(post: Pick<Post, "body" | "hashtags">): string {
-  const tags = post.hashtags.map((tag) => (tag.startsWith("#") ? tag : `#${tag}`)).join(" ");
-  return tags ? `${post.body.trim()}\n\n${tags}` : post.body.trim();
+  return composeCaptionPreview(post.body, post.hashtags.map((tag) => tag.replace(/^#/, "")));
 }
 
 export function validatePost(post: Post, media: PostMedia | null): string[] {

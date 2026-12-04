@@ -67,6 +67,11 @@ export async function createGoogleCampaign(campaign: AdCampaign): Promise<AdRemo
   const plan = campaign.plan;
   if (!plan || !campaign.dailyBudget) throw new Error("The campaign has no plan");
   const cid = customerId();
+  const { results } = await adsPost("Google Ads account", `customers/${cid}/googleAds:search`, { query: "SELECT customer.currency_code FROM customer" }, z.object({ results: z.array(z.object({ customer: z.object({ currencyCode: z.string() }) })).default([]) }));
+  const accountCurrency = results[0]?.customer.currencyCode;
+  if (accountCurrency && accountCurrency !== campaign.currency) {
+    throw new Error(`The Google Ads account bills in ${accountCurrency} but the budget is in ${campaign.currency}. Change the currency in Settings > Limits.`);
+  }
   const budget = `customers/${cid}/campaignBudgets/-1`;
   const campaignResource = `customers/${cid}/campaigns/-2`;
   const adGroup = `customers/${cid}/adGroups/-3`;

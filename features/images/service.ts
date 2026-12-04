@@ -95,3 +95,18 @@ export async function imageSize(filePath: string): Promise<{ width: number; heig
   if (!width || !height) throw new Error(`Could not read the size of ${path.basename(filePath)}`);
   return { width, height };
 }
+
+// A file imports one image; a folder imports every image directly inside it
+export async function importImagePath(inputPath: string): Promise<number> {
+  const resolved = path.resolve(inputPath);
+  const stat = await fs.stat(resolved).catch(() => null);
+  if (!stat) throw new Error("Nothing found at that path");
+  if (stat.isFile()) {
+    await importImage(resolved);
+    return 1;
+  }
+  const files = (await fs.readdir(resolved)).filter((name) => isImageFile(name) && !name.startsWith(".")).sort();
+  if (files.length === 0) throw new Error("No JPG, PNG, WebP or HEIC files in that folder");
+  for (const name of files) await importImage(path.join(resolved, name));
+  return files.length;
+}

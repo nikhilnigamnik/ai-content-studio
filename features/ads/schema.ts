@@ -56,7 +56,6 @@ export const adBriefSchema = z
     landingUrl: z.url("Enter the page people should visit"),
     location: z.string().trim().min(2, "Where should the ads run?"),
     audience: z.string().trim().default(""),
-    creative: z.string().trim().default(""),
   })
   .refine((brief) => brief.endDate > brief.startDate, { message: "End date must be after the start date", path: ["endDate"] });
 

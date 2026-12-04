@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Studio project notes
+
+- Local-only app for one business on an 8 GB M2 Mac. Read `docs/progress.md` and `docs/decisions/` first.
+- Two processes share `data/studio.db`: the Next.js app and `pnpm worker`. Jobs run one at a time on purpose.
+- External tools are called through `lib/process.ts` with argument arrays, never a shell.
+- FFmpeg filtergraph file references (LUT, ASS) are relative to the job's work directory to avoid escaping.
+- Checks before finishing: `pnpm test`, `pnpm typecheck`, `pnpm lint`.

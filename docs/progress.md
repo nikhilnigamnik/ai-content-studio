@@ -1,0 +1,38 @@
+# Progress
+
+## Phase 1: video pipeline (in progress, branch `feat/phase-1-foundation`)
+
+Done:
+- Next.js 16.5 dashboard: import by path or inbox, library, new edit form, edit list with video preview, job list with auto refresh
+- SQLite schema and migrations, job queue with retries, crash recovery and permanent failures
+- Ingest (ffprobe), 720p proxy plus 16 kHz analysis audio (VideoToolbox)
+- Scene detection (FFmpeg scene score), keyframes, transcription with word timestamps (mlx-whisper)
+- Music library scan and beat detection (librosa)
+- Claude edit plan with structured output, then beat snapping and clamping in code
+- Render: per-format crop around a focus point, hard cuts or crossfades, LUT grade, pop / karaoke / clean captions, hook text, music and original audio mix
+- 4 presets (Club Recap, Concert, Event Highlights, Brand Promo) and 4 export formats (Reels, Shorts, YouTube, LinkedIn)
+- Starter LUTs, synthetic sample media script, render test without Claude
+
+Verified:
+- Unit tests for plan normalisation, captions and the FFmpeg command builder
+- End-to-end on a synthetic 32 s clip: import, analysis (4 scenes, transcript), renders for 3 presets in 2 formats, viewed in the dashboard
+- Missing API key fails the plan job at once with a clear message
+
+Not yet verified:
+- A real Claude edit plan (no API key on this machine yet)
+- Real event footage, long files, and final-quality renders from 4K sources
+- Whisper large-v3-turbo (tested with whisper-base to save disk)
+
+Next in phase 1:
+- Edit plan review: change shots, re-render, regenerate
+- Custom presets stored in the database
+- Licensed music library (Artlist) in `data/music`
+
+## Later phases
+
+2. Publishing: captions, titles and tags, thumbnails, posting and scheduling (YouTube, Instagram, LinkedIn, Threads)
+3. Image editor
+4. Ad manager (Meta first, human approval and hard caps)
+5. WhatsApp sender (official Cloud API, opt-in contacts only)
+
+Start the platform approvals now: Meta business verification and app review, Google API audit and YouTube quota, Google Ads developer token.

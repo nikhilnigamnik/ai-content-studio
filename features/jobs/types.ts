@@ -6,6 +6,7 @@ export interface JobPayloads {
   ingest: { assetId: string };
   proxy: { assetId: string };
   analyze: { assetId: string };
+  beats: { trackId: string };
   plan: { editId: string };
   render: { editId: string };
 }

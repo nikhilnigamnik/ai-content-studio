@@ -12,7 +12,10 @@
     "luts": "node --import tsx scripts/generate-luts.ts",
     "db:generate": "drizzle-kit generate",
     "typecheck": "next typegen && tsc --noEmit",
-    "render:test": "node --env-file-if-exists=.env.local --import tsx scripts/render-without-claude.ts"
+    "render:test": "node --env-file-if-exists=.env.local --import tsx scripts/render-without-claude.ts",
+    "studio": "next build && node --import tsx scripts/studio.ts",
+    "studio:fast": "node --import tsx scripts/studio.ts",
+    "data:relocate": "node --env-file-if-exists=.env.local --import tsx scripts/relocate-data.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

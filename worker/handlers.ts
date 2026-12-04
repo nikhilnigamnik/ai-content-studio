@@ -5,10 +5,12 @@ import { handlePlan, updateEdit } from "@/features/edit-plan/service";
 import type { JobType } from "@/features/jobs/types";
 import { handleIngest, handleProxy } from "@/features/media/handlers";
 import { updateAsset } from "@/features/media/service";
+import { handleBeats, updateMusicTrack } from "@/features/music/service";
 import { handleRender } from "@/features/render/service";
 
 const assetPayload = z.object({ assetId: z.string() });
 const editPayload = z.object({ editId: z.string() });
+const trackPayload = z.object({ trackId: z.string() });
 
 interface JobHandler {
   run: (payload: unknown) => Promise<void>;
@@ -35,6 +37,11 @@ export const JOB_HANDLERS: Record<JobType, JobHandler> = {
   ingest: assetHandler(handleIngest),
   proxy: assetHandler(handleProxy),
   analyze: assetHandler(handleAnalyze),
+  beats: {
+    run: (payload) => handleBeats(trackPayload.parse(payload).trackId),
+    onFinalFailure: (payload, error) =>
+      updateMusicTrack(trackPayload.parse(payload).trackId, { analysisError: error }),
+  },
   plan: editHandler(handlePlan),
   render: editHandler(handleRender),
 };

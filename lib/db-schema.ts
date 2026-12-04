@@ -43,6 +43,7 @@ export const musicTracks = sqliteTable("music_tracks", {
   sizeBytes: integer("size_bytes").notNull(),
   durationSec: real("duration_sec"),
   beatGrid: text("beat_grid", { mode: "json" }).$type<BeatGrid>(),
+  analysisError: text("analysis_error"),
   ...timestamps,
 });
 

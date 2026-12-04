@@ -37,7 +37,7 @@ export function EditList({ edits, assets, presetLabels }: EditListProps) {
               </div>
               <Badge status={edit.status} />
             </div>
-            {edit.status === "done" && (
+            {edit.outputPath && (edit.status === "done" || edit.status === "failed") && (
               <video
                 src={ROUTES.renderFile(edit.id, edit.updatedAt.getTime())}
                 controls

@@ -53,7 +53,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr]">
         <div className="space-y-4">
-          {edit.status === "done" && edit.outputPath ? (
+          {edit.outputPath && !isBusy ? (
             <video
               key={edit.updatedAt.getTime()}
               src={ROUTES.renderFile(edit.id, edit.updatedAt.getTime())}

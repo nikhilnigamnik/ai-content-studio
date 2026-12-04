@@ -4,6 +4,10 @@ import type { MediaAsset, MusicTrack } from "@/lib/db-schema";
 import { formatBytes, formatDuration } from "@/lib/format";
 import type { SelectOption } from "@/types/common";
 
+import { AssetActions } from "./asset-actions";
+
+const BUSY_STATUSES = new Set(["queued", "probing", "proxying", "analyzing"]);
+
 interface MediaLibraryProps {
   assets: MediaAsset[];
   musicTracks: MusicTrack[];
@@ -31,10 +35,18 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
                   ` · ${asset.analysis.scenes.length} scenes · ${asset.analysis.transcript.segments.length} spoken lines`}
               </p>
             </div>
-            <Badge status={asset.status} />
+            <div className="flex shrink-0 items-center gap-2">
+              <Badge status={asset.status} />
+            </div>
           </div>
           {asset.error && <p className="text-sm text-red-400">{asset.error}</p>}
           {asset.status === "ready" && <NewEditForm assetId={asset.id} presetOptions={presetOptions} musicOptions={musicOptions} />}
+          <AssetActions
+            assetId={asset.id}
+            fileName={asset.fileName}
+            isFailed={asset.status === "failed"}
+            isBusy={BUSY_STATUSES.has(asset.status)}
+          />
         </li>
       ))}
     </ul>

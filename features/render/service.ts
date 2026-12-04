@@ -6,11 +6,14 @@ import { DATA_PATHS } from "@/config/paths";
 import { MIN_ORIGINAL_VOLUME_FOR_CAPTIONS } from "@/config/presets";
 import { getEdit, updateEdit } from "@/features/edit-plan/service";
 import { PermanentJobError } from "@/features/jobs/errors";
+import { assertSourceAvailable } from "@/features/media/handlers";
 import { getAsset } from "@/features/media/service";
 import { getMusicTrack } from "@/features/music/service";
 import { getPreset } from "@/features/presets/service";
+import { assertDiskSpace } from "@/features/storage/service";
 import { env } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
+import { fileExists } from "@/lib/files";
 import { runCommand } from "@/lib/process";
 
 import { buildAssDocument, mapWordsToTimeline } from "./captions";
@@ -22,13 +25,6 @@ const ASS_FILE = "captions.ass";
 
 export function renderOutputPath(editId: string): string {
   return path.join(DATA_PATHS.renders, `${editId}.mp4`);
-}
-
-async function fileExists(filePath: string): Promise<boolean> {
-  return fs
-    .access(filePath)
-    .then(() => true)
-    .catch(() => false);
 }
 
 export async function handleRender(editId: string): Promise<void> {
@@ -43,6 +39,13 @@ export async function handleRender(editId: string): Promise<void> {
   const isPreview = edit.quality === "preview";
   const videoPath = isPreview ? asset.proxyPath : asset.sourcePath;
   if (!videoPath) throw new PermanentJobError(`${asset.fileName} has no proxy for a preview render`);
+
+  const musicPath = edit.musicTrackId ? getMusicTrack(edit.musicTrackId).path : null;
+  await Promise.all([
+    assertSourceAvailable(videoPath),
+    musicPath ? assertSourceAvailable(musicPath) : Promise.resolve(),
+    assertDiskSpace(),
+  ]);
 
   updateEdit(editId, { status: "rendering", error: null });
   const workDir = path.join(DATA_PATHS.work, "edits", editId);
@@ -79,7 +82,6 @@ export async function handleRender(editId: string): Promise<void> {
   const hasCaptions = ass.includes("Dialogue:");
   if (hasCaptions) await fs.writeFile(path.join(workDir, ASS_FILE), ass);
 
-  const musicPath = edit.musicTrackId ? getMusicTrack(edit.musicTrackId).path : null;
   const outputPath = renderOutputPath(editId);
   // Render beside the real file and swap it in only on success, so a failed or
   // running render never replaces or leaves behind a broken video

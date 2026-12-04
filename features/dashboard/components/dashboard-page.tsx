@@ -14,8 +14,11 @@ import { listRecentJobs } from "@/features/jobs/service";
 import { ImportForm } from "@/features/media/components/import-form";
 import { MediaLibrary } from "@/features/media/components/media-library";
 import { listAssets } from "@/features/media/service";
+import { MusicLibrary } from "@/features/music/components/music-library";
 import { listMusicTracks } from "@/features/music/service";
 import { getPresetLabels, listPresets } from "@/features/presets/service";
+import { StoragePanel } from "@/features/storage/components/storage-panel";
+import { getStorageReport } from "@/features/storage/service";
 
 const ACTIVE_ASSET_STATUSES = new Set(["queued", "probing", "proxying", "analyzing"]);
 const ACTIVE_EDIT_STATUSES = new Set(["planning", "rendering"]);
@@ -35,11 +38,13 @@ async function DashboardData() {
   const edits = listEdits();
   const jobs = listRecentJobs();
   const musicTracks = listMusicTracks();
+  const storage = await getStorageReport();
   const presetOptions = listPresets().map((preset) => ({ value: preset.id, label: preset.label }));
 
   const isActive =
     assets.some((asset) => ACTIVE_ASSET_STATUSES.has(asset.status)) ||
     edits.some((edit) => ACTIVE_EDIT_STATUSES.has(edit.status)) ||
+    musicTracks.some((track) => !track.beatGrid && !track.analysisError) ||
     jobs.some((job) => job.status === "queued" || job.status === "running");
 
   return (
@@ -49,13 +54,21 @@ async function DashboardData() {
         <Section title="Edits">
           <EditList edits={edits} assets={assets} presetLabels={getPresetLabels()} />
         </Section>
-        <Section title="Library">
+        <Section title="Videos">
           <MediaLibrary assets={assets} musicTracks={musicTracks} presetOptions={presetOptions} />
         </Section>
+        <Section title="Music">
+          <MusicLibrary tracks={musicTracks} musicDir={DATA_PATHS.music} />
+        </Section>
       </div>
-      <Section title="Jobs">
-        <JobList jobs={jobs} />
-      </Section>
+      <div className="space-y-10">
+        <Section title="Storage">
+          <StoragePanel report={storage} />
+        </Section>
+        <Section title="Jobs">
+          <JobList jobs={jobs} />
+        </Section>
+      </div>
     </div>
   );
 }

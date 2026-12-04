@@ -3,8 +3,11 @@ import path from "node:path";
 
 import { ANALYSIS_AUDIO_SAMPLE_RATE, PROXY_BITRATE, PROXY_HEIGHT } from "@/config/media";
 import { DATA_PATHS } from "@/config/paths";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { enqueueJob } from "@/features/jobs/service";
+import { assertDiskSpace } from "@/features/storage/service";
 import { env } from "@/lib/env";
+import { fileExists } from "@/lib/files";
 import { runCommand } from "@/lib/process";
 
 import { probeMedia } from "./probe";
@@ -13,6 +16,7 @@ import { getAsset, updateAsset } from "./service";
 export async function handleIngest(assetId: string): Promise<void> {
   const asset = getAsset(assetId);
   updateAsset(assetId, { status: "probing", error: null });
+  await assertSourceAvailable(asset.sourcePath);
 
   const probe = await probeMedia(asset.sourcePath);
   if (!probe.hasVideo) throw new Error(`${asset.fileName} has no video stream`);
@@ -25,6 +29,13 @@ export async function handleIngest(assetId: string): Promise<void> {
     hasAudio: probe.hasAudio,
   });
   enqueueJob("proxy", { assetId });
+}
+
+export async function assertSourceAvailable(filePath: string): Promise<void> {
+  if (await fileExists(filePath)) return;
+  throw new PermanentJobError(
+    `File not found: ${filePath}. If it is on an external drive, connect the drive and retry.`,
+  );
 }
 
 export function buildProxyArgs(
@@ -47,6 +58,7 @@ export function buildProxyArgs(
 export async function handleProxy(assetId: string): Promise<void> {
   const asset = getAsset(assetId);
   updateAsset(assetId, { status: "proxying" });
+  await Promise.all([assertSourceAvailable(asset.sourcePath), assertDiskSpace()]);
   await Promise.all([
     fs.mkdir(DATA_PATHS.proxies, { recursive: true }),
     fs.mkdir(DATA_PATHS.audio, { recursive: true }),

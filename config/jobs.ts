@@ -1,4 +1,4 @@
-export const JOB_TYPES = ["ingest", "proxy", "analyze", "plan", "render"] as const;
+export const JOB_TYPES = ["ingest", "proxy", "analyze", "beats", "plan", "render"] as const;
 
 export const JOB_POLL_INTERVAL_MS = 2000;
 export const INBOX_SCAN_INTERVAL_MS = 15000;

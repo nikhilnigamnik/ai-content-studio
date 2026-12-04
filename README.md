@@ -37,16 +37,42 @@ The first transcription downloads the Whisper model (about 1.6 GB for large-v3-t
 
 ## Running
 
-Two terminals:
+Everyday use, one terminal:
 
 ```bash
-pnpm worker     # processing
-pnpm dev        # dashboard on http://127.0.0.1:3000
+pnpm studio         # builds, then runs the dashboard (http://127.0.0.1:3000) and the worker
+pnpm studio:fast    # same, skipping the build when nothing changed
 ```
 
-Both bind to `127.0.0.1` only, because the dashboard can read any path on the machine.
+Ctrl+C stops both after the current job. For development, run `pnpm worker` and `pnpm dev` in two terminals.
 
-Add footage by pasting a file or folder path in the dashboard, or by dropping files into `data/inbox`. Add music to `data/music`.
+The dashboard binds to `127.0.0.1` only, because it can read any path on the machine.
+
+- Footage: paste a file or folder path in the dashboard, or drop files into `data/inbox`.
+- Music: paste a track or folder path in the Music section (for example your Artlist downloads), or drop files into `data/music`. Use only licensed tracks.
+- Style presets: duplicate a built-in preset at `/presets` and change pacing, grade, captions and mix.
+
+## Storage
+
+Footage and music are used where they are and never copied. Studio's own files (proxies, analysis, renders, cache) live under `STUDIO_DATA_DIR`, which is `./data` by default.
+
+- The dashboard shows free space and what Studio uses. Clear cache removes only files that are rebuilt on demand.
+- Removing a video deletes its proxy, analysis, edits and renders, never the original file.
+- Proxy and render jobs wait and retry when less than 2 GB is free.
+- If footage or music is on an external drive that is not connected, the job fails with a message saying so. Connect the drive and retry.
+
+Moving the data folder to an external SSD:
+
+```bash
+# stop Studio first
+mkdir -p /Volumes/<ssd>/studio-data
+rsync -a data/ /Volumes/<ssd>/studio-data/
+echo 'STUDIO_DATA_DIR=/Volumes/<ssd>/studio-data' >> .env.local
+pnpm data:relocate ./data        # rewrites stored paths to the new folder
+pnpm studio
+```
+
+Check it works, then delete the old `data/` folder.
 
 ## Testing
 

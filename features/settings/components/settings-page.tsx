@@ -14,6 +14,7 @@ import { SettingsForm } from "./settings-form";
 interface SettingsPageProps {
   // Status and connect buttons supplied by each integration, keyed by section id
   connectionPanels: Record<string, ReactNode>;
+  notice?: ReactNode;
 }
 
 async function savedSecretKeys(sections: SettingsSectionDef[]): Promise<string[]> {
@@ -67,12 +68,13 @@ async function SettingsTabs({ connectionPanels }: SettingsPageProps) {
   );
 }
 
-export function SettingsPage({ connectionPanels }: SettingsPageProps) {
+export function SettingsPage({ connectionPanels, notice }: SettingsPageProps) {
   return (
     <PageContainer
       title="Settings"
       description="Brand voice, account connections and safety limits. Credentials are stored in the macOS Keychain."
     >
+      {notice && <Suspense>{notice}</Suspense>}
       <Suspense fallback={<p className="text-sm text-neutral-500">Loading settings...</p>}>
         <SettingsTabs connectionPanels={connectionPanels} />
       </Suspense>

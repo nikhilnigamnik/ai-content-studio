@@ -26,7 +26,6 @@ export interface SettingsSectionDef {
 export const SECRET_KEYS = {
   googleClientSecret: "google.client_secret",
   googleRefreshToken: "google.refresh_token",
-  googleAdsDeveloperToken: "google.ads_developer_token",
   linkedinClientSecret: "linkedin.client_secret",
   linkedinAccessToken: "linkedin.access_token",
   linkedinRefreshToken: "linkedin.refresh_token",
@@ -35,6 +34,7 @@ export const SECRET_KEYS = {
   threadsAccessToken: "threads.access_token",
   cloudflareApiToken: "cloudflare.api_token",
   acoustidApiKey: "acoustid.api_key",
+  acoustidUserKey: "acoustid.user_key",
   whatsappVerifyToken: "whatsapp.verify_token",
 } as const;
 
@@ -77,13 +77,12 @@ export const CONNECTION_SECTIONS: SettingsSectionDef[] = [
     id: "google",
     title: "Google (YouTube and Google Ads)",
     description:
-      "Create an OAuth client of type Web application in Google Cloud, enable the YouTube Data, YouTube Analytics and Google Ads APIs, and add the redirect URI shown below.",
+      "Create an OAuth client of type Web application in Google Cloud, enable the YouTube Data, YouTube Analytics and Google Ads APIs, and add the redirect URI shown below. Google Ads access depends on the Cloud project access level (Explorer or above for real accounts).",
     settingsKey: "integrations",
     path: "google",
     fields: [
       { name: "clientId", label: "OAuth client ID", type: "text" },
       { name: "clientSecret", label: "OAuth client secret", type: "secret", secretKey: SECRET_KEYS.googleClientSecret },
-      { name: "adsDeveloperToken", label: "Google Ads developer token", type: "secret", secretKey: SECRET_KEYS.googleAdsDeveloperToken },
       { name: "adsCustomerId", label: "Google Ads customer ID", type: "text", placeholder: "1234567890" },
       { name: "adsLoginCustomerId", label: "Manager account ID (if any)", type: "text" },
     ],
@@ -107,6 +106,13 @@ export const CONNECTION_SECTIONS: SettingsSectionDef[] = [
         ],
       },
       { name: "organizationUrn", label: "Company page URN", type: "text", placeholder: "urn:li:organization:12345" },
+      {
+        name: "accessToken",
+        label: "Access token (optional)",
+        type: "secret",
+        secretKey: SECRET_KEYS.linkedinAccessToken,
+        hint: "If LinkedIn will not redirect back to this Mac, paste a token from the LinkedIn token generator, then Check connection",
+      },
     ],
   },
   {
@@ -156,7 +162,8 @@ export const CONNECTION_SECTIONS: SettingsSectionDef[] = [
     fields: [
       { name: "publicBaseUrl", label: "Public base URL", type: "text", placeholder: "https://studio.example.com" },
       { name: "whatsappVerifyToken", label: "WhatsApp webhook verify token", type: "secret", secretKey: SECRET_KEYS.whatsappVerifyToken },
-      { name: "acoustidApiKey", label: "AcoustID API key (music identification)", type: "secret", secretKey: SECRET_KEYS.acoustidApiKey },
+      { name: "acoustidApiKey", label: "AcoustID application key (music identification)", type: "secret", secretKey: SECRET_KEYS.acoustidApiKey },
+      { name: "acoustidUserKey", label: "AcoustID user key", type: "secret", secretKey: SECRET_KEYS.acoustidUserKey },
     ],
   },
 ];

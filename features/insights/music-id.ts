@@ -56,13 +56,18 @@ export async function identifyMusic(audioPath: string): Promise<MusicIdResult> {
     return { status: "unavailable", detail: "Install Chromaprint: brew install chromaprint", matches: [] };
   }
 
+  const userKey = await getSecret(SECRET_KEYS.acoustidUserKey);
   const body = new URLSearchParams({
     client: apiKey,
     duration: String(Math.round(fingerprint.duration)),
     fingerprint: fingerprint.fingerprint,
     meta: "recordings",
   });
-  const response = await fetch(ACOUSTID_LOOKUP_URL, { method: "POST", body });
+  const response = await fetch(ACOUSTID_LOOKUP_URL, {
+    method: "POST",
+    body,
+    headers: userKey ? { "Acoustid-User-Key": userKey } : {},
+  });
   if (!response.ok) return { status: "unavailable", detail: `AcoustID returned ${response.status}`, matches: [] };
   return parseLookup(await response.json());
 }

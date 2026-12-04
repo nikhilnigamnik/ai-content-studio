@@ -53,7 +53,23 @@ export const whatsappLimitsSchema = z.object({
   maxDelaySec: z.coerce.number().min(0.5).max(120).default(2),
 });
 
+const connectionStatus = z.object({
+  account: z.string(),
+  connectedAt: z.string(),
+  expiresAt: z.string().nullable().default(null),
+  externalId: z.string().nullable().default(null),
+});
+
+export const connectionsSchema = z.object({
+  google: connectionStatus.nullable().default(null),
+  linkedin: connectionStatus.nullable().default(null),
+  meta: connectionStatus.nullable().default(null),
+  threads: connectionStatus.nullable().default(null),
+  cloudflare: connectionStatus.nullable().default(null),
+});
+
 export const SETTINGS_SCHEMAS = {
+  connections: connectionsSchema,
   brandVoice: brandVoiceSchema,
   brandKit: brandKitSchema,
   integrations: integrationsSchema,
@@ -68,3 +84,5 @@ export type BrandKit = SettingsValue<"brandKit">;
 export type Integrations = SettingsValue<"integrations">;
 export type AdLimits = SettingsValue<"adLimits">;
 export type WhatsappLimits = SettingsValue<"whatsappLimits">;
+export type Connections = SettingsValue<"connections">;
+export type ConnectionStatus = z.infer<typeof connectionStatus>;

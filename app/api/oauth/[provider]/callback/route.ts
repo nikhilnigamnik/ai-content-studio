@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
-import { OAUTH_PROVIDERS, OAUTH_STATE_COOKIE, type OAuthProvider } from "@/config/integrations";
+import { LOCAL_BASE_URL, OAUTH_PROVIDERS, OAUTH_STATE_COOKIE, type OAuthProvider } from "@/config/integrations";
 import { ROUTES } from "@/config/routes";
 import { checkGoogleConnection } from "@/features/connections/google";
 import { checkLinkedInConnection } from "@/features/connections/linkedin";
@@ -10,7 +10,7 @@ import { exchangeCode, storeTokens } from "@/features/connections/oauth";
 const stateSchema = z.object({ provider: z.string(), state: z.string(), verifier: z.string() });
 
 function backToSettings(request: NextRequest, query: string): NextResponse {
-  const response = NextResponse.redirect(new URL(`${ROUTES.settings}?${query}`, request.url));
+  const response = NextResponse.redirect(new URL(`${ROUTES.settings}?${query}`, LOCAL_BASE_URL));
   response.cookies.delete({ name: OAUTH_STATE_COOKIE, path: "/api/oauth" });
   return response;
 }

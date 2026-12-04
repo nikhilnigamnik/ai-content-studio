@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { OAUTH_PROVIDERS, OAUTH_STATE_COOKIE, type OAuthProvider } from "@/config/integrations";
+import { LOCAL_BASE_URL, OAUTH_PROVIDERS, OAUTH_STATE_COOKIE, type OAuthProvider } from "@/config/integrations";
 import { ROUTES } from "@/config/routes";
 import { startOAuth } from "@/features/connections/oauth";
 
@@ -22,6 +22,6 @@ export async function GET(request: Request, { params }: RouteContext<"/api/oauth
     return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not start the connection";
-    return NextResponse.redirect(new URL(`${ROUTES.settings}?error=${encodeURIComponent(message)}`, request.url));
+    return NextResponse.redirect(new URL(`${ROUTES.settings}?error=${encodeURIComponent(message)}`, LOCAL_BASE_URL));
   }
 }

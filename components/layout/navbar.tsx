@@ -12,8 +12,11 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function Navbar() {
-  const pathname = usePathname();
+  return <NavbarLinks pathname={usePathname()} />;
+}
 
+// Also used as the static fallback while the current path streams in
+export function NavbarLinks({ pathname }: { pathname: string }) {
   return (
     <header className="border-b border-neutral-900 bg-neutral-950/80 backdrop-blur">
       <nav className="mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-6 py-3">

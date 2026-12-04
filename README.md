@@ -1,8 +1,15 @@
 # Studio
 
-Local AI video editing for one business. Raw event footage goes in, edited social videos come out. Everything runs on one Mac; only the Claude API is called over the internet.
+Local AI content studio for one business. Raw event footage goes in; edited videos, thumbnails, posts, ads and WhatsApp campaigns come out. Everything runs on one Mac. It only goes online for Claude and for the platforms you connect.
 
-Phase 1 (this code): import, analysis, Claude edit plan, beat-synced render with grade, captions and music. Publishing, thumbnails, image editing, ads and WhatsApp come later (see `docs/progress.md`).
+- Video: import, analysis, Claude edit plans, beat-synced renders with grade, captions and music
+- Publishing: Claude-written posts for YouTube, Instagram, LinkedIn and Threads, scheduling, calendar, stats and performance reports
+- Thumbnails: Claude picks frames and headlines, your brand template, optional AI enhancement
+- Images: background removal and replacement, outfit try-on, plain-language edits, retouch, resize for every platform
+- Ads: Claude plans Meta or Google Search campaigns from a goal and budget; you approve; hard caps in code
+- WhatsApp: template campaigns to opted-in contacts with number rotation, delays and delivery tracking
+
+Progress and open items: `docs/progress.md`. Platform API notes: `docs/integrations/`.
 
 ## How it works
 
@@ -21,8 +28,9 @@ Footage is used in place and never copied. Everything the app creates lives unde
 
 ## Requirements
 
-- Apple Silicon Mac, Node 22+, pnpm, [uv](https://docs.astral.sh/uv/), FFmpeg 7 with libass (`brew install ffmpeg`)
-- A Claude API key for edit plans
+- Apple Silicon Mac, Node 22+, pnpm, [uv](https://docs.astral.sh/uv/), FFmpeg 7 with libass (`brew install ffmpeg`), Xcode command line tools (for `pnpm tools:build`)
+- A Claude API key
+- Optional: `brew install chromaprint` and an AcoustID key for music identification (the free key is for non-commercial use)
 
 ## Setup
 
@@ -31,6 +39,7 @@ pnpm install
 cd python && uv sync && cd ..     # about 1.1 GB of Python packages
 cp .env.example .env.local        # then add ANTHROPIC_API_KEY
 pnpm luts                         # writes starter colour grades to data/luts
+pnpm tools:build                  # compiles the local background-removal tool
 ```
 
 The first transcription downloads the Whisper model (about 1.6 GB for large-v3-turbo). On a low-disk machine set `WHISPER_MODEL=mlx-community/whisper-base-mlx` in `.env.local`.
@@ -73,6 +82,33 @@ pnpm studio
 ```
 
 Check it works, then delete the old `data/` folder.
+
+## Connecting accounts
+
+Everything is in Settings > Connections. Credentials go into the macOS Keychain (service `studio.local`). Check connection confirms each one works.
+
+- **Google (YouTube, Google Ads):** in Google Cloud, enable YouTube Data API v3, YouTube Analytics API and Google Ads API. Create an OAuth client of type Web application with the redirect URI shown in Settings. Publish the consent screen to Production, or refresh tokens expire after 7 days. Google Ads needs the project at Explorer access or above for real accounts. Paste the client ID and secret, then Connect.
+- **LinkedIn:** create an app with Share on LinkedIn (plus Community Management to post as a company page) and add the redirect URI. If LinkedIn refuses the http loopback redirect, paste a token from its token generator instead.
+- **Meta (Instagram, Facebook ads, WhatsApp):** in Business Settings create a system user, assign it the Page, Instagram account, ad account and WhatsApp Business account, and generate a token with: `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`, `ads_management`, `ads_read`, `business_management`, `whatsapp_business_management`, `whatsapp_business_messaging`. Paste it with the IDs. Check connection fills in the Instagram ID.
+- **Threads:** paste a long-lived Threads token. Studio refreshes it automatically.
+- **Cloudflare Workers AI** (AI image edits, about $0.015 each): account ID and an API token with Workers AI permission.
+
+### Public URL (optional)
+
+Threads posts, Instagram single images and WhatsApp delivery tracking need the internet to reach this Mac. Run a Cloudflare Tunnel to `http://127.0.0.1:3000` and put its HTTPS URL in Settings > Public URL. Studio only answers `/api/public/` (signed, expiring media links) and `/api/webhooks/` through the tunnel; the dashboard returns 404.
+
+For WhatsApp, set the webhook in the Meta app to `<public URL>/api/webhooks/whatsapp` with the verify token from Settings, subscribe the `messages` field, and add the app secret in Settings.
+
+### What needs your approval
+
+- Posts are drafts until you click Publish now or Schedule and confirm.
+- Ads are created paused and only spend after Start spending. Budgets above the caps in Settings > Limits are refused; campaigns pause themselves at the total budget or end date.
+- WhatsApp campaigns only include opted-in contacts and need a confirmed Send or Schedule. Replies like STOP opt the contact out.
+- Everything outward is listed at `/activity`.
+
+## Backups
+
+The worker backs up `studio.db` once a day to `data/backups` and keeps the last 14. To restore, stop Studio and copy a backup over `data/studio.db`.
 
 ## Testing
 

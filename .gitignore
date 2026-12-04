@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# studio
+/data/
+/python/.venv/
+__pycache__/
+!.env.example
+/bin/

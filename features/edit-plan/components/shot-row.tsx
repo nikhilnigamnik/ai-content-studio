@@ -1,0 +1,125 @@
+"use client";
+
+import { ROUTES } from "@/config/routes";
+import { formatDuration } from "@/lib/format";
+
+import type { ManualClip } from "../timeline";
+
+interface ShotRowProps {
+  assetId: string;
+  clip: ManualClip;
+  index: number;
+  outStart: number;
+  isFirst: boolean;
+  isLast: boolean;
+  isDisabled: boolean;
+  onChange: (clip: ManualClip) => void;
+  onMove: (direction: -1 | 1) => void;
+  onRemove: () => void;
+}
+
+const NUDGE_SEC = 0.5;
+const INPUT_CLASSES = "w-20 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm text-neutral-100";
+const ICON_BUTTON_CLASSES =
+  "rounded border border-neutral-700 px-2 py-1 text-xs text-neutral-300 hover:bg-neutral-800 disabled:opacity-40";
+
+// Tailwind cannot generate arbitrary positions at runtime, so the preview uses thirds
+function focusClass(focusX: number): string {
+  if (focusX < 1 / 3) return "object-left";
+  if (focusX > 2 / 3) return "object-right";
+  return "object-center";
+}
+
+function toNumber(value: string, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+export function ShotRow(props: ShotRowProps) {
+  const { clip, isDisabled } = props;
+  const frameTime = clip.sourceStart + clip.duration / 2;
+
+  return (
+    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-800 p-2">
+      {/* eslint-disable-next-line @next/next/no-img-element -- local frames served by our own route */}
+      <img
+        src={ROUTES.assetFrame(props.assetId, frameTime)}
+        alt={`Shot ${props.index + 1}`}
+        className={`h-16 w-28 rounded object-cover ${focusClass(clip.focusX)}`}
+      />
+      <div className="w-14 text-xs text-neutral-500">
+        <p className="font-medium text-neutral-300">#{props.index + 1}</p>
+        <p>{formatDuration(props.outStart)}</p>
+      </div>
+      <label className="text-xs text-neutral-500">
+        Start
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className={ICON_BUTTON_CLASSES}
+            disabled={isDisabled}
+            onClick={() => props.onChange({ ...clip, sourceStart: Math.max(0, clip.sourceStart - NUDGE_SEC) })}
+          >
+            -
+          </button>
+          <input
+            type="number"
+            step={0.1}
+            min={0}
+            value={clip.sourceStart}
+            disabled={isDisabled}
+            className={INPUT_CLASSES}
+            onChange={(event) => props.onChange({ ...clip, sourceStart: toNumber(event.target.value, clip.sourceStart) })}
+          />
+          <button
+            type="button"
+            className={ICON_BUTTON_CLASSES}
+            disabled={isDisabled}
+            onClick={() => props.onChange({ ...clip, sourceStart: clip.sourceStart + NUDGE_SEC })}
+          >
+            +
+          </button>
+        </div>
+      </label>
+      <label className="text-xs text-neutral-500">
+        Length
+        <input
+          type="number"
+          step={0.1}
+          min={0.2}
+          value={clip.duration}
+          disabled={isDisabled}
+          className={`${INPUT_CLASSES} block`}
+          onChange={(event) => props.onChange({ ...clip, duration: toNumber(event.target.value, clip.duration) })}
+        />
+      </label>
+      <label className="text-xs text-neutral-500">
+        Crop focus
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={clip.focusX}
+          disabled={isDisabled}
+          className="block w-28"
+          onChange={(event) => props.onChange({ ...clip, focusX: toNumber(event.target.value, clip.focusX) })}
+        />
+      </label>
+      <p className="min-w-0 flex-1 truncate text-xs text-neutral-500" title={clip.reason}>
+        {clip.reason}
+      </p>
+      <div className="flex gap-1">
+        <button type="button" className={ICON_BUTTON_CLASSES} disabled={isDisabled || props.isFirst} onClick={() => props.onMove(-1)}>
+          Up
+        </button>
+        <button type="button" className={ICON_BUTTON_CLASSES} disabled={isDisabled || props.isLast} onClick={() => props.onMove(1)}>
+          Down
+        </button>
+        <button type="button" className={ICON_BUTTON_CLASSES} disabled={isDisabled} onClick={props.onRemove}>
+          Remove
+        </button>
+      </div>
+    </li>
+  );
+}

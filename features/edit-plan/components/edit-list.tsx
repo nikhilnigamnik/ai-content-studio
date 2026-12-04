@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Badge } from "@/components/ui/badge";
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { ROUTES } from "@/config/routes";
@@ -25,7 +27,9 @@ export function EditList({ edits, assets }: EditListProps) {
           <li key={edit.id} className="space-y-2 rounded-lg border border-neutral-800 p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{edit.plan?.title ?? assetNames.get(edit.assetId)}</p>
+                <Link href={ROUTES.editDetail(edit.id)} className="block truncate text-sm font-medium hover:underline">
+                  {edit.plan?.title ?? assetNames.get(edit.assetId)}
+                </Link>
                 <p className="text-xs text-neutral-500">
                   {getPreset(edit.presetId)?.label ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
                   {edit.quality} · {formatAgo(edit.createdAt)}
@@ -35,7 +39,7 @@ export function EditList({ edits, assets }: EditListProps) {
             </div>
             {edit.status === "done" && (
               <video
-                src={ROUTES.renderFile(edit.id)}
+                src={ROUTES.renderFile(edit.id, edit.updatedAt.getTime())}
                 controls
                 preload="metadata"
                 className="max-h-96 w-full rounded bg-black"

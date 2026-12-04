@@ -19,6 +19,10 @@ const log = createLogger("render");
 const LUT_FILE = "grade.cube";
 const ASS_FILE = "captions.ass";
 
+export function renderOutputPath(editId: string): string {
+  return path.join(DATA_PATHS.renders, `${editId}.mp4`);
+}
+
 async function fileExists(filePath: string): Promise<boolean> {
   return fs
     .access(filePath)
@@ -75,7 +79,10 @@ export async function handleRender(editId: string): Promise<void> {
   if (hasCaptions) await fs.writeFile(path.join(workDir, ASS_FILE), ass);
 
   const musicPath = edit.musicTrackId ? getMusicTrack(edit.musicTrackId).path : null;
-  const outputPath = path.join(DATA_PATHS.renders, `${editId}.mp4`);
+  const outputPath = renderOutputPath(editId);
+  // Render beside the real file and swap it in only on success, so a failed or
+  // running render never replaces or leaves behind a broken video
+  const partialPath = path.join(DATA_PATHS.renders, `${editId}.partial.mp4`);
 
   const args = buildRenderArgs({
     plan: edit.plan,
@@ -89,10 +96,16 @@ export async function handleRender(editId: string): Promise<void> {
     originalAudioVolume: preset.originalAudioVolume,
     lutFile,
     assFile: hasCaptions ? ASS_FILE : null,
-    outputFile: outputPath,
+    outputFile: partialPath,
     isPreview,
   });
 
-  await runCommand(env.FFMPEG_PATH, args, { cwd: workDir });
+  try {
+    await runCommand(env.FFMPEG_PATH, args, { cwd: workDir });
+  } catch (error) {
+    await fs.rm(partialPath, { force: true });
+    throw error;
+  }
+  await fs.rename(partialPath, outputPath);
   updateEdit(editId, { status: "done", outputPath });
 }

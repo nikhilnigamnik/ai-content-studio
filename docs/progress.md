@@ -12,11 +12,14 @@ Done:
 - Render: per-format crop around a focus point, hard cuts or crossfades, LUT grade, pop / karaoke / clean captions, hook text, music and original audio mix
 - 4 presets (Club Recap, Concert, Event Highlights, Brand Promo) and 4 export formats (Reels, Shorts, YouTube, LinkedIn)
 - Starter LUTs, synthetic sample media script, render test without Claude
+- Edit review page: shot list with frames, nudge start and length, crop focus, reorder, remove, hook text, save and re-render without Claude; regenerate with new notes as a new version; render final quality from the original footage; delete an edit and its video
+- Renders write to a temporary file and only replace the video on success
 
 Verified:
 - Unit tests for plan normalisation, captions and the FFmpeg command builder
 - End-to-end on a synthetic 32 s clip: import, analysis (4 scenes, transcript), renders for 3 presets in 2 formats, viewed in the dashboard
 - Missing API key fails the plan job at once with a clear message
+- Edit review in the browser: removed a shot and added a hook, re-rendered (13 s to 11 s); final render is 1080x1920 at about 12 Mbit/s from the 1080p original; delete removes the row, video and work files
 - Real Claude edit plans on the sample clip (Event Highlights, Reels): opens on speech, cuts on sentence boundaries, drops weak footage instead of padding. Fixed after the first run: spare shots were played at the end, and beat snapping could stretch a shot into footage another shot uses
 
 Not yet verified:
@@ -24,7 +27,6 @@ Not yet verified:
 - Whisper large-v3-turbo (tested with whisper-base to save disk)
 
 Next in phase 1:
-- Edit plan review: change shots, re-render, regenerate
 - Custom presets stored in the database
 - Licensed music library (Artlist) in `data/music`
 

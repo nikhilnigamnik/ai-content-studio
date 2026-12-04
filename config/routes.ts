@@ -1,6 +1,9 @@
 export const ROUTES = {
   home: "/",
-  renderFile: (editId: string) => `/api/renders/${editId}`,
+  editDetail: (editId: string) => `/edits/${editId}`,
+  renderFile: (editId: string, version?: number) =>
+    `/api/renders/${editId}${version === undefined ? "" : `?v=${version}`}`,
+  assetFrame: (assetId: string, timeSec: number) => `/api/assets/${assetId}/frame?t=${timeSec.toFixed(1)}`,
 } as const;
 
 export const DASHBOARD_REFRESH_MS = 3000;

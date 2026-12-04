@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+import { AD_PLATFORMS } from "@/config/ads";
 import type { AdPlan } from "@/features/ads/schema";
 import type { AdRecommendation, AdRemoteIds, AdStats } from "@/features/ads/types";
 import type { ImageVersion } from "@/features/images/types";
@@ -69,7 +70,7 @@ export const posts = sqliteTable(
 
 export const adCampaigns = sqliteTable("ad_campaigns", {
   id: text("id").primaryKey(),
-  platform: text("platform", { enum: ["meta", "google"] }).notNull(),
+  platform: text("platform", { enum: AD_PLATFORMS }).notNull(),
   name: text("name").notNull(),
   brief: text("brief").notNull(),
   status: text("status", {

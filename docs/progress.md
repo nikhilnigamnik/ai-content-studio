@@ -50,18 +50,18 @@ Done:
 - Stats refresh every 6 hours and a Claude performance report
 - Thumbnails: Claude frame choice and headlines, brand template with logo, AI enhancement, editable headline
 - Image editor at `/images`: import file or folder, background removal (local), colour, image or AI scene backgrounds, outfit try-on, plain-language edits, retouch, enlarge, auto pop, undo, export in 5 social formats
-- Ads at `/ads`: brief to Claude plan (objective, budget split, targeting, copy, risks), caps enforced in code, approve creates the campaign paused on Meta or Google Search, start and pause, stats, spend alerts, auto-pause at the cap or end date, Claude recommendations with optional auto-apply
+- Ads at `/ads`: brief to Claude plan (objective, budget split, targeting, copy, risks), caps enforced in code, approve creates the campaign paused on Meta, Google Search or YouTube (Google Demand Gen, using the edit's YouTube upload), start and pause, stats, spend alerts, auto-pause at the cap or end date, Claude recommendations with optional auto-apply
 - WhatsApp at `/whatsapp`: CSV contacts with consent, segments by tag, template and number sync, personalised template variables, header images, number rotation, random delays, scheduling, pause and resume, signed webhook for delivered/read/failed and replies, STOP opt-out
 - Worker: recurring scheduler (stats, ad sync, daily maintenance), daily SQLite backups (14 kept), Threads token refresh
 
 Verified:
-- 82 unit tests (budget caps, units, CSV and phone parsing, webhook signatures, signed media links, LinkedIn escaping, thumbnail template, FLUX sizing), typecheck, lint, production build
+- 99 tests, including platform API calls replayed through a fake fetch (YouTube, Instagram, LinkedIn and Threads publishing; Meta, Google Search and Demand Gen campaign creation; WhatsApp sending, throttling and token errors), budget caps, units, CSV and phone parsing, webhook signatures, signed media links, LinkedIn escaping, thumbnail template, FLUX sizing), typecheck, lint, production build
 - In the browser and worker: settings connection panels and the OAuth error path; image import, auto pop edit through the worker, portrait export (1080x1350); thumbnails on a final edit (3 options in 14 s, real Claude call); Claude drafts for YouTube and LinkedIn within limits; publish confirmation dialog; publish, ads, calendar and WhatsApp pages with no console errors
 
 Not yet verified (needs real accounts):
 - Any real post, ad or WhatsApp message. Every platform client follows the official docs (see `docs/integrations/`) but has only been exercised against its error paths
 - FLUX edits (needs a Cloudflare token), background removal on a real photo (test footage has no subject)
-- Google Ads YouTube video campaigns (Demand Gen) are not built; Google campaigns are Search only
+- YouTube video ads: the `targetSpend` (Maximize clicks) bid strategy and the Demand Gen text limits are not confirmed by Google's docs; test with a small budget first
 
 Waiting on the user:
 - Google Cloud OAuth client (Web) with YouTube Data, YouTube Analytics and Google Ads APIs, consent screen in Production, Ads access level Explorer or above

@@ -10,6 +10,7 @@ import type { AdCampaign } from "@/lib/db-schema-platform";
 import { createLogger } from "@/lib/logger";
 
 import { createGoogleCampaign, fetchGoogleStats, setGoogleDailyBudget, setGoogleStatus } from "./google-ads";
+import { createDemandGenCampaign } from "./google-video-ads";
 import { campaignDays, capDailyBudget, spendPercent } from "./limits";
 import { createMetaCampaign, fetchMetaStats, setMetaDailyBudget, setMetaStatus } from "./meta-ads";
 import { adOptimisationSchema } from "./schema";
@@ -22,7 +23,12 @@ const MIN_IMPRESSIONS_FOR_ADVICE = 1000;
 export async function handleAdCreate(campaignId: string): Promise<void> {
   const campaign = getCampaign(campaignId);
   if (campaign.status !== "creating") return;
-  const remoteIds = campaign.platform === "meta" ? await createMetaCampaign(campaign) : await createGoogleCampaign(campaign);
+  const remoteIds =
+    campaign.platform === "meta"
+      ? await createMetaCampaign(campaign)
+      : campaign.platform === "youtube"
+        ? await createDemandGenCampaign(campaign)
+        : await createGoogleCampaign(campaign);
   updateCampaign(campaignId, { remoteIds, status: "paused", error: null });
   recordAudit("system", "ad.created_paused", campaignId, { platform: campaign.platform, remoteCampaignId: remoteIds.campaignId });
 }

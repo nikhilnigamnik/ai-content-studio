@@ -6,7 +6,7 @@ Local AI content studio for one business. Raw event footage goes in; edited vide
 - Publishing: Claude-written posts for YouTube, Instagram, LinkedIn and Threads, scheduling, calendar, stats and performance reports
 - Thumbnails: Claude picks frames and headlines, your brand template, optional AI enhancement
 - Images: background removal and replacement, outfit try-on, plain-language edits, retouch, resize for every platform
-- Ads: Claude plans Meta or Google Search campaigns from a goal and budget; you approve; hard caps in code
+- Ads: Claude plans Meta, Google Search or YouTube video campaigns from a goal and budget; you approve; hard caps in code
 - WhatsApp: template campaigns to opted-in contacts with number rotation, delays and delivery tracking
 
 Progress and open items: `docs/progress.md`. Platform API notes: `docs/integrations/`.

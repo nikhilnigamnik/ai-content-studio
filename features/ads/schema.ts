@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { AD_PLATFORMS } from "@/config/ads";
+
 export const AD_OBJECTIVES = ["awareness", "traffic", "engagement", "leads"] as const;
 export const AD_CALLS_TO_ACTION = ["LEARN_MORE", "BOOK_NOW", "SHOP_NOW", "SIGN_UP", "CONTACT_US", "GET_OFFER"] as const;
 
@@ -48,7 +50,7 @@ export type AdOptimisation = z.infer<typeof adOptimisationSchema>;
 
 export const adBriefSchema = z
   .object({
-    platform: z.enum(["meta", "google"]),
+    platform: z.enum(AD_PLATFORMS),
     goal: z.string().trim().min(10, "Describe the goal in a sentence"),
     totalBudget: z.coerce.number().positive("Enter a budget"),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

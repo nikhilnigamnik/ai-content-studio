@@ -1,3 +1,4 @@
+import { AD_PLATFORM_PROMPTS } from "@/config/ads";
 import { CLAUDE_TASKS } from "@/config/ai";
 import { getEdit } from "@/features/edit-plan/service";
 import { currentVersion, getImage } from "@/features/images/service";
@@ -49,7 +50,7 @@ export async function handleAdPlan(campaignId: string): Promise<void> {
     content: [
       textBlock(
         [
-          `Platform: ${campaign.platform === "meta" ? "Meta (Facebook and Instagram)" : "Google Ads (Search, or YouTube if a video is available)"}`,
+          `Platform: ${AD_PLATFORM_PROMPTS[campaign.platform]}`,
           campaign.brief,
           `Total budget: ${campaign.totalBudget} ${campaign.currency} over ${days} days (${campaign.startDate} to ${campaign.endDate})`,
           `Hard limit: at most ${limits.maxDailyBudget} ${campaign.currency} per day`,

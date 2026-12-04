@@ -8,6 +8,7 @@ import { FormField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { AD_PLATFORM_LABELS, AD_PLATFORMS } from "@/config/ads";
 import { ROUTES } from "@/config/routes";
 import type { ActionResult, SelectOption } from "@/types/common";
 
@@ -33,7 +34,7 @@ export function BriefForm({ creativeOptions, currency, maxCampaignBudget, defaul
   return (
     <form action={formAction} className="grid gap-4 rounded-lg border border-neutral-800 p-5 md:grid-cols-2">
       <FormField label="Platform" htmlFor="platform">
-        <Select id="platform" name="platform" ariaLabel="Platform" defaultValue="meta" options={[{ value: "meta", label: "Facebook and Instagram" }, { value: "google", label: "Google Search" }]} />
+        <Select id="platform" name="platform" ariaLabel="Platform" defaultValue="meta" options={AD_PLATFORMS.map((platform) => ({ value: platform, label: AD_PLATFORM_LABELS[platform] }))} />
       </FormField>
       <FormField label="Creative" htmlFor="creative">
         <Select id="creative" name="creative" ariaLabel="Creative" defaultValue={creativeOptions[0]?.value ?? "none"} options={creativeOptions.length > 0 ? creativeOptions : [{ value: "none", label: "No final renders or images yet" }]} />

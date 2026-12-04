@@ -1,88 +1,38 @@
+import { formatISO } from "date-fns";
 import { z } from "zod";
 
-import { GOOGLE_ADS_API_BASE } from "@/config/integrations";
-import { getGoogleAccessToken } from "@/features/connections/google";
-import { apiFetch } from "@/features/connections/service";
-import { getSettings } from "@/features/settings/service";
 import type { AdCampaign } from "@/lib/db-schema-platform";
 
-import type { AdPlan } from "./schema";
+import {
+  adsPost,
+  assertAccountCurrency,
+  budgetOperation,
+  campaignDates,
+  customerId,
+  fitText,
+  MICROS,
+  mutateSchema,
+  remoteIdsFrom,
+  resolveLocations,
+} from "./google-ads-client";
 import type { AdRemoteIds, AdStats } from "./types";
 
 const HEADLINE_MAX = 30;
 const DESCRIPTION_MAX = 90;
-const MICROS = 1_000_000;
-
-function customerId(): string {
-  const id = getSettings("integrations").google.adsCustomerId.replace(/-/g, "");
-  if (!id) throw new Error("Add the Google Ads customer ID in Settings > Connections");
-  return id;
-}
-
-async function adsHeaders(): Promise<Record<string, string>> {
-  const loginCustomerId = getSettings("integrations").google.adsLoginCustomerId.replace(/-/g, "");
-  return {
-    Authorization: `Bearer ${await getGoogleAccessToken()}`,
-    "Content-Type": "application/json",
-    ...(loginCustomerId ? { "login-customer-id": loginCustomerId } : {}),
-  };
-}
-
-async function adsPost<T>(label: string, path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
-  const response = await apiFetch(label, `${GOOGLE_ADS_API_BASE}/${path}`, { method: "POST", headers: await adsHeaders(), body: JSON.stringify(body) });
-  return schema.parse(await response.json());
-}
-
-export function fitText(values: string[], max: number, min: number, limit: number): { text: string }[] {
-  const unique = [...new Set(values.map((value) => value.trim()).filter((value) => value.length > 0 && value.length <= max))];
-  if (unique.length < min) throw new Error(`Google needs at least ${min} lines of ad text up to ${max} characters`);
-  return unique.slice(0, limit).map((text) => ({ text }));
-}
-
-const suggestSchema = z.object({
-  geoTargetConstantSuggestions: z.array(z.object({ geoTargetConstant: z.object({ resourceName: z.string() }) })).default([]),
-});
-
-async function resolveLocations(plan: AdPlan): Promise<string[]> {
-  const names = plan.targeting.cities.length > 0 ? plan.targeting.cities : [];
-  const resources: string[] = [];
-  for (const country of plan.targeting.countries.slice(0, 5)) {
-    const { geoTargetConstantSuggestions } = await adsPost(
-      "Google location search",
-      "geoTargetConstants:suggest",
-      { locale: "en", countryCode: country, locationNames: { names: names.length > 0 ? names : [country] } },
-      suggestSchema,
-    );
-    resources.push(...geoTargetConstantSuggestions.map((item) => item.geoTargetConstant.resourceName));
-  }
-  return [...new Set(resources)].slice(0, 20);
-}
-
-const mutateSchema = z.object({
-  mutateOperationResponses: z.array(z.record(z.string(), z.object({ resourceName: z.string() }).optional())).default([]),
-});
 
 // One atomic request with temporary negative IDs: budget, campaign (PAUSED), locations, ad group, keywords, responsive search ad
 export async function createGoogleCampaign(campaign: AdCampaign): Promise<AdRemoteIds> {
   const plan = campaign.plan;
   if (!plan || !campaign.dailyBudget) throw new Error("The campaign has no plan");
   const cid = customerId();
-  const { results } = await adsPost("Google Ads account", `customers/${cid}/googleAds:search`, { query: "SELECT customer.currency_code FROM customer" }, z.object({ results: z.array(z.object({ customer: z.object({ currencyCode: z.string() }) })).default([]) }));
-  const accountCurrency = results[0]?.customer.currencyCode;
-  if (accountCurrency && accountCurrency !== campaign.currency) {
-    throw new Error(`The Google Ads account bills in ${accountCurrency} but the budget is in ${campaign.currency}. Change the currency in Settings > Limits.`);
-  }
+  await assertAccountCurrency(cid, campaign.currency);
   const budget = `customers/${cid}/campaignBudgets/-1`;
   const campaignResource = `customers/${cid}/campaigns/-2`;
   const adGroup = `customers/${cid}/adGroups/-3`;
   const locations = await resolveLocations(plan);
 
   const operations = [
-    {
-      campaignBudgetOperation: {
-        create: { resourceName: budget, name: `${plan.campaignName} budget ${campaign.id.slice(0, 8)}`, amountMicros: String(Math.round(campaign.dailyBudget * MICROS)), deliveryMethod: "STANDARD", explicitlyShared: false },
-      },
-    },
+    budgetOperation(budget, campaign, plan.campaignName),
     {
       campaignOperation: {
         create: {
@@ -94,6 +44,7 @@ export async function createGoogleCampaign(campaign: AdCampaign): Promise<AdRemo
           targetSpend: {},
           networkSettings: { targetGoogleSearch: true, targetSearchNetwork: true, targetContentNetwork: false },
           containsEuPoliticalAdvertising: "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING",
+          ...campaignDates(campaign, formatISO(new Date(), { representation: "date" })),
         },
       },
     },
@@ -122,13 +73,7 @@ export async function createGoogleCampaign(campaign: AdCampaign): Promise<AdRemo
   ];
 
   const result = await adsPost("Google Ads campaign", `customers/${cid}/googleAds:mutate`, { mutateOperations: operations }, mutateSchema);
-  const names = result.mutateOperationResponses.map((response) => Object.values(response)[0]?.resourceName ?? "");
-  return {
-    budgetResourceName: names[0] || null,
-    campaignId: names[1] || null,
-    adSetIds: names.filter((name) => name.includes("/adGroups/")),
-    adIds: names.filter((name) => name.includes("/adGroupAds/")),
-  };
+  return remoteIdsFrom(result);
 }
 
 export async function setGoogleStatus(remote: AdRemoteIds, status: "ENABLED" | "PAUSED"): Promise<void> {

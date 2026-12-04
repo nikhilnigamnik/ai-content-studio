@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fitText } from "./google-ads";
+import { fitText } from "./google-ads-client";
 import { fromMinorUnits, toMinorUnits } from "./meta-ads";
 
 describe("Meta budget units", () => {

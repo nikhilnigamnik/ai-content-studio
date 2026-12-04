@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { PageContainer } from "@/components/layout/page-container";
 import { Section } from "@/components/layout/section";
 import { Badge } from "@/components/ui/badge";
+import { AD_PLATFORM_SHORT_LABELS } from "@/config/ads";
 import { ROUTES } from "@/config/routes";
 import { listEdits } from "@/features/edit-plan/service";
 import { listImages } from "@/features/images/service";
@@ -40,7 +41,7 @@ async function AdsContent() {
                 <Link href={ROUTES.adCampaign(campaign.id)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-800 px-4 py-3 text-sm hover:border-neutral-600">
                   <span className="font-medium">{campaign.name}</span>
                   <span className="flex items-center gap-3 text-xs text-neutral-500">
-                    <span>{campaign.platform === "meta" ? "Meta" : "Google"}</span>
+                    <span>{AD_PLATFORM_SHORT_LABELS[campaign.platform]}</span>
                     {campaign.stats && (
                       <span>
                         {campaign.stats.spend.toLocaleString()} / {campaign.totalBudget.toLocaleString()} {campaign.currency}

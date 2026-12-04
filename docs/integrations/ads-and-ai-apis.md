@@ -5,13 +5,17 @@
 - Headers: `Authorization: Bearer`, scope `https://www.googleapis.com/auth/adwords`, plus `login-customer-id` when going through a manager account. Customer IDs have no hyphens.
 - Reporting: `POST /customers/{cid}/googleAds:search` with `{query}` (GAQL). int64 values come back as strings; costs are in micros.
 - Updates: `campaigns:mutate`, `adGroupAds:mutate` and `campaignBudgets:mutate` with `{operations:[{update:{resourceName,...},updateMask:"status"}]}`.
-- YouTube video ads use Demand Gen. One `POST /customers/{cid}/googleAds:mutate` with temporary IDs creates, in order:
-  - a budget (`explicitlyShared:false`)
-  - a campaign (`advertisingChannelType:DEMAND_GEN`, `status:PAUSED`, `targetCpa` or `maximizeConversions`, `containsEuPoliticalAdvertising:"DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING"`)
-  - an ad group with `demandGenAdGroupSettings.channelControls`
-  - `youtubeVideoAsset` and logo `imageAsset` (1:1, at least 128 px, base64)
-  - an adGroupAd with `demandGenVideoResponsiveAd` (`businessName`, `videos`, `logoImages`, `headlines`, `longHeadlines`, `descriptions`, `finalUrls`)
-- Fallback: a Search campaign with a responsive search ad (3-15 headlines of up to 30 chars, 2-4 descriptions of up to 90 chars).
+- Campaign dates are `startDateTime` / `endDateTime` as `yyyy-MM-dd HH:mm:ss` in the account's time zone. Studio always sends the end date and sends a start date only when it is in the future.
+- YouTube video ads use Demand Gen (`features/ads/google-video-ads.ts`). One `POST /customers/{cid}/googleAds:mutate` with temporary IDs creates, in order:
+  - a budget (`explicitlyShared:false`; Demand Gen cannot share budgets)
+  - a campaign (`advertisingChannelType:DEMAND_GEN`, no sub type, `status:PAUSED`, `containsEuPoliticalAdvertising`)
+  - an ad group with no `type` and `demandGenAdGroupSettings.channelControls.selectedChannels` (YouTube In-feed, In-stream and Shorts on; Gmail, Discover, Display off)
+  - location targeting as ad group criteria: Demand Gen sets locations on the ad group
+  - `youtubeVideoAsset.youtubeVideoId` (the edit must be published to YouTube first) and a logo `imageAsset.data` (base64)
+  - an adGroupAd with `demandGenVideoResponsiveAd` (`videos`, `logoImages`, `headlines`, `longHeadlines`, `descriptions`, `businessName`; `finalUrls` on the ad)
+- Demand Gen limits: logo 1:1, at least 144 px, JPG or PNG, under 150 KB; video at least 5 s (under 10 s cannot run In-stream). Text limits used (unconfirmed, not on the pages we could read): headline 40, long headline 90, description 90, business name 25 characters, up to 5 of each.
+- Unconfirmed: Studio bids with `targetSpend` (Maximize clicks) because Target CPA and Maximize conversions need conversion tracking. The Demand Gen page lists Maximize clicks but its samples use `targetCpa`. If Google rejects it, switch to `maximizeConversions` after setting up conversion goals.
+- Search campaigns: a responsive search ad (3-15 headlines of up to 30 chars, 2-4 descriptions of up to 90 chars) and phrase-match keywords.
 
 ## Cloudflare Workers AI
 - `POST https://api.cloudflare.com/client/v4/accounts/{id}/ai/run/{model}`. The token needs Workers AI Read and Edit.

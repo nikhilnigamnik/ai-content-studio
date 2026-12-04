@@ -8,6 +8,7 @@ import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { Section } from "@/components/layout/section";
 import { Badge } from "@/components/ui/badge";
+import { AD_PLATFORM_LABELS } from "@/config/ads";
 import { ROUTES } from "@/config/routes";
 import { formatAgo } from "@/lib/format";
 import type { AdCampaign } from "@/lib/db-schema-platform";
@@ -106,7 +107,7 @@ async function CampaignDetail({ params }: CampaignPageProps) {
         <div>
           <h1 className="text-xl font-semibold">{campaign.name}</h1>
           <p className="text-sm text-neutral-500">
-            {campaign.platform === "meta" ? "Facebook and Instagram" : "Google Search"} · {campaign.startDate} to {campaign.endDate} · total {money(campaign.totalBudget)}
+            {AD_PLATFORM_LABELS[campaign.platform]} · {campaign.startDate} to {campaign.endDate} · total {money(campaign.totalBudget)}
           </p>
         </div>
         <Badge status={campaign.status} />

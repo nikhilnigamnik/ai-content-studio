@@ -8,6 +8,7 @@ import { getSettings } from "@/features/settings/service";
 import { db } from "@/lib/db";
 import { adCampaigns, type AdCampaign } from "@/lib/db-schema-platform";
 
+import { youtubeVideoIdForEdit } from "./google-video-ads";
 import { assertTotalBudget } from "./limits";
 import type { AdBrief } from "./schema";
 
@@ -37,6 +38,10 @@ interface CreativeChoice {
 export function createCampaignFromBrief(brief: AdBrief, creative: CreativeChoice): string {
   const limits = getSettings("adLimits");
   assertTotalBudget(brief.totalBudget, limits);
+  if (brief.platform === "youtube") {
+    if (!creative.editId) throw new Error("YouTube ads need a video. Choose a final edit as the creative.");
+    if (!youtubeVideoIdForEdit(creative.editId)) throw new Error("Publish this edit to YouTube first. Google plays the ad from the YouTube video.");
+  }
   const id = randomUUID();
   const briefText = [
     `Goal: ${brief.goal}`,

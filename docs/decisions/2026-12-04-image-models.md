@@ -19,4 +19,4 @@ The scope asks for background removal and replacement, outfit change, plain-lang
 
 - AI edits need a Cloudflare account; everything else works offline.
 - FLUX takes reference images under 512 px, so AI edits come back at up to 1920 px rather than the original resolution.
-- Google Ads campaigns are Search campaigns with responsive search ads. YouTube video ads (Demand Gen) are not built yet.
+- Google Ads campaigns are Search campaigns with responsive search ads, or YouTube video campaigns (Demand Gen) that play an edit already published to YouTube. Demand Gen needs the brand logo and a business name of up to 25 characters.

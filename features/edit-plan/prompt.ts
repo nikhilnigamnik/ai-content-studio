@@ -18,7 +18,7 @@ How to choose shots:
 - focusX is where the main subject sits horizontally (0 left, 1 right). It is used to crop wide footage to vertical, so judge it from the nearest keyframe.
 - hookText is optional. Use it only when a short on-screen line clearly helps, and never repeat what is said in the audio.
 
-Aim for the target duration. Provide a few more shots than strictly needed; extra shots at the end are dropped if the edit runs long.`;
+Aim for the target duration, but never pad: if the footage only supports a shorter edit, make it shorter. The last shot you list is the closing shot, so do not add spare or filler shots after it.`;
 
 function formatSeconds(value: number): string {
   return `${value.toFixed(1)}s`;

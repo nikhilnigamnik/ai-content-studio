@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
-import { getPreset } from "@/config/presets";
+import { getPreset, TARGET_DURATION_TOLERANCE } from "@/config/presets";
 import { PermanentJobError } from "@/features/jobs/errors";
 import { enqueueJob } from "@/features/jobs/service";
 import { getAsset } from "@/features/media/service";
@@ -82,7 +82,7 @@ export async function handlePlan(editId: string): Promise<void> {
     draft,
     sourceDurationSec: asset.durationSec,
     preset,
-    maxDurationSec: format.maxDurationSec,
+    maxDurationSec: Math.min(format.maxDurationSec, preset.targetDurationSec * TARGET_DURATION_TOLERANCE),
     musicBeats: beatGrid?.beats ?? null,
     musicDurationSec: music?.durationSec ?? null,
   });

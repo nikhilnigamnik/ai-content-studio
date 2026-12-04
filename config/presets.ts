@@ -94,3 +94,6 @@ export function getPreset(id: string): StylePreset | undefined {
 export const MIN_ORIGINAL_VOLUME_FOR_CAPTIONS = 0.3;
 
 export const NO_MUSIC_TRACK_VALUE = "none";
+
+// Edits may run a little past the preset's target before shots are dropped
+export const TARGET_DURATION_TOLERANCE = 1.25;

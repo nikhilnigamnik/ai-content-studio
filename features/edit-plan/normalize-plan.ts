@@ -52,6 +52,21 @@ export function snapToGrid(
   return best;
 }
 
+export function roomBeforeOtherShots(
+  segments: EditPlanDraft["segments"],
+  index: number,
+  start: number,
+  tailSec: number,
+): number {
+  let nearestStart = Number.POSITIVE_INFINITY;
+  segments.forEach((other, otherIndex) => {
+    if (otherIndex === index) return;
+    const otherStart = Math.min(other.sourceStart, other.sourceEnd);
+    if (otherStart > start) nearestStart = Math.min(nearestStart, otherStart);
+  });
+  return nearestStart - start - tailSec;
+}
+
 export function normalizePlan(input: NormalizePlanInput): EditPlan {
   const { draft, sourceDurationSec, preset, maxDurationSec } = input;
 
@@ -68,19 +83,25 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
   const clips: ResolvedClip[] = [];
   let cursor = 0;
 
-  for (const segment of draft.segments) {
-    if (cursor >= maxDurationSec - MIN_USABLE_SEGMENT_SEC) break;
+  draft.segments.forEach((segment, index) => {
+    if (cursor >= maxDurationSec - MIN_USABLE_SEGMENT_SEC) return;
 
     let start = clamp(Math.min(segment.sourceStart, segment.sourceEnd), 0, sourceDurationSec);
     const end = clamp(Math.max(segment.sourceStart, segment.sourceEnd), 0, sourceDurationSec);
-    if (end - start < MIN_USABLE_SEGMENT_SEC) continue;
+    if (end - start < MIN_USABLE_SEGMENT_SEC) return;
 
-    const desired = clamp(end - start, preset.minShotSec, preset.maxShotSec);
+    // Stretching a shot onto the beat must not run into footage another shot
+    // starts with, or that moment plays twice and speech gets chopped
+    const longestShot = Math.max(
+      preset.minShotSec,
+      Math.min(preset.maxShotSec, roomBeforeOtherShots(draft.segments, index, start, tailSec)),
+    );
+    const desired = clamp(end - start, preset.minShotSec, longestShot);
     const snapped = snapToGrid(
       grid,
       cursor + desired,
       cursor + preset.minShotSec,
-      cursor + preset.maxShotSec,
+      cursor + longestShot,
     );
     let duration = (snapped ?? cursor + desired) - cursor;
     duration = Math.min(duration, maxDurationSec - cursor);
@@ -88,7 +109,7 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
     const needed = duration + tailSec;
     if (start + needed > sourceDurationSec) start = Math.max(0, sourceDurationSec - needed);
     if (sourceDurationSec < needed) duration = sourceDurationSec - tailSec;
-    if (duration < MIN_USABLE_SEGMENT_SEC) continue;
+    if (duration < MIN_USABLE_SEGMENT_SEC) return;
 
     clips.push({
       sourceStart: round3(start),
@@ -98,7 +119,7 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
       reason: segment.reason,
     });
     cursor = round3(cursor + duration);
-  }
+  });
 
   if (clips.length === 0) {
     throw new Error("Edit plan has no usable segments");

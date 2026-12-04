@@ -17,9 +17,9 @@ Verified:
 - Unit tests for plan normalisation, captions and the FFmpeg command builder
 - End-to-end on a synthetic 32 s clip: import, analysis (4 scenes, transcript), renders for 3 presets in 2 formats, viewed in the dashboard
 - Missing API key fails the plan job at once with a clear message
+- Real Claude edit plans on the sample clip (Event Highlights, Reels): opens on speech, cuts on sentence boundaries, drops weak footage instead of padding. Fixed after the first run: spare shots were played at the end, and beat snapping could stretch a shot into footage another shot uses
 
 Not yet verified:
-- A real Claude edit plan (no API key on this machine yet)
 - Real event footage, long files, and final-quality renders from 4K sources
 - Whisper large-v3-turbo (tested with whisper-base to save disk)
 

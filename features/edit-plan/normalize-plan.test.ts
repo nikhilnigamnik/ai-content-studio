@@ -66,6 +66,43 @@ describe("normalizePlan", () => {
     expect(plan.hookText).toBe("Big night");
   });
 
+  it("does not stretch a shot onto a beat past where the next shot starts", () => {
+    const plan = normalizePlan(
+      input({
+        draft: draft([segment(0, 1.4), segment(1.4, 3.4)]),
+        preset: { ...cutPreset, minShotSec: 1.2, maxShotSec: 5 },
+        musicBeats: [2, 4, 6],
+        musicDurationSec: 60,
+      }),
+    );
+    expect(plan.clips[0].duration).toBe(1.4);
+    expect(plan.clips[0].sourceStart + plan.clips[0].duration).toBeLessThanOrEqual(1.4);
+  });
+
+  it("still snaps when the next shot comes from elsewhere in the source", () => {
+    const plan = normalizePlan(
+      input({
+        draft: draft([segment(10, 11.4), segment(2, 4)]),
+        preset: { ...cutPreset, minShotSec: 1.2, maxShotSec: 5 },
+        musicBeats: [2, 4, 6],
+        musicDurationSec: 60,
+      }),
+    );
+    expect(plan.clips[0].duration).toBe(2);
+  });
+
+  it("does not stretch into footage used by any later shot, not just the next one", () => {
+    const plan = normalizePlan(
+      input({
+        draft: draft([segment(2.9, 4.5), segment(10, 12), segment(4.8, 6.8)]),
+        preset: { ...cutPreset, minShotSec: 1.2, maxShotSec: 5 },
+        musicBeats: [2, 2.4, 4, 6],
+        musicDurationSec: 60,
+      }),
+    );
+    expect(plan.clips[0].sourceStart + plan.clips[0].duration).toBeLessThanOrEqual(4.8);
+  });
+
   it("clamps shots to the preset min and max length", () => {
     const plan = normalizePlan(input({ draft: draft([segment(0, 0.3), segment(10, 20)]) }));
     expect(plan.clips.map((clip) => clip.duration)).toEqual([0.5, 3]);

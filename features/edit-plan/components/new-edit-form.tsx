@@ -12,8 +12,10 @@ import type { ActionResult, SelectOption } from "@/types/common";
 
 import { createEditAction } from "../actions";
 
+export type EditTarget = { kind: "asset"; id: string } | { kind: "event"; id: string };
+
 interface NewEditFormProps {
-  assetId: string;
+  target: EditTarget;
   presetOptions: SelectOption[];
   musicOptions: SelectOption[];
 }
@@ -25,14 +27,14 @@ const QUALITY_OPTIONS = [
   { value: "final", label: "Final (full quality source)" },
 ];
 
-export function NewEditForm({ assetId, presetOptions, musicOptions }: NewEditFormProps) {
+export function NewEditForm({ target, presetOptions, musicOptions }: NewEditFormProps) {
   const [state, formAction, isPending] = useActionState(createEditAction, INITIAL_STATE);
-  const fieldId = (name: string) => `${assetId}-${name}`;
+  const fieldId = (name: string) => `${target.id}-${name}`;
 
   return (
     <form action={formAction} className="space-y-4 rounded-lg border border-line bg-subtle p-4">
-      <input type="hidden" name="assetId" value={assetId} />
-      <p className="text-sm font-medium text-fg">New edit</p>
+      <input type="hidden" name={target.kind === "event" ? "eventId" : "assetId"} value={target.id} />
+      <p className="text-sm font-medium text-fg">{target.kind === "event" ? "New edit from all clips" : "New edit"}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label="Style" htmlFor={fieldId("preset")}>
           <Select
@@ -59,7 +61,12 @@ export function NewEditForm({ assetId, presetOptions, musicOptions }: NewEditFor
           <Select id={fieldId("quality")} name="quality" ariaLabel="Render quality" defaultValue="preview" options={QUALITY_OPTIONS} />
         </FormField>
         <FormField label="Notes for the editor (optional)" htmlFor={fieldId("notes")} className="sm:col-span-2">
-          <Textarea id={fieldId("notes")} name="instructions" rows={2} placeholder="Open on the DJ, keep the speech at the end" />
+          <Textarea
+            id={fieldId("notes")}
+            name="instructions"
+            rows={2}
+            placeholder={target.kind === "event" ? "Open on the crowd, end on the toast, skip the setup clips" : "Open on the DJ, keep the speech at the end"}
+          />
         </FormField>
       </div>
       <div className="flex items-center gap-3">
@@ -67,7 +74,7 @@ export function NewEditForm({ assetId, presetOptions, musicOptions }: NewEditFor
           {isPending ? "Starting..." : "Create edit"}
         </Button>
         {state.error && <p className="text-sm text-danger">{state.error}</p>}
-        {state.success && <p className="text-sm text-success">Edit queued. It appears under Edits.</p>}
+        {state.success && <p className="text-sm text-success">Edit queued. It appears under Edits below.</p>}
       </div>
     </form>
   );

@@ -7,9 +7,16 @@ import type { EditPlan, EditPlanDraft, ResolvedClip } from "./schema";
 const MIN_USABLE_SEGMENT_SEC = 0.2;
 const MUSIC_START_TAIL_SEC = 5;
 
+export interface NormalizeSource {
+  // Set for event edits, so each clip remembers which video it comes from
+  assetId?: string;
+  durationSec: number;
+}
+
 export interface NormalizePlanInput {
   draft: EditPlanDraft;
-  sourceDurationSec: number;
+  // Indexed by each segment's sourceIndex; single-video edits pass one source
+  sources: NormalizeSource[];
   preset: Pick<
     StylePreset,
     "minShotSec" | "maxShotSec" | "beatsPerCut" | "transition" | "crossfadeSec" | "lutFile" | "captionStyle"
@@ -56,6 +63,10 @@ export function snapToGrid(
   return best;
 }
 
+function sourceIndexOf(segment: EditPlanDraft["segments"][number]): number {
+  return segment.sourceIndex ?? 0;
+}
+
 export function roomBeforeOtherShots(
   segments: EditPlanDraft["segments"],
   index: number,
@@ -63,8 +74,9 @@ export function roomBeforeOtherShots(
   tailSec: number,
 ): number {
   let nearestStart = Number.POSITIVE_INFINITY;
+  const source = sourceIndexOf(segments[index]);
   segments.forEach((other, otherIndex) => {
-    if (otherIndex === index) return;
+    if (otherIndex === index || sourceIndexOf(other) !== source) return;
     const otherStart = Math.min(other.sourceStart, other.sourceEnd);
     if (otherStart > start) nearestStart = Math.min(nearestStart, otherStart);
   });
@@ -72,7 +84,7 @@ export function roomBeforeOtherShots(
 }
 
 export function normalizePlan(input: NormalizePlanInput): EditPlan {
-  const { draft, sourceDurationSec, preset, maxDurationSec } = input;
+  const { draft, preset, maxDurationSec } = input;
 
   const musicStartSec =
     input.musicDurationSec === null
@@ -90,6 +102,9 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
 
   draft.segments.forEach((segment, index) => {
     if (cursor >= maxDurationSec - MIN_USABLE_SEGMENT_SEC) return;
+    const source = input.sources[sourceIndexOf(segment)];
+    if (!source) return;
+    const sourceDurationSec = source.durationSec;
 
     let start = clamp(Math.min(segment.sourceStart, segment.sourceEnd), 0, sourceDurationSec);
     const end = clamp(Math.max(segment.sourceStart, segment.sourceEnd), 0, sourceDurationSec);
@@ -117,6 +132,7 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
     if (duration < MIN_USABLE_SEGMENT_SEC) return;
 
     clips.push({
+      ...(source.assetId ? { assetId: source.assetId } : {}),
       sourceStart: round3(start),
       duration: round3(duration),
       outStart: round3(cursor),

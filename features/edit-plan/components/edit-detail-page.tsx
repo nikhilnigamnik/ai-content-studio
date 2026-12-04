@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
@@ -13,7 +14,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { ROUTES } from "@/config/routes";
 import { getRunningJobProgress } from "@/features/jobs/service";
-import { getAsset } from "@/features/media/service";
+import { getEvent } from "@/features/events/service";
 import { getPreset } from "@/features/presets/service";
 import { PublishPanel } from "@/features/publishing/components/publish-panel";
 import { ThumbnailPanel } from "@/features/thumbnails/components/thumbnail-panel";
@@ -21,6 +22,7 @@ import { formatAgo, formatDuration } from "@/lib/format";
 
 import { listGradeOptions, resolveLook } from "../look";
 import { getEdit } from "../service";
+import { usedAssets } from "../sources";
 import { EditActions } from "./edit-actions";
 import { ShotEditor } from "./shot-editor";
 
@@ -40,7 +42,9 @@ async function EditDetail({ params }: EditDetailPageProps) {
   await connection();
   const { id } = await params;
   const edit = loadEdit(id);
-  const asset = getAsset(edit.assetId);
+  const assets = usedAssets(edit);
+  const event = edit.eventId ? getEvent(edit.eventId) : null;
+  const sourceLabel = event ? `${event.name} (${assets.length} ${assets.length === 1 ? "clip" : "clips"})` : (assets[0]?.fileName ?? "Missing video");
   const format = EXPORT_FORMATS[edit.formatId as ExportFormatId];
   const isBusy = edit.status === "planning" || edit.status === "rendering";
   const isPortrait = format ? format.height > format.width : false;
@@ -52,11 +56,19 @@ async function EditDetail({ params }: EditDetailPageProps) {
   return (
     <div className="space-y-8">
       <AutoRefresh isActive={isBusy} />
+      <BackLink href={event ? ROUTES.eventDetail(event.id) : ROUTES.home} label={event ? "Back to event" : "Back to library"} />
       <header className="flex items-start justify-between gap-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{edit.plan?.title ?? asset.fileName}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{edit.plan?.title ?? sourceLabel}</h1>
           <p className="mt-1.5 text-sm text-muted">
-            {asset.fileName} · {preset?.label ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
+            {event ? (
+              <Link href={ROUTES.eventDetail(event.id)} className="text-accent hover:underline">
+                {sourceLabel}
+              </Link>
+            ) : (
+              sourceLabel
+            )}{" "}
+            · {preset?.label ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
             {edit.quality} · {formatAgo(edit.createdAt)}
           </p>
         </div>
@@ -103,6 +115,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
               key={edit.updatedAt.getTime()}
               editId={edit.id}
               assetId={edit.assetId}
+              sourceNames={event ? Object.fromEntries(assets.map((asset) => [asset.id, asset.fileName])) : undefined}
               clips={edit.plan.clips}
               hookText={edit.plan.hookText}
               look={{ gradeLut: look?.lutFile ?? null, captionStyle: look?.captionStyle ?? "none" }}
@@ -134,7 +147,6 @@ async function EditDetail({ params }: EditDetailPageProps) {
 export function EditDetailPage({ params }: EditDetailPageProps) {
   return (
     <main className={PAGE_CLASSES}>
-      <BackLink href={ROUTES.home} label="Back to library" />
       <Suspense fallback={<LoadingState label="Loading edit" />}>
         <EditDetail params={params} />
       </Suspense>

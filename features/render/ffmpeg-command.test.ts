@@ -20,8 +20,7 @@ const plan: EditPlan = {
 function input(overrides: Partial<RenderCommandInput> = {}): RenderCommandInput {
   return {
     plan,
-    videoPath: "/footage/event.mov",
-    hasSourceAudio: true,
+    clipInputs: plan.clips.map(() => ({ path: "/footage/event.mov", hasAudio: true })),
     musicPath: "/music/track.mp3",
     format: EXPORT_FORMATS.reels,
     transitions: ["cut", "cut"],
@@ -72,7 +71,9 @@ describe("buildRenderArgs", () => {
       durationSec: 7,
       clips: [...plan.clips, { sourceStart: 50, duration: 2, outStart: 5, focusX: 0.5, reason: "" }],
     };
-    const args = buildRenderArgs(input({ plan: threeClips, transitions: ["cut", "cut", "crossfade"] }));
+    const args = buildRenderArgs(
+      input({ plan: threeClips, transitions: ["cut", "cut", "crossfade"], clipInputs: threeClips.clips.map(() => ({ path: "/footage/event.mov", hasAudio: true })) }),
+    );
     const graph = filterGraph(args);
     expect(graph).toContain("[v0][v1]concat=n=2:v=1:a=0[j1]");
     // Without one shared time base, xfade refuses a concat output as its first input
@@ -83,7 +84,7 @@ describe("buildRenderArgs", () => {
   });
 
   it("drops audio when there is neither source audio nor music", () => {
-    const args = buildRenderArgs(input({ hasSourceAudio: false, musicPath: null }));
+    const args = buildRenderArgs(input({ clipInputs: plan.clips.map(() => ({ path: "/footage/event.mov", hasAudio: false })), musicPath: null }));
     expect(args).toContain("-an");
     expect(filterGraph(args)).not.toContain("[aout]");
   });
@@ -91,6 +92,28 @@ describe("buildRenderArgs", () => {
   it("skips the grade and captions when not provided", () => {
     const graph = filterGraph(buildRenderArgs(input({ lutFile: null, assFile: null })));
     expect(graph).toContain("[vjoined]null[vout]");
+  });
+
+  it("cuts between files and fills a silent clip with silence of its length", () => {
+    const args = buildRenderArgs(
+      input({
+        clipInputs: [
+          { path: "/footage/a.mov", hasAudio: false },
+          { path: "/footage/b.mp4", hasAudio: true },
+        ],
+      }),
+    );
+    const inputs = args.flatMap((arg, index) => (arg === "-i" ? [args[index + 1]] : []));
+    expect(inputs).toEqual(["/footage/a.mov", "/footage/b.mp4", "/music/track.mp3"]);
+    const graph = filterGraph(args);
+    expect(graph).toContain("anullsrc=r=48000:cl=stereo:d=2[a0]");
+    expect(graph).not.toContain("[0:a]");
+    expect(graph).toContain("[1:a]atrim=0:3");
+    expect(graph).toContain("[a0][a1]concat=n=2:v=0:a=1");
+  });
+
+  it("refuses a clip without an input", () => {
+    expect(() => buildRenderArgs(input({ clipInputs: [{ path: "/footage/a.mov", hasAudio: true }] }))).toThrow();
   });
 
   it("uses the preview bitrate for previews", () => {

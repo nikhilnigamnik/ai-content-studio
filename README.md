@@ -16,7 +16,10 @@ Progress and open items: `docs/progress.md`. Platform API notes: `docs/integrati
 ```
 import -> ingest (ffprobe) -> proxy (720p + 16 kHz audio) -> analyze (scenes, keyframes, transcript)
 create edit -> plan (beats + Claude) -> render (FFmpeg with VideoToolbox)
+event pack -> an edit per format -> render -> thumbnails + post copy -> drafts with proposed times
 ```
+
+Group the clips from one occasion on the Events page. Claude then cuts one edit across all of them, or an event pack makes a finished video, thumbnails and a draft post per platform for a week of posts. Drafts only go out once you approve them.
 
 - `app/` - Next.js dashboard (library, edits with video preview, job status)
 - `worker/` - a separate process that runs one job at a time from a SQLite job table

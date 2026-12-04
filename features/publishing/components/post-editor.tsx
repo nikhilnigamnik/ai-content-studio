@@ -17,6 +17,7 @@ import { parseHashtags } from "../schema";
 import { composeCaptionPreview } from "../caption";
 
 const NO_THUMBNAIL = "none";
+const DATETIME_INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
 interface ThumbnailOption {
   id: string;
@@ -35,7 +36,9 @@ export function PostEditor({ post, thumbnails }: PostEditorProps) {
   const [body, setBody] = useState(post.body);
   const [hashtagText, setHashtagText] = useState(post.hashtags.join(" "));
   const [thumbnailId, setThumbnailId] = useState(post.thumbnailId ?? NO_THUMBNAIL);
-  const [scheduleAt, setScheduleAt] = useState("");
+  // A draft may carry a proposed time (event packs); it only goes out once the user schedules it
+  const proposedAt = post.status === "draft" && post.scheduledAt ? post.scheduledAt : null;
+  const [scheduleAt, setScheduleAt] = useState(proposedAt ? format(proposedAt, DATETIME_INPUT_FORMAT) : "");
 
   const hashtags = parseHashtags(hashtagText);
   const captionLength = composeCaptionPreview(body, hashtags).length;
@@ -52,6 +55,7 @@ export function PostEditor({ post, thumbnails }: PostEditorProps) {
         <h3 className="font-medium">{rules.label}</h3>
         <div className="flex items-center gap-2 text-xs text-muted">
           {post.scheduledAt && post.status === "scheduled" && <span>{format(post.scheduledAt, "d MMM, HH:mm")}</span>}
+          {proposedAt && <span>Proposed for {format(proposedAt, "d MMM, HH:mm")}</span>}
           <Badge status={post.status} />
         </div>
       </header>

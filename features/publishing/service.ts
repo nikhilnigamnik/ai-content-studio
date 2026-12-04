@@ -75,7 +75,13 @@ export function updatePost(id: string, values: Partial<Omit<Post, "id" | "create
     .run();
 }
 
-export function createDraftPost(source: PostSource, platform: PlatformId, copy: PostCopy): string {
+export interface DraftExtras {
+  thumbnailId?: string | null;
+  // A proposed time for the user to approve; a draft never publishes on its own
+  scheduledAt?: Date | null;
+}
+
+export function createDraftPost(source: PostSource, platform: PlatformId, copy: PostCopy, extras: DraftExtras = {}): string {
   const id = randomUUID();
   db.insert(posts)
     .values({
@@ -86,6 +92,8 @@ export function createDraftPost(source: PostSource, platform: PlatformId, copy: 
       title: copy.title,
       body: copy.body,
       hashtags: copy.hashtags,
+      thumbnailId: extras.thumbnailId ?? null,
+      scheduledAt: extras.scheduledAt ?? null,
     })
     .run();
   return id;

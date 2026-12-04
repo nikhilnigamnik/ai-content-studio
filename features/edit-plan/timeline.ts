@@ -5,6 +5,8 @@ import type { EditPlan, ResolvedClip } from "./schema";
 export const MIN_MANUAL_SHOT_SEC = 0.2;
 
 export interface ManualClip {
+  // Source video of an event edit's shot; left out for single-video edits
+  assetId?: string;
   sourceStart: number;
   duration: number;
   focusX: number;
@@ -22,7 +24,8 @@ export interface RebuildTimelineInput {
   clips: ManualClip[];
   hookText: string | null;
   look: ManualLook;
-  sourceDurationSec: number;
+  // Length of the video the clip comes from
+  sourceDurationOf: (clip: ManualClip) => number;
   tailSec: number;
   maxDurationSec: number;
 }
@@ -38,18 +41,20 @@ function clamp(value: number, min: number, max: number): number {
 // Manual edits are kept as the user made them (no beat snapping); this only
 // keeps every shot inside the source and lays the shots end to end again
 export function rebuildTimeline(input: RebuildTimelineInput): EditPlan {
-  const { sourceDurationSec, tailSec, maxDurationSec } = input;
+  const { tailSec, maxDurationSec } = input;
   const clips: ResolvedClip[] = [];
   let cursor = 0;
 
   for (const clip of input.clips) {
     if (cursor >= maxDurationSec - MIN_MANUAL_SHOT_SEC) break;
+    const sourceDurationSec = input.sourceDurationOf(clip);
     const maxLength = Math.max(MIN_MANUAL_SHOT_SEC, sourceDurationSec - tailSec);
     let duration = clamp(clip.duration, MIN_MANUAL_SHOT_SEC, maxLength);
     duration = Math.min(duration, maxDurationSec - cursor);
     const sourceStart = clamp(clip.sourceStart, 0, Math.max(0, sourceDurationSec - duration - tailSec));
 
     clips.push({
+      ...(clip.assetId ? { assetId: clip.assetId } : {}),
       sourceStart: round3(sourceStart),
       duration: round3(duration),
       outStart: round3(cursor),

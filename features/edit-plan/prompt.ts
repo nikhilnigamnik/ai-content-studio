@@ -1,6 +1,9 @@
+import { format as formatDate } from "date-fns";
+
+import { EVENT_MIN_TRANSCRIPT_CHARS_PER_CLIP, EVENT_TRANSCRIPT_CHAR_BUDGET } from "@/config/events";
 import type { ExportFormat } from "@/config/export-formats";
 import type { StylePreset } from "@/config/presets";
-import type { AssetAnalysis, BeatGrid } from "@/features/analysis/types";
+import type { AssetAnalysis, BeatGrid, Keyframe } from "@/features/analysis/types";
 
 export const EDIT_PLAN_SYSTEM_PROMPT = `You are a senior video editor who cuts event, concert and promo footage into social media edits.
 
@@ -25,14 +28,31 @@ How to choose the look:
 
 Aim for the target duration, but never pad: if the footage only supports a shorter edit, make it shorter. The last shot you list is the closing shot, so do not add spare or filler shots after it.`;
 
+// Added to the system prompt when the edit draws on several clips from one event
+export const EVENT_PLAN_RULES = `
+This edit is cut from several source clips filmed at one event, numbered in the order they were recorded. They may come from different phones and people.
+- Every shot names its clip with sourceIndex, and its times are inside that clip.
+- Tell the story roughly in the order it happened (arrival, build-up, main moment, finale), but open with the strongest shot from anywhere as the hook.
+- Use the best clips and skip weak ones. Do not take a shot from every clip just to include it.
+- Avoid two near-identical shots of the same moment from different clips back to back.
+- Clips can differ in exposure and colour; prefer the cleaner one when two show the same moment.
+- Keyframes are only shown for some moments of each clip; stay near them when judging visuals.`;
+
 function formatSeconds(value: number): string {
   return `${value.toFixed(1)}s`;
 }
 
-export interface EditPlanPromptInput {
+export interface PlanSource {
   fileName: string;
   durationSec: number;
+  recordedAt: Date | null;
   analysis: AssetAnalysis;
+}
+
+export interface EditPlanPromptInput {
+  sources: PlanSource[];
+  // Set when the sources are the clips of an event
+  eventName: string | null;
   preset: StylePreset;
   format: ExportFormat;
   music: { title: string; durationSec: number; beatGrid: BeatGrid } | null;
@@ -40,27 +60,88 @@ export interface EditPlanPromptInput {
   gradeOptions: string[];
 }
 
-export function buildEditPlanBrief(input: EditPlanPromptInput): string {
-  const { preset, format, analysis, music } = input;
-  const targetDuration = Math.min(preset.targetDurationSec, format.maxDurationSec);
-
-  const scenes = analysis.scenes
+function describeScenes(analysis: AssetAnalysis): string {
+  return analysis.scenes
     .map((scene, index) => `${index}: ${formatSeconds(scene.start)} - ${formatSeconds(scene.end)}`)
     .join("\n");
+}
 
-  const transcript =
-    analysis.transcript.segments.length === 0
-      ? "(no speech detected)"
-      : analysis.transcript.segments
-          .map((segment) => `[${formatSeconds(segment.start)} - ${formatSeconds(segment.end)}] ${segment.text.trim()}`)
-          .join("\n");
+function describeTranscript(analysis: AssetAnalysis, maxChars = Number.POSITIVE_INFINITY): string {
+  if (analysis.transcript.segments.length === 0) return "(no speech detected)";
+  const lines: string[] = [];
+  let length = 0;
+  for (const segment of analysis.transcript.segments) {
+    const line = `[${formatSeconds(segment.start)} - ${formatSeconds(segment.end)}] ${segment.text.trim()}`;
+    if (length + line.length > maxChars) {
+      lines.push("(transcript shortened)");
+      break;
+    }
+    lines.push(line);
+    length += line.length + 1;
+  }
+  return lines.join("\n");
+}
+
+// Shares the keyframe budget evenly across clips, spread through each clip
+export function selectKeyframes(sources: Pick<PlanSource, "analysis">[], budget: number): Keyframe[][] {
+  if (sources.length === 0) return [];
+  const perSource = Math.max(1, Math.floor(budget / sources.length));
+  const picked = sources.map(({ analysis }) => {
+    const keyframes = analysis.keyframes;
+    if (keyframes.length <= perSource) return keyframes;
+    const step = keyframes.length / perSource;
+    return Array.from({ length: perSource }, (_, index) => keyframes[Math.floor(index * step + step / 2)]);
+  });
+  // More clips than the budget: keep one keyframe for evenly spread clips only
+  const total = picked.reduce((sum, list) => sum + list.length, 0);
+  if (total <= budget) return picked;
+  const keep = new Set(Array.from({ length: budget }, (_, index) => Math.floor((index * sources.length) / budget)));
+  return picked.map((list, index) => (keep.has(index) ? list.slice(0, 1) : []));
+}
+
+function describeSources(sources: PlanSource[]): string {
+  const transcriptChars = Math.max(EVENT_MIN_TRANSCRIPT_CHARS_PER_CLIP, Math.floor(EVENT_TRANSCRIPT_CHAR_BUDGET / sources.length));
+  return sources
+    .map((source, index) =>
+      [
+        `Source ${index}: ${source.fileName}, ${formatSeconds(source.durationSec)} long${source.recordedAt ? `, recorded ${formatDate(source.recordedAt, "d MMM HH:mm:ss")}` : ""}.`,
+        "Scenes (index: start - end):",
+        describeScenes(source.analysis),
+        "Transcript:",
+        describeTranscript(source.analysis, transcriptChars),
+      ].join("\n"),
+    )
+    .join("\n\n");
+}
+
+export function buildEditPlanBrief(input: EditPlanPromptInput): string {
+  const { preset, format, music, sources } = input;
+  const targetDuration = Math.min(preset.targetDurationSec, format.maxDurationSec);
+  const isEvent = sources.length > 1;
+  const totalSec = sources.reduce((sum, source) => sum + source.durationSec, 0);
 
   const musicSection = music
     ? `Music track: "${music.title}", ${formatSeconds(music.durationSec)} long, about ${Math.round(music.beatGrid.bpm)} BPM. Choose musicStartSec so the edit uses an energetic part of the track (often the first chorus or drop, not a quiet intro).`
     : "No music track. Use musicStartSec 0.";
 
+  const header = isEvent
+    ? `Event${input.eventName ? `: ${input.eventName}` : ""}. ${sources.length} source clips, ${formatSeconds(totalSec)} of footage in total, in recording order.`
+    : `Source video: ${sources[0].fileName}, ${formatSeconds(sources[0].durationSec)} long.`;
+  const footage = isEvent
+    ? ["", describeSources(sources), "", "Keyframes follow, each labelled with its source, time and scene."]
+    : [
+        "",
+        "Scenes (index: start - end):",
+        describeScenes(sources[0].analysis),
+        "",
+        "Transcript:",
+        describeTranscript(sources[0].analysis),
+        "",
+        "Keyframes follow, each labelled with its time and scene.",
+      ];
+
   return [
-    `Source video: ${input.fileName}, ${formatSeconds(input.durationSec)} long.`,
+    header,
     "",
     `Style: ${preset.label}. ${preset.brief}`,
     `Pacing: shots between ${preset.minShotSec}s and ${preset.maxShotSec}s. Target duration about ${targetDuration}s.`,
@@ -70,13 +151,6 @@ export function buildEditPlanBrief(input: EditPlanPromptInput): string {
     `Grades available: ${input.gradeOptions.length > 0 ? input.gradeOptions.join(", ") : "none installed"}.`,
     musicSection,
     input.instructions ? `\nExtra instructions from the user:\n${input.instructions}` : "",
-    "",
-    "Scenes (index: start - end):",
-    scenes,
-    "",
-    "Transcript:",
-    transcript,
-    "",
-    "Keyframes follow, each labelled with its time and scene.",
+    ...footage,
   ].join("\n");
 }

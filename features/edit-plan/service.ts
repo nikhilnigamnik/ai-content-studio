@@ -6,18 +6,21 @@ import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { TARGET_DURATION_TOLERANCE } from "@/config/presets";
 import { PermanentJobError } from "@/features/jobs/errors";
 import { enqueueJob } from "@/features/jobs/service";
-import { getAsset } from "@/features/media/service";
 import { ensureBeatGrid, getMusicTrack } from "@/features/music/service";
 import { getPreset } from "@/features/presets/service";
 import { db } from "@/lib/db";
-import { edits, type Edit } from "@/lib/db-schema";
+import { edits, events, type Edit } from "@/lib/db-schema";
 
 import { requestEditPlan } from "./claude";
 import { listGradeOptions } from "./look";
 import { normalizePlan } from "./normalize-plan";
+import { planSourceAssets } from "./sources";
 
 export interface CreateEditInput {
+  // For an event edit, any clip of the event; it is replaced by the opening shot's clip once planned
   assetId: string;
+  eventId?: string | null;
+  packId?: string | null;
   presetId: string;
   formatId: ExportFormatId;
   musicTrackId: string | null;
@@ -30,6 +33,10 @@ export function createEdit(input: CreateEditInput): string {
   db.insert(edits).values({ id, ...input }).run();
   enqueueJob("plan", { editId: id });
   return id;
+}
+
+function getEventName(eventId: string): string | null {
+  return db.select({ name: events.name }).from(events).where(eq(events.id, eventId)).get()?.name ?? null;
 }
 
 export function getEdit(id: string): Edit {
@@ -51,15 +58,21 @@ export function updateEdit(id: string, values: Partial<Omit<Edit, "id" | "create
 
 export async function handlePlan(editId: string): Promise<void> {
   const edit = getEdit(editId);
-  const asset = getAsset(edit.assetId);
+  const assets = planSourceAssets(edit);
   const preset = getPreset(edit.presetId);
   const format = EXPORT_FORMATS[edit.formatId as ExportFormatId];
 
   if (!preset) throw new PermanentJobError(`Unknown preset ${edit.presetId}`);
   if (!format) throw new PermanentJobError(`Unknown export format ${edit.formatId}`);
-  if (!asset.analysis || asset.durationSec === null) {
-    throw new PermanentJobError(`${asset.fileName} has not been analysed yet`);
+  const sources = assets.flatMap((asset) =>
+    asset.analysis && asset.durationSec !== null
+      ? [{ assetId: asset.id, fileName: asset.fileName, durationSec: asset.durationSec, recordedAt: asset.recordedAt, analysis: asset.analysis }]
+      : [],
+  );
+  if (sources.length === 0) {
+    throw new PermanentJobError(edit.eventId ? "None of this event's videos are ready yet" : `${assets[0]?.fileName ?? "The video"} has not been analysed yet`);
   }
+  const eventName = edit.eventId ? getEventName(edit.eventId) : null;
 
   updateEdit(editId, { status: "planning", error: null });
 
@@ -72,9 +85,8 @@ export async function handlePlan(editId: string): Promise<void> {
 
   const gradeOptions = await listGradeOptions();
   const draft = await requestEditPlan({
-    fileName: asset.fileName,
-    durationSec: asset.durationSec,
-    analysis: asset.analysis,
+    sources,
+    eventName,
     preset,
     format,
     music,
@@ -84,7 +96,8 @@ export async function handlePlan(editId: string): Promise<void> {
 
   const plan = normalizePlan({
     draft,
-    sourceDurationSec: asset.durationSec,
+    // Only event edits record each clip's video; single-video edits keep using edit.assetId
+    sources: sources.map(({ assetId, durationSec }) => (edit.eventId ? { assetId, durationSec } : { durationSec })),
     preset,
     maxDurationSec: Math.min(format.maxDurationSec, preset.targetDurationSec * TARGET_DURATION_TOLERANCE),
     musicBeats: beatGrid?.beats ?? null,
@@ -92,6 +105,7 @@ export async function handlePlan(editId: string): Promise<void> {
     gradeOptions,
   });
 
-  updateEdit(editId, { plan, status: "rendering" });
+  // An event edit's own asset is the clip it opens with
+  updateEdit(editId, { plan, status: "rendering", assetId: plan.clips[0].assetId ?? edit.assetId });
   enqueueJob("render", { editId });
 }

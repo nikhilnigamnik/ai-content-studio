@@ -4,7 +4,7 @@ import { CLAUDE_TASKS } from "@/config/ai";
 import { PLATFORM_RULES, type PlatformId } from "@/config/platforms";
 import { getEdit } from "@/features/edit-plan/service";
 import { claudePreview, getImage } from "@/features/images/service";
-import { getAsset } from "@/features/media/service";
+import { usedAssets } from "@/features/edit-plan/sources";
 import { brandVoicePrompt, getSettings } from "@/features/settings/service";
 import { imageBlock, requestStructured, textBlock, type ContentBlock } from "@/lib/claude";
 
@@ -13,6 +13,7 @@ import type { PostSource } from "./types";
 
 const MAX_KEYFRAMES = 4;
 const MAX_TRANSCRIPT_CHARS = 3000;
+const MAX_DESCRIBED_VIDEOS = 6;
 
 const COPY_SYSTEM_PROMPT = `You write social media posts for a small business. Each platform gets its own version, written natively for it.
 Search and answer-engine optimisation:
@@ -50,22 +51,30 @@ async function sourceContent(source: PostSource): Promise<ContentBlock[]> {
     return [textBlock(lines.filter(Boolean).join("\n")), await imageBlock(await claudePreview(image))];
   }
   const edit = getEdit(source.id);
-  const asset = getAsset(edit.assetId);
+  const assets = usedAssets(edit).slice(0, MAX_DESCRIBED_VIDEOS);
   const lines = [
-    `Edited video: ${edit.plan?.title ?? asset.fileName}`,
+    `Edited video: ${edit.plan?.title ?? assets[0]?.fileName ?? "untitled"}`,
     edit.plan && `Edit summary: ${edit.plan.summary}`,
     edit.plan?.hookText && `On-screen hook: ${edit.plan.hookText}`,
     edit.plan && `Length: ${Math.round(edit.plan.durationSec)} seconds`,
-    asset.insights && `Footage summary: ${asset.insights.summary}`,
-    asset.insights && `Mood: ${asset.insights.mood.join(", ")}`,
-    asset.insights && `Subjects: ${asset.insights.subjects.join(", ")}`,
-    asset.musicId?.matches[0] && `Music detected: ${asset.musicId.matches[0].title} by ${asset.musicId.matches[0].artist}`,
+    assets.length > 1 && `Cut from ${assets.length} clips filmed at one event.`,
   ];
-  const transcript = asset.analysis?.transcript.segments.map((segment) => segment.text.trim()).join(" ") ?? "";
-  if (transcript) lines.push(`Speech in the footage: ${transcript.slice(0, MAX_TRANSCRIPT_CHARS)}`);
+  const transcriptShare = Math.floor(MAX_TRANSCRIPT_CHARS / Math.max(1, assets.length));
+  for (const asset of assets) {
+    const prefix = assets.length > 1 ? `${asset.fileName}: ` : "";
+    lines.push(
+      asset.insights && `${prefix}Footage summary: ${asset.insights.summary}`,
+      asset.insights && `${prefix}Mood: ${asset.insights.mood.join(", ")}`,
+      asset.insights && `${prefix}Subjects: ${asset.insights.subjects.join(", ")}`,
+      asset.musicId?.matches[0] && `${prefix}Music detected: ${asset.musicId.matches[0].title} by ${asset.musicId.matches[0].artist}`,
+    );
+    const transcript = asset.analysis?.transcript.segments.map((segment) => segment.text.trim()).join(" ") ?? "";
+    if (transcript) lines.push(`${prefix}Speech in the footage: ${transcript.slice(0, transcriptShare)}`);
+  }
 
   const content: ContentBlock[] = [textBlock(lines.filter(Boolean).join("\n"))];
-  const keyframes = asset.analysis?.keyframes ?? [];
+  // Spread the few frames across the videos the edit uses
+  const keyframes = assets.flatMap((asset) => asset.analysis?.keyframes ?? []);
   const step = Math.max(1, Math.floor(keyframes.length / MAX_KEYFRAMES));
   for (const keyframe of keyframes.filter((_, index) => index % step === 0).slice(0, MAX_KEYFRAMES)) {
     content.push(await imageBlock(keyframe.path));

@@ -10,6 +10,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { Section } from "@/components/layout/section";
 import { DATA_PATHS } from "@/config/paths";
 import { EditList } from "@/features/edit-plan/components/edit-list";
+import { listEventNames } from "@/features/events/names";
 import { listEdits } from "@/features/edit-plan/service";
 import { setQueuePausedAction } from "@/features/jobs/actions";
 import { JobList } from "@/features/jobs/components/job-list";
@@ -37,6 +38,7 @@ async function DashboardData() {
   const storage = await getStorageReport();
   const presetOptions = listPresets().map((preset) => ({ value: preset.id, label: preset.label }));
   const isQueuePaused = getSettings("queue").isPaused;
+  const eventNames = listEventNames();
 
   const isActive =
     assets.some((asset) => ACTIVE_ASSET_STATUSES.has(asset.status)) ||
@@ -62,10 +64,10 @@ async function DashboardData() {
       <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-10">
           <Section title="Videos" description="Source footage. Pick a style and format to make an edit.">
-            <MediaLibrary assets={assets} musicTracks={musicTracks} presetOptions={presetOptions} analysingAssetIds={analysingAssetIds} />
+            <MediaLibrary assets={assets} musicTracks={musicTracks} presetOptions={presetOptions} analysingAssetIds={analysingAssetIds} eventNames={eventNames} />
           </Section>
           <Section title="Edits" description="Open an edit to adjust shots, render final quality and publish.">
-            <EditList edits={edits} assets={assets} presetLabels={getPresetLabels()} />
+            <EditList edits={edits} assets={assets} presetLabels={getPresetLabels()} eventNames={eventNames} />
           </Section>
           <Section title="Music">
             <MusicLibrary tracks={musicTracks} musicDir={DATA_PATHS.music} />

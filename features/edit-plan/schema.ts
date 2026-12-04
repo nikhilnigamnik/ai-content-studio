@@ -17,6 +17,10 @@ export const editPlanSchema = z.object({
   segments: z
     .array(
       z.object({
+        sourceIndex: z
+          .number()
+          .optional()
+          .describe("Which source clip the shot comes from, by its number in the brief. Only used for event edits"),
         sourceStart: z.number().describe("Start time in the source video, seconds"),
         sourceEnd: z.number().describe("End time in the source video, seconds"),
         focusX: z
@@ -38,18 +42,20 @@ export const editPlanSchema = z.object({
 
 export type EditPlanDraft = z.infer<typeof editPlanSchema>;
 
-// What Claude must return: the same plan, with the look chosen for this edit
-export function buildRequestedPlanSchema(gradeOptions: string[]) {
+// What Claude must return: the same plan, with the look chosen for this edit,
+// and for an event edit the source clip of every shot
+export function buildRequestedPlanSchema(gradeOptions: string[], sourceCount = 1) {
+  const segment = editPlanSchema.shape.segments.element.extend({ transitionIn: z.enum(TRANSITION_IDS) });
   return editPlanSchema.extend({
-    segments: z.array(
-      editPlanSchema.shape.segments.element.extend({ transitionIn: z.enum(TRANSITION_IDS) }),
-    ),
+    segments: z.array(sourceCount > 1 ? segment.extend({ sourceIndex: z.number().describe(segment.shape.sourceIndex.description ?? "") }) : segment),
     grade: z.enum([NO_LUT_VALUE, ...gradeOptions] as [string, ...string[]]),
     captionStyle: z.enum(CAPTION_STYLE_IDS),
   });
 }
 
 export interface ResolvedClip {
+  // Source clip of an event edit; single-video edits leave it out and use the edit's asset
+  assetId?: string;
   sourceStart: number;
   duration: number;
   outStart: number;

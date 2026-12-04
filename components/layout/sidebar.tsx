@@ -5,7 +5,7 @@ import type { ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ActivityLogIcon, BarChartIcon, CalendarIcon, ChatBubbleIcon, GearIcon, ImageIcon, MixerHorizontalIcon, PaperPlaneIcon, TargetIcon, VideoIcon } from "@radix-ui/react-icons";
+import { ActivityLogIcon, BarChartIcon, CalendarIcon, ChatBubbleIcon, GearIcon, ImageIcon, LayersIcon, MixerHorizontalIcon, PaperPlaneIcon, TargetIcon, VideoIcon } from "@radix-ui/react-icons";
 
 import { NAV_GROUPS } from "@/config/routes";
 import { APP_LOCATION_LABEL, APP_NAME } from "@/config/site";
@@ -16,6 +16,7 @@ type NavIcon = (typeof NAV_GROUPS)[number]["items"][number]["icon"];
 
 const NAV_ICONS: Record<NavIcon, ComponentType<{ className?: string }>> = {
   library: VideoIcon,
+  events: LayersIcon,
   images: ImageIcon,
   presets: MixerHorizontalIcon,
   publishing: PaperPlaneIcon,

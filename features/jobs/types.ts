@@ -13,6 +13,7 @@ export interface JobPayloads {
   render: { editId: string };
   publish: { postId: string };
   thumbnails: { editId: string; thumbnailId?: string; shouldEnhance?: boolean };
+  packStep: { editId: string };
   imageEdit: { imageId: string; operation: ImageOperation };
   imageInsights: { imageId: string };
   adPlan: { campaignId: string };

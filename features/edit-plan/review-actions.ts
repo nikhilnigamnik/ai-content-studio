@@ -16,6 +16,7 @@ const manualPlanSchema = z.object({
   clips: z
     .array(
       z.object({
+        assetId: z.string().min(1).optional(),
         sourceStart: z.number().finite(),
         duration: z.number().finite().positive(),
         focusX: z.number().finite(),

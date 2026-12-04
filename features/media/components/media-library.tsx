@@ -1,5 +1,8 @@
+import Link from "next/link";
+
 import { EmptyState } from "@/components/common/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { ROUTES } from "@/config/routes";
 import { NewEditForm } from "@/features/edit-plan/components/new-edit-form";
 import { reanalyseAction } from "@/features/insights/actions";
 import { InsightsPanel } from "@/features/insights/components/insights-panel";
@@ -17,9 +20,10 @@ interface MediaLibraryProps {
   musicTracks: MusicTrack[];
   presetOptions: SelectOption[];
   analysingAssetIds: Set<string>;
+  eventNames: Map<string, string>;
 }
 
-export function MediaLibrary({ assets, musicTracks, presetOptions, analysingAssetIds }: MediaLibraryProps) {
+export function MediaLibrary({ assets, musicTracks, presetOptions, analysingAssetIds, eventNames }: MediaLibraryProps) {
   if (assets.length === 0) {
     return <EmptyState title="No videos yet" description="Paste a file or folder path above, or drop files into the inbox folder." />;
   }
@@ -39,6 +43,11 @@ export function MediaLibrary({ assets, musicTracks, presetOptions, analysingAsse
                 {asset.analysis &&
                   ` · ${asset.analysis.scenes.length} scenes · ${asset.analysis.transcript.segments.length} spoken lines`}
               </p>
+              {asset.eventId && eventNames.has(asset.eventId) && (
+                <Link href={ROUTES.eventDetail(asset.eventId)} className="text-xs text-accent hover:underline">
+                  Part of {eventNames.get(asset.eventId)}
+                </Link>
+              )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Badge status={asset.status} />
@@ -61,7 +70,7 @@ export function MediaLibrary({ assets, musicTracks, presetOptions, analysingAsse
               analyse={reanalyseAction.bind(null, asset.id)}
             />
           )}
-          {asset.status === "ready" && <NewEditForm assetId={asset.id} presetOptions={presetOptions} musicOptions={musicOptions} />}
+          {asset.status === "ready" && <NewEditForm target={{ kind: "asset", id: asset.id }} presetOptions={presetOptions} musicOptions={musicOptions} />}
         </li>
       ))}
     </ul>

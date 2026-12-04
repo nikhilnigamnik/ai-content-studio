@@ -21,6 +21,7 @@ export async function handleIngest(assetId: string): Promise<void> {
 
   const probe = await probeMedia(asset.sourcePath);
   if (!probe.hasVideo) throw new Error(`${asset.fileName} has no video stream`);
+  const recordedAt = probe.recordedAt ?? (await fs.stat(asset.sourcePath)).mtime;
 
   updateAsset(assetId, {
     durationSec: probe.durationSec,
@@ -28,6 +29,7 @@ export async function handleIngest(assetId: string): Promise<void> {
     height: probe.height,
     fps: probe.fps,
     hasAudio: probe.hasAudio,
+    recordedAt,
   });
   enqueueJob("proxy", { assetId });
 }

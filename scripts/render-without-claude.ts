@@ -42,7 +42,7 @@ async function main(): Promise<void> {
 
   const plan = normalizePlan({
     draft,
-    sourceDurationSec: asset.durationSec,
+    sources: [{ durationSec: asset.durationSec }],
     preset,
     maxDurationSec: Math.min(format.maxDurationSec, preset.targetDurationSec),
     musicBeats: beatGrid?.beats ?? null,

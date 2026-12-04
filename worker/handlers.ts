@@ -5,6 +5,7 @@ import { handleAdCreate, handleAdSync } from "@/features/ads/operations";
 import { updateCampaign } from "@/features/ads/service";
 import { handleAnalyze } from "@/features/analysis/handlers";
 import { handlePlan, updateEdit } from "@/features/edit-plan/service";
+import { handlePackStep, markPackStepFailed } from "@/features/events/pack";
 import { handleImageEdit } from "@/features/images/editor";
 import { handleImageInsights, markImageInsightsFailed } from "@/features/images/insights";
 import { imageOperationSchema } from "@/features/images/schema";
@@ -81,6 +82,11 @@ export const JOB_HANDLERS: Record<JobType, JobHandler> = {
     const { editId, thumbnailId, shouldEnhance } = thumbnailPayload.parse(payload);
     return handleThumbnails(editId, thumbnailId, shouldEnhance);
   }),
+  packStep: {
+    run: (payload) => handlePackStep(editPayload.parse(payload).editId),
+    // The video itself is fine, so the edit keeps its done status and only shows the error
+    onFinalFailure: (payload, error) => markPackStepFailed(editPayload.parse(payload).editId, error),
+  },
   imageEdit: {
     run: (payload) => {
       const { imageId, operation } = imagePayload.parse(payload);

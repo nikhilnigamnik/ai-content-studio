@@ -55,6 +55,7 @@ Done:
 - Ads at `/ads`: brief to Claude plan (objective, budget split, targeting, copy, risks), caps enforced in code, approve creates the campaign paused on Meta, Google Search or YouTube (Google Demand Gen, using the edit's YouTube upload), start and pause, stats, spend alerts, auto-pause at the cap or end date, Claude recommendations with optional auto-apply
 - WhatsApp at `/whatsapp`: CSV contacts with consent, segments by tag, template and number sync, personalised template variables, header images, number rotation, random delays, scheduling, pause and resume, signed webhook for delivered/read/failed and replies, STOP opt-out
 - Worker: recurring scheduler (stats, ad sync, daily maintenance), daily SQLite backups (14 kept), Threads token refresh
+- Events (`docs/decisions/2026-12-04-events-and-packs.md`): group the clips from one occasion at `/events`, ordered by recording time from the file metadata; Claude plans one edit across all of them and the render cuts between files (silent clips padded with silence, captions per clip); event pack: one button makes a final edit per format, thumbnails, Claude post copy and a draft per platform with a proposed posting week, nothing posted until approved
 - Scope gaps closed (`docs/decisions/2026-12-04-scope-completion.md`): Claude picks each cut or crossfade, the grade and the caption style, all editable in the shot editor; progress bars for proxy and render jobs; pause and resume for the job queue; resumable drag-and-drop upload with a disk-space check; "Let Claude choose" ad creative; Meta ad set results and budget rebalancing recommendations; WhatsApp per-number daily limits from the messaging tier; Usage and costs page; rate limits on the tunnel endpoints
 
 Verified:
@@ -65,7 +66,11 @@ Verified:
 - Scope gaps, live in the running app: chunked upload of a 20 MB and an 880 MB 4K clip with a pause and resume (checksum identical), cross-site and non-video uploads refused, proxy progress 2% to 98% on the 4K clip, queue pause and resume from the dashboard, a mixed cut and crossfade re-render (22.5 s plan, 22.53 s output, progress shown), tunnel requests limited after 120 a minute with Retry-After, real Claude calls priced on the Usage page. 122 tests, typecheck, lint, production build
 - Fixed during that check: xfade after a concat failed on mismatched time bases; removing an uploaded video let the inbox scan import it again
 
-Not yet verified (needs real accounts):
+- Events, live in the running app with real Claude calls: three clips (one silent, one portrait) imported with recording times; an event pack for Reels and LinkedIn planned shots from all three clips with cuts and crossfades, rendered at 1080x1920 and 1080x1350 with sound and captions on the right shots (13.03 s output for a 13.026 s plan), made 3 thumbnails each and drafts proposed for 18:30 on consecutive days; removing a shot and re-rendering gave 9.03 s and no duplicate drafts; removing a clip from the library removed only the edit that used it. 137 tests, typecheck, lint, production build
+- Fixed during that check: deleting an edit left its unsent drafts behind with no video
+
+Not yet verified (needs real accounts or footage):
+- Events with real phone footage: many clips, variable frame rates, mixed rotations, long files
 - "Let Claude choose" with two or more creatives, Meta ad set insights and rebalancing, WhatsApp tier limits against a synced number
 - Any real post, ad or WhatsApp message. Every platform client follows the official docs (see `docs/integrations/`) but has only been exercised against its error paths
 - FLUX edits (needs a Cloudflare token), background removal on a real photo (test footage has no subject)

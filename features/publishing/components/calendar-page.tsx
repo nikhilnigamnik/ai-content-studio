@@ -77,6 +77,7 @@ async function CalendarGrid({ searchParams }: CalendarPageProps) {
                   <span className="flex items-center gap-1.5 truncate">
                     <span className={`size-1.5 shrink-0 rounded-full ${STATUS_DOTS[post.status]}`} />
                     {post.scheduledAt && format(post.scheduledAt, "HH:mm")} {PLATFORM_RULES[post.platform].label}
+                    {post.status === "draft" && " (proposed)"}
                   </span>
                 );
                 return source.href ? (
@@ -98,7 +99,7 @@ async function CalendarGrid({ searchParams }: CalendarPageProps) {
 
 export function CalendarPage({ searchParams }: CalendarPageProps) {
   return (
-    <PageContainer title="Content calendar" description="Scheduled and published posts by day.">
+    <PageContainer title="Content calendar" description="Scheduled, published and proposed posts by day. Proposed drafts only go out once you approve them.">
       <Suspense fallback={<LoadingState label="Loading calendar" />}>
         <CalendarGrid searchParams={searchParams} />
       </Suspense>

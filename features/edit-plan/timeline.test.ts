@@ -25,7 +25,7 @@ function rebuild(clips: ManualClip[], overrides: { tailSec?: number; maxDuration
     clips,
     hookText: "  New hook ",
     look: { gradeLut: null, captionStyle: "clean" },
-    sourceDurationSec: 30,
+    sourceDurationOf: () => 30,
     tailSec: overrides.tailSec ?? 0,
     maxDurationSec: overrides.maxDurationSec ?? 60,
   });
@@ -57,11 +57,27 @@ describe("rebuildTimeline", () => {
       clips: [clip(0, 1)],
       hookText: "   ",
       look: { gradeLut: null, captionStyle: "clean" },
-      sourceDurationSec: 30,
+      sourceDurationOf: () => 30,
       tailSec: 0,
       maxDurationSec: 60,
     });
     expect(result.hookText).toBeNull();
+  });
+
+  it("keeps each shot's video and clamps it to that video's length", () => {
+    const lengths: Record<string, number> = { short: 5, long: 30 };
+    const result = rebuildTimeline({
+      plan,
+      clips: [{ ...clip(4, 3), assetId: "short" }, { ...clip(20, 3), assetId: "long" }],
+      hookText: null,
+      look: { gradeLut: null, captionStyle: "clean" },
+      sourceDurationOf: (item) => lengths[item.assetId ?? ""] ?? 0,
+      tailSec: 0,
+      maxDurationSec: 60,
+    });
+    expect(result.clips.map((item) => item.assetId)).toEqual(["short", "long"]);
+    expect(result.clips[0].sourceStart).toBe(2);
+    expect(result.clips[1].sourceStart).toBe(20);
   });
 
   it("rejects an edit with no shots", () => {

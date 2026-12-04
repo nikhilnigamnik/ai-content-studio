@@ -14,7 +14,10 @@ import { ShotRow } from "./shot-row";
 
 interface ShotEditorProps {
   editId: string;
+  // The edit's own video; event edits name each shot's video in the clip instead
   assetId: string;
+  // File name per video, shown on each shot of an event edit
+  sourceNames?: Record<string, string>;
   clips: ResolvedClip[];
   hookText: string | null;
   // Resolved on the server: the plan's look, or the preset's for older plans
@@ -25,7 +28,8 @@ interface ShotEditorProps {
 }
 
 function toManual(clips: ResolvedClip[], transitions: TransitionId[]): ManualClip[] {
-  return clips.map(({ sourceStart, duration, focusX, reason }, index) => ({
+  return clips.map(({ assetId, sourceStart, duration, focusX, reason }, index) => ({
+    ...(assetId ? { assetId } : {}),
     sourceStart,
     duration,
     focusX,
@@ -39,7 +43,7 @@ function gradeLabel(fileName: string): string {
 }
 
 export function ShotEditor(props: ShotEditorProps) {
-  const { editId, assetId, clips: initialClips, hookText: initialHook, look: initialLook, transitions, gradeOptions, isBusy } = props;
+  const { editId, assetId, sourceNames, clips: initialClips, hookText: initialHook, look: initialLook, transitions, gradeOptions, isBusy } = props;
   const [clips, setClips] = useState(() => toManual(initialClips, transitions));
   const [hookText, setHookText] = useState(initialHook ?? "");
   const [look, setLook] = useState(initialLook);
@@ -118,8 +122,9 @@ export function ShotEditor(props: ShotEditorProps) {
       <ul className="space-y-2">
         {clips.map((clip, index) => (
           <ShotRow
-            key={`${index}-${clip.sourceStart}`}
-            assetId={assetId}
+            key={`${index}-${clip.assetId ?? ""}-${clip.sourceStart}`}
+            assetId={clip.assetId ?? assetId}
+            sourceName={clip.assetId ? sourceNames?.[clip.assetId] : undefined}
             clip={clip}
             index={index}
             outStart={outStarts[index]}

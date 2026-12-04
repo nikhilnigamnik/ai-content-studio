@@ -12,6 +12,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "connection.connected": "Account connected",
   "connection.removed": "Account disconnected",
   "credential.removed": "Credential removed",
+  "event.pack_created": "Event pack started",
+  "event.pack_draft": "Event pack draft post written",
   "image.edited": "Image edited",
   "post.approved": "Post approved",
   "post.failed": "Post failed",

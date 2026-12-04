@@ -14,11 +14,13 @@ const BLACK = "&H00000000";
 const HIGHLIGHT = "&H0000E5FF";
 const SHADOW = "&H80000000";
 
-export function mapWordsToTimeline(transcript: Transcript, clips: ResolvedClip[]): TranscriptWord[] {
-  const words = transcript.segments.flatMap((segment) => segment.words);
+// Each clip's words come from its own video's transcript (event edits cut between videos);
+// a clip whose transcript is null has no captions
+export function mapWordsToTimeline(clips: ResolvedClip[], transcriptFor: (clip: ResolvedClip) => Transcript | null): TranscriptWord[] {
   const mapped: TranscriptWord[] = [];
 
   for (const clip of clips) {
+    const words = transcriptFor(clip)?.segments.flatMap((segment) => segment.words) ?? [];
     const clipEnd = clip.sourceStart + clip.duration;
     for (const word of words) {
       if (word.start < clip.sourceStart || word.start >= clipEnd) continue;

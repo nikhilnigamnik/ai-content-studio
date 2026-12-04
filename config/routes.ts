@@ -3,6 +3,8 @@ export const ROUTES = {
   presets: "/presets",
   publish: "/publish",
   calendar: "/publish/calendar",
+  events: "/events",
+  eventDetail: (eventId: string) => `/events/${eventId}`,
   images: "/images",
   imageDetail: (imageId: string) => `/images/${imageId}`,
   ads: "/ads",
@@ -30,6 +32,7 @@ export const NAV_GROUPS = [
     label: "Create",
     items: [
       { href: "/", label: "Library", icon: "library" },
+      { href: "/events", label: "Events", icon: "events" },
       { href: "/images", label: "Images", icon: "images" },
       { href: "/presets", label: "Presets", icon: "presets" },
     ],

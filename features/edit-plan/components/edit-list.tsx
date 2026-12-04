@@ -11,11 +11,14 @@ interface EditListProps {
   edits: Edit[];
   assets: MediaAsset[];
   presetLabels: Map<string, string>;
+  // Event edits show the event instead of their opening clip
+  eventNames?: Map<string, string>;
+  emptyDescription?: string;
 }
 
-export function EditList({ edits, assets, presetLabels }: EditListProps) {
+export function EditList({ edits, assets, presetLabels, eventNames, emptyDescription }: EditListProps) {
   if (edits.length === 0) {
-    return <EmptyState title="No edits yet" description="Create one from a video once it is ready." />;
+    return <EmptyState title="No edits yet" description={emptyDescription ?? "Create one from a video once it is ready."} />;
   }
 
   const assetNames = new Map(assets.map((asset) => [asset.id, asset.fileName]));
@@ -41,11 +44,12 @@ export function EditList({ edits, assets, presetLabels }: EditListProps) {
             <div className="space-y-1.5 p-3">
               <div className="flex items-start justify-between gap-2">
                 <Link href={ROUTES.editDetail(edit.id)} className="min-w-0 truncate text-sm font-medium text-fg hover:text-accent">
-                  {edit.plan?.title ?? assetNames.get(edit.assetId)}
+                  {edit.plan?.title ?? (edit.eventId ? eventNames?.get(edit.eventId) : undefined) ?? assetNames.get(edit.assetId)}
                 </Link>
                 <Badge status={edit.status} />
               </div>
               <p className="truncate text-xs text-secondary" title={`${presetLabels.get(edit.presetId) ?? edit.presetId} · ${format?.label ?? edit.formatId}`}>
+                {edit.eventId && eventNames?.has(edit.eventId) ? `${eventNames.get(edit.eventId)} · ` : ""}
                 {presetLabels.get(edit.presetId) ?? edit.presetId} · {format?.label ?? edit.formatId}
               </p>
               <p className="text-xs text-muted">

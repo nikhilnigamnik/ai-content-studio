@@ -43,11 +43,20 @@ const clips = [
 
 describe("mapWordsToTimeline", () => {
   it("keeps only words inside clips and moves them to output time", () => {
-    const words = mapWordsToTimeline(transcript, clips);
+    const words = mapWordsToTimeline(clips, () => transcript);
     expect(words.map((word) => word.word)).toEqual(["thank", "you", "to", "the", "show"]);
     expect(words[2].start).toBeCloseTo(1);
     expect(words[4].start).toBeCloseTo(1.3);
     expect(words[4].end).toBeCloseTo(1.8);
+  });
+
+  it("reads each clip's words from its own video and skips clips without a transcript", () => {
+    const other = { language: "en", segments: [{ start: 40, end: 41, text: "other", words: [{ word: " other", start: 40.1, end: 40.5 }] }] };
+    const words = mapWordsToTimeline(
+      [{ ...clips[0], assetId: "b" }, { ...clips[1], assetId: "silent" }],
+      (clip) => (clip.assetId === "b" ? other : null),
+    );
+    expect(words.map((word) => word.word)).toEqual(["other"]);
   });
 });
 
@@ -85,7 +94,7 @@ describe("buildAssDocument", () => {
       width: 1080,
       height: 1920,
       style: "pop",
-      words: mapWordsToTimeline(transcript, clips),
+      words: mapWordsToTimeline(clips, () => transcript),
       hookText: "Last night",
       durationSec: 2,
     });
@@ -99,7 +108,7 @@ describe("buildAssDocument", () => {
       width: 1920,
       height: 1080,
       style: "karaoke",
-      words: mapWordsToTimeline(transcript, clips),
+      words: mapWordsToTimeline(clips, () => transcript),
       hookText: null,
       durationSec: 2,
     });
@@ -112,7 +121,7 @@ describe("buildAssDocument", () => {
       width: 1080,
       height: 1920,
       style: "none",
-      words: mapWordsToTimeline(transcript, clips),
+      words: mapWordsToTimeline(clips, () => transcript),
       hookText: null,
       durationSec: 2,
     });

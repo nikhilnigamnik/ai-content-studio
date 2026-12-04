@@ -24,7 +24,7 @@ function segment(sourceStart: number, sourceEnd: number, focusX = 0.5) {
 function input(overrides: Partial<NormalizePlanInput>): NormalizePlanInput {
   return {
     draft: draft([segment(10, 12)]),
-    sourceDurationSec: 120,
+    sources: [{ durationSec: 120 }],
     preset: cutPreset,
     maxDurationSec: 60,
     musicBeats: null,
@@ -111,7 +111,7 @@ describe("normalizePlan", () => {
   });
 
   it("keeps segments inside the source and pulls the start back if needed", () => {
-    const plan = normalizePlan(input({ draft: draft([segment(119, 125)]), sourceDurationSec: 120 }));
+    const plan = normalizePlan(input({ draft: draft([segment(119, 125)]), sources: [{ durationSec: 120 }] }));
     expect(plan.clips[0].sourceStart + plan.clips[0].duration).toBeLessThanOrEqual(120);
     expect(plan.clips[0].duration).toBeGreaterThanOrEqual(0.5);
   });
@@ -120,7 +120,7 @@ describe("normalizePlan", () => {
     const plan = normalizePlan(
       input({
         draft: draft([segment(117.5, 120)]),
-        sourceDurationSec: 120,
+        sources: [{ durationSec: 120 }],
         preset: { ...cutPreset, transition: "crossfade", crossfadeSec: 0.5 },
       }),
     );
@@ -175,5 +175,56 @@ describe("normalizePlan look", () => {
   it("falls back to the preset caption style", () => {
     expect(normalizePlan(input({})).captionStyle).toBe("clean");
     expect(normalizePlan(input({ draft: { ...draft([segment(10, 12)]), captionStyle: "karaoke" } })).captionStyle).toBe("karaoke");
+  });
+});
+
+describe("normalizePlan with several source clips", () => {
+  const sources = [
+    { assetId: "a", durationSec: 8 },
+    { assetId: "b", durationSec: 20 },
+  ];
+
+  it("tags each clip with its source and clamps to that source's length", () => {
+    const plan = normalizePlan(
+      input({
+        sources,
+        draft: draft([
+          { ...segment(6, 9), sourceIndex: 0 },
+          { ...segment(15, 17), sourceIndex: 1 },
+        ]),
+      }),
+    );
+    expect(plan.clips.map((clip) => clip.assetId)).toEqual(["a", "b"]);
+    expect(plan.clips[0].sourceStart + plan.clips[0].duration).toBeLessThanOrEqual(8);
+    expect(plan.clips[1].sourceStart).toBe(15);
+  });
+
+  it("drops shots that name a source that does not exist", () => {
+    const plan = normalizePlan(
+      input({
+        sources,
+        draft: draft([
+          { ...segment(1, 2), sourceIndex: 5 },
+          { ...segment(1, 2), sourceIndex: 1.5 },
+          { ...segment(1, 2), sourceIndex: 1 },
+        ]),
+      }),
+    );
+    expect(plan.clips).toHaveLength(1);
+    expect(plan.clips[0].assetId).toBe("b");
+  });
+
+  it("only limits a shot's length by later shots from the same clip", () => {
+    const plan = normalizePlan(
+      input({
+        sources,
+        draft: draft([
+          { ...segment(2, 5), sourceIndex: 0 },
+          { ...segment(3, 4), sourceIndex: 1 },
+        ]),
+      }),
+    );
+    // Shot 2 starts at 3s in a different clip, so shot 1 keeps its full 3 seconds
+    expect(plan.clips[0].duration).toBe(3);
   });
 });

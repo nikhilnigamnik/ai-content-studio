@@ -15,6 +15,13 @@ const timestamps = {
     .default(sql`(unixepoch('subsec') * 1000)`),
 };
 
+// A group of videos from one occasion, edited together
+export const events = sqliteTable("events", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  ...timestamps,
+});
+
 export const mediaAssets = sqliteTable("media_assets", {
   id: text("id").primaryKey(),
   sourcePath: text("source_path").notNull().unique(),
@@ -25,6 +32,9 @@ export const mediaAssets = sqliteTable("media_assets", {
   height: integer("height"),
   fps: real("fps"),
   hasAudio: integer("has_audio", { mode: "boolean" }).notNull().default(false),
+  // When the camera recorded it (file metadata, else the file's modified time); orders an event's clips
+  recordedAt: integer("recorded_at", { mode: "timestamp_ms" }),
+  eventId: text("event_id").references(() => events.id, { onDelete: "set null" }),
   status: text("status", {
     enum: ["queued", "probing", "proxying", "analyzing", "ready", "failed"],
   })
@@ -51,6 +61,21 @@ export const musicTracks = sqliteTable("music_tracks", {
   ...timestamps,
 });
 
+// One button for a whole event: an edit per format, then thumbnails and draft posts for each
+export const eventPacks = sqliteTable("event_packs", {
+  id: text("id").primaryKey(),
+  eventId: text("event_id")
+    .notNull()
+    .references(() => events.id, { onDelete: "cascade" }),
+  presetId: text("preset_id").notNull(),
+  musicTrackId: text("music_track_id").references(() => musicTracks.id, { onDelete: "set null" }),
+  formatIds: text("format_ids", { mode: "json" }).$type<string[]>().notNull(),
+  instructions: text("instructions"),
+  // Day of the first proposed post; the rest follow one a day
+  startDate: integer("start_date", { mode: "timestamp_ms" }).notNull(),
+  ...timestamps,
+});
+
 export const edits = sqliteTable("edits", {
   id: text("id").primaryKey(),
   assetId: text("asset_id")
@@ -61,6 +86,9 @@ export const edits = sqliteTable("edits", {
   musicTrackId: text("music_track_id").references(() => musicTracks.id, {
     onDelete: "set null",
   }),
+  // Set for edits cut from a whole event; assetId is then the clip the edit opens with
+  eventId: text("event_id").references(() => events.id, { onDelete: "cascade" }),
+  packId: text("pack_id").references(() => eventPacks.id, { onDelete: "set null" }),
   quality: text("quality", { enum: ["preview", "final"] }).notNull().default("preview"),
   instructions: text("instructions"),
   status: text("status", { enum: ["planning", "rendering", "done", "failed"] })
@@ -124,6 +152,8 @@ export const auditLog = sqliteTable(
   (table) => [index("audit_log_created_idx").on(table.createdAt)],
 );
 
+export type StudioEvent = typeof events.$inferSelect;
+export type EventPack = typeof eventPacks.$inferSelect;
 export type MediaAsset = typeof mediaAssets.$inferSelect;
 export type MusicTrack = typeof musicTracks.$inferSelect;
 export type Edit = typeof edits.$inferSelect;

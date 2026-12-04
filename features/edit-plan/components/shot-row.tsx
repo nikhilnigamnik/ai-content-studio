@@ -13,6 +13,8 @@ import type { ManualClip } from "../timeline";
 
 interface ShotRowProps {
   assetId: string;
+  // Which video the shot comes from, for event edits
+  sourceName?: string;
   clip: ManualClip;
   index: number;
   outStart: number;
@@ -63,6 +65,7 @@ export function ShotRow(props: ShotRowProps) {
           <p className="min-w-0 truncate text-xs">
             <span className="font-medium text-fg">Shot {shotNumber}</span>
             <span className="text-muted"> · plays at {formatDuration(props.outStart)}</span>
+            {props.sourceName && <span className="text-secondary"> · {props.sourceName}</span>}
             {clip.reason && <span className="text-muted" title={clip.reason}> · {clip.reason}</span>}
           </p>
           <div className="flex shrink-0 gap-1">

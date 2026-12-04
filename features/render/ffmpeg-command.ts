@@ -8,10 +8,15 @@ const MUSIC_FADE_IN_SEC = 0.3;
 const MUSIC_FADE_OUT_SEC = 1.5;
 const PREVIEW_BITRATE = "4M";
 
+export interface ClipInput {
+  path: string;
+  hasAudio: boolean;
+}
+
 export interface RenderCommandInput {
   plan: EditPlan;
-  videoPath: string;
-  hasSourceAudio: boolean;
+  // One per plan clip, so an event edit can cut between files
+  clipInputs: ClipInput[];
   musicPath: string | null;
   format: ExportFormat;
   // Transition into each clip; the first is ignored
@@ -43,8 +48,9 @@ export function buildRenderArgs(input: RenderCommandInput): string[] {
   const total = plan.durationSec;
 
   const args: string[] = ["-hide_banner", "-y", "-progress", "pipe:1", "-nostats"];
+  if (input.clipInputs.length !== clips.length) throw new Error("Every clip needs an input file");
   clips.forEach((clip, index) => {
-    args.push("-ss", n(clip.sourceStart), "-t", n(inputLength(index)), "-i", input.videoPath);
+    args.push("-ss", n(clip.sourceStart), "-t", n(inputLength(index)), "-i", input.clipInputs[index].path);
   });
 
   const musicInputIndex = clips.length;
@@ -98,8 +104,14 @@ export function buildRenderArgs(input: RenderCommandInput): string[] {
   const audioLabels: string[] = [];
   const audioFormat = `aformat=sample_rates=${AUDIO_SAMPLE_RATE}:channel_layouts=stereo`;
 
-  if (input.hasSourceAudio && input.originalAudioVolume > 0) {
+  const hasSourceAudio = input.clipInputs.some((clipInput) => clipInput.hasAudio);
+  if (hasSourceAudio && input.originalAudioVolume > 0) {
     clips.forEach((clip, index) => {
+      if (!input.clipInputs[index].hasAudio) {
+        // A silent clip still needs audio of its length, or the joined sound drifts out of sync
+        filters.push(`anullsrc=r=${AUDIO_SAMPLE_RATE}:cl=stereo:d=${n(clip.duration)}[a${index}]`);
+        return;
+      }
       const fadeOutStart = Math.max(0, clip.duration - MICRO_FADE_SEC);
       filters.push(
         `[${index}:a]atrim=0:${n(clip.duration)},asetpts=PTS-STARTPTS,${audioFormat},` +

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { VIDEO_EXTENSIONS } from "@/config/media";
 import { DATA_PATHS } from "@/config/paths";
@@ -82,4 +82,19 @@ export function updateAsset(
     .set({ ...values, updatedAt: new Date() })
     .where(eq(mediaAssets.id, id))
     .run();
+}
+
+export function getAssets(ids: string[]): MediaAsset[] {
+  if (ids.length === 0) return [];
+  return db.select().from(mediaAssets).where(inArray(mediaAssets.id, ids)).all();
+}
+
+// In the order they were filmed; videos without a recording time sort by import time
+export function listEventAssets(eventId: string): MediaAsset[] {
+  return db
+    .select()
+    .from(mediaAssets)
+    .where(eq(mediaAssets.eventId, eventId))
+    .orderBy(asc(sql`coalesce(${mediaAssets.recordedAt}, ${mediaAssets.createdAt})`), asc(mediaAssets.fileName))
+    .all();
 }

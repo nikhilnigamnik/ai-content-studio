@@ -95,6 +95,8 @@ export const jobs = sqliteTable(
     maxAttempts: integer("max_attempts").notNull(),
     runAfter: integer("run_after", { mode: "timestamp_ms" }).notNull(),
     lastError: text("last_error"),
+    // 0 to 1 while running, for jobs that can measure it (proxy, render)
+    progress: real("progress"),
     startedAt: integer("started_at", { mode: "timestamp_ms" }),
     finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
     ...timestamps,

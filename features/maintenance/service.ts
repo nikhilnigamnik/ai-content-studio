@@ -4,9 +4,11 @@ import path from "node:path";
 import { format } from "date-fns";
 
 import { BACKUPS_TO_KEEP, RECURRING_JOBS } from "@/config/jobs";
+import { STALE_UPLOAD_MS } from "@/config/media";
 import { DATA_PATHS } from "@/config/paths";
 import { refreshThreadsTokenIfDue } from "@/features/connections/threads";
 import { enqueueJob } from "@/features/jobs/service";
+import { removeStaleUploads } from "@/features/media/uploads";
 import type { JobType } from "@/features/jobs/types";
 import { getSettings, saveSettings } from "@/features/settings/service";
 import { listCampaigns } from "@/features/ads/service";
@@ -29,6 +31,8 @@ export async function backupDatabase(): Promise<string> {
 export async function handleMaintenance(): Promise<void> {
   const backup = await backupDatabase();
   log.info(`Database backed up to ${backup}`);
+  const staleUploads = await removeStaleUploads(STALE_UPLOAD_MS);
+  if (staleUploads > 0) log.info(`Removed ${staleUploads} unfinished upload file(s) older than a week`);
   try {
     if (await refreshThreadsTokenIfDue()) log.info("Refreshed the Threads token");
   } catch (error) {

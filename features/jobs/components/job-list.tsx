@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/common/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { JOB_LABELS } from "@/config/jobs";
 import type { Job } from "@/lib/db-schema";
 import { formatAgo } from "@/lib/format";
@@ -27,6 +28,12 @@ export function JobList({ jobs }: JobListProps) {
               {formatAgo(job.createdAt)}
               {job.attempts > 1 && ` · attempt ${job.attempts}/${job.maxAttempts}`}
             </p>
+            {job.status === "running" && job.progress !== null && (
+              <div className="mt-1.5 flex items-center gap-2">
+                <ProgressBar value={job.progress} label={`${jobLabel(job.type)} progress`} className="w-32" />
+                <span className="text-xs tabular-nums text-muted">{Math.round(job.progress * 100)}%</span>
+              </div>
+            )}
             {job.lastError && job.status !== "done" && (
               <p className="truncate text-xs text-danger">{job.lastError}</p>
             )}

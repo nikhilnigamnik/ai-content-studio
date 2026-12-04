@@ -2,10 +2,13 @@ import fs from "node:fs/promises";
 
 import { z } from "zod";
 
+import { FLUX_INPUT_MAX_SIDE } from "@/config/images";
 import { CLOUDFLARE_API_BASE } from "@/config/integrations";
 import { SECRET_KEYS } from "@/config/settings-fields";
 import { apiFetch, setConnection } from "@/features/connections/service";
 import { getSettings } from "@/features/settings/service";
+import { megapixels } from "@/features/usage/cost";
+import { recordImageUsage } from "@/features/usage/service";
 import { requireSecret } from "@/lib/secrets";
 
 interface Credentials {
@@ -34,6 +37,8 @@ export async function checkCloudflareConnection(): Promise<string> {
 }
 
 export interface FluxRequest {
+  // Shown on the usage page, such as "image edit"
+  feature: string;
   model: string;
   prompt: string;
   width: number;
@@ -44,7 +49,7 @@ export interface FluxRequest {
 
 const fluxSchema = z.object({ result: z.object({ image: z.string() }) });
 
-export async function runFlux({ model, prompt, width, height, inputImages }: FluxRequest): Promise<Buffer> {
+export async function runFlux({ feature, model, prompt, width, height, inputImages }: FluxRequest): Promise<Buffer> {
   const { accountId, token } = await credentials();
   const form = new FormData();
   form.set("prompt", prompt);
@@ -59,5 +64,8 @@ export async function runFlux({ model, prompt, width, height, inputImages }: Flu
     headers: { Authorization: `Bearer ${token}` },
     body: form,
   });
-  return Buffer.from(fluxSchema.parse(await response.json()).result.image, "base64");
+  const image = Buffer.from(fluxSchema.parse(await response.json()).result.image, "base64");
+  // Inputs are scaled under FLUX_INPUT_MAX_SIDE, so this is an upper estimate of input size
+  recordImageUsage(feature, model, megapixels(width, height), inputImages.length * megapixels(FLUX_INPUT_MAX_SIDE, FLUX_INPUT_MAX_SIDE));
+  return image;
 }

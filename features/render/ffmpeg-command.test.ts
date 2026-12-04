@@ -24,8 +24,8 @@ function input(overrides: Partial<RenderCommandInput> = {}): RenderCommandInput 
     hasSourceAudio: true,
     musicPath: "/music/track.mp3",
     format: EXPORT_FORMATS.reels,
-    transition: "cut",
-    crossfadeSec: 0,
+    transitions: ["cut", "cut"],
+    crossfadeSec: 0.5,
     musicVolume: 1,
     originalAudioVolume: 0.2,
     lutFile: "grade.cube",
@@ -45,7 +45,8 @@ describe("buildRenderArgs", () => {
     const args = buildRenderArgs(input());
     const inputs = args.flatMap((arg, index) => (arg === "-i" ? [args[index + 1]] : []));
     expect(inputs).toEqual(["/footage/event.mov", "/footage/event.mov", "/music/track.mp3"]);
-    expect(args.slice(2, 8)).toEqual(["-ss", "10", "-t", "2", "-i", "/footage/event.mov"]);
+    expect(args.slice(5, 11)).toEqual(["-ss", "10", "-t", "2", "-i", "/footage/event.mov"]);
+    expect(args.slice(2, 5)).toEqual(["-progress", "pipe:1", "-nostats"]);
     expect(args).toContain("h264_videotoolbox");
     expect(args.at(-1)).toBe("out.mp4");
   });
@@ -59,10 +60,26 @@ describe("buildRenderArgs", () => {
   });
 
   it("chains xfade with offsets on the cut points and extends all but the last clip", () => {
-    const args = buildRenderArgs(input({ transition: "crossfade", crossfadeSec: 0.5 }));
-    expect(args.slice(2, 6)).toEqual(["-ss", "10", "-t", "2.5"]);
-    expect(args.slice(8, 12)).toEqual(["-ss", "30", "-t", "3"]);
+    const args = buildRenderArgs(input({ transitions: ["cut", "crossfade"] }));
+    expect(args.slice(5, 9)).toEqual(["-ss", "10", "-t", "2.5"]);
+    expect(args.slice(11, 15)).toEqual(["-ss", "30", "-t", "3"]);
     expect(filterGraph(args)).toContain("[v0][v1]xfade=transition=fade:duration=0.5:offset=2[vjoined]");
+  });
+
+  it("mixes cuts and crossfades shot by shot, keeping each shot on its timeline slot", () => {
+    const threeClips: EditPlan = {
+      ...plan,
+      durationSec: 7,
+      clips: [...plan.clips, { sourceStart: 50, duration: 2, outStart: 5, focusX: 0.5, reason: "" }],
+    };
+    const args = buildRenderArgs(input({ plan: threeClips, transitions: ["cut", "cut", "crossfade"] }));
+    const graph = filterGraph(args);
+    expect(graph).toContain("[v0][v1]concat=n=2:v=1:a=0[j1]");
+    // Without one shared time base, xfade refuses a concat output as its first input
+    expect(graph.match(/settb=AVTB\[v\d\]/g)).toHaveLength(3);
+    // Clip 2 starts at 5s: 2s + 3.5s joined, minus the 0.5s fade
+    expect(graph).toContain("[j1][v2]xfade=transition=fade:duration=0.5:offset=5[vjoined]");
+    expect(args.slice(11, 15)).toEqual(["-ss", "30", "-t", "3.5"]);
   });
 
   it("drops audio when there is neither source audio nor music", () => {

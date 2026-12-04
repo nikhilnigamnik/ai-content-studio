@@ -5,16 +5,20 @@ import { connection } from "next/server";
 
 import { format } from "date-fns";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { BackLink } from "@/components/layout/back-link";
 import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
+import { Stat } from "@/components/common/stat";
 import { Badge } from "@/components/ui/badge";
+import { TABLE_CLASSES } from "@/components/ui/table";
 import { ROUTES } from "@/config/routes";
 
 import { pauseCampaignAction } from "../actions";
 import { campaignCounts, getWaCampaign, listCampaignMessages } from "../campaigns";
 import { getTemplate } from "../cloud-api";
+import { nextResetAt, numberCapacity, pickNumber } from "../limits";
 import { CampaignStart } from "./campaign-start";
 
 interface CampaignDetailPageProps {
@@ -38,6 +42,8 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
   const total = messages.length;
   const sent = counts.sent + counts.delivered + counts.read;
   const isSending = campaign.status === "sending";
+  const capacities = campaign.phoneNumberIds.map((numberId) => numberCapacity(numberId));
+  const isAtDailyLimit = isSending && counts.queued > 0 && pickNumber(capacities, 0) === null;
   const stats = [
     ["Recipients", total],
     ["Waiting", counts.queued],
@@ -62,12 +68,14 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
         <Badge status={campaign.status} />
       </header>
       {campaign.error && <p className="text-sm text-danger">{campaign.error}</p>}
+      {isAtDailyLimit && (
+        <p className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
+          Every number used its daily limit. Sending continues around {format(nextResetAt(capacities), "d MMM, HH:mm")}.
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-3 md:grid-cols-7">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-line bg-subtle p-3">
-            <p className="text-xs text-muted">{label}</p>
-            <p className="text-lg font-semibold">{value}</p>
-          </div>
+          <Stat key={label} label={label} value={value} />
         ))}
       </div>
       <div className="flex gap-2">
@@ -76,31 +84,33 @@ async function CampaignDetail({ params }: CampaignDetailPageProps) {
         )}
         {(isSending || campaign.status === "scheduled") && <ActionButton label="Pause" variant="danger" action={pauseCampaignAction.bind(null, campaign.id)} />}
       </div>
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs text-muted">
-          <tr>
-            <th className="py-2">Contact</th>
-            <th>Status</th>
-            <th>Sent</th>
-            <th>Reply</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {messages.map(({ message, contact }) => (
-            <tr key={message.id}>
-              <td className="py-2">
-                {contact.name ?? "-"} <span className="text-muted">+{contact.phone}</span>
-              </td>
-              <td>
-                <Badge status={message.status} />
-                {message.error && <span className="ml-2 text-xs text-danger">{message.error}</span>}
-              </td>
-              <td className="text-secondary">{message.sentAt ? format(message.sentAt, "d MMM HH:mm") : "-"}</td>
-              <td className="text-secondary">{message.replyText ?? ""}</td>
+      <div className={TABLE_CLASSES.wrapper}>
+        <table className={TABLE_CLASSES.table}>
+          <thead className={TABLE_CLASSES.head}>
+            <tr>
+              <th className={TABLE_CLASSES.headCell}>Contact</th>
+              <th className={TABLE_CLASSES.headCell}>Status</th>
+              <th className={TABLE_CLASSES.headCell}>Sent</th>
+              <th className={TABLE_CLASSES.headCell}>Reply</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className={TABLE_CLASSES.body}>
+            {messages.map(({ message, contact }) => (
+              <tr key={message.id}>
+                <td className={TABLE_CLASSES.cell}>
+                  {contact.name ?? "-"} <span className="text-muted tabular-nums">+{contact.phone}</span>
+                </td>
+                <td className={TABLE_CLASSES.cell}>
+                  <Badge status={message.status} />
+                  {message.error && <span className="ml-2 text-xs text-danger">{message.error}</span>}
+                </td>
+                <td className={`${TABLE_CLASSES.cell} text-secondary`}>{message.sentAt ? format(message.sentAt, "d MMM HH:mm") : "-"}</td>
+                <td className={`${TABLE_CLASSES.cell} text-secondary`}>{message.replyText ?? ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -109,7 +119,7 @@ export function CampaignDetailPage({ params }: CampaignDetailPageProps) {
   return (
     <main className={PAGE_CLASSES}>
       <BackLink href={ROUTES.whatsapp} label="Back to WhatsApp" />
-      <Suspense fallback={<p className="text-sm text-muted">Loading campaign...</p>}>
+      <Suspense fallback={<LoadingState label="Loading campaign" />}>
         <CampaignDetail params={params} />
       </Suspense>
     </main>

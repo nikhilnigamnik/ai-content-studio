@@ -180,6 +180,25 @@ export const waMessages = sqliteTable(
   ],
 );
 
+// One row per paid call (Claude, FLUX), with its estimated cost at the prices of the day it ran
+export const usageEvents = sqliteTable(
+  "usage_events",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind", { enum: ["claude", "image"] }).notNull(),
+    feature: text("feature").notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    cacheReadTokens: integer("cache_read_tokens").notNull().default(0),
+    cacheWriteTokens: integer("cache_write_tokens").notNull().default(0),
+    megapixels: real("megapixels").notNull().default(0),
+    costUsd: real("cost_usd").notNull(),
+    createdAt,
+  },
+  (table) => [index("usage_events_created_idx").on(table.createdAt)],
+);
+
 export type Post = typeof posts.$inferSelect;
 export type Thumbnail = typeof thumbnails.$inferSelect;
 export type ImageRow = typeof images.$inferSelect;
@@ -188,3 +207,4 @@ export type WaContact = typeof waContacts.$inferSelect;
 export type WaTemplate = typeof waTemplates.$inferSelect;
 export type WaCampaign = typeof waCampaigns.$inferSelect;
 export type WaMessage = typeof waMessages.$inferSelect;
+export type UsageEvent = typeof usageEvents.$inferSelect;

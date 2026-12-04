@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { LOCAL_HOSTNAMES, PUBLIC_PATH_PREFIXES, TUNNEL_CLIENT_IP_HEADER } from "@/config/security";
+import { LOCAL_HOSTNAMES, PUBLIC_PATH_PREFIXES, PUBLIC_RATE_LIMITS, TUNNEL_CLIENT_IP_HEADER } from "@/config/security";
+import { RateLimiter } from "@/lib/rate-limit";
+
+const limiter = new RateLimiter();
 
 function hostnameOf(hostHeader: string | null): string {
   if (!hostHeader) return "";
@@ -16,7 +19,11 @@ export function isLocalRequest(hostHeader: string | null, hasTunnelHeader: boole
 export function proxy(request: NextRequest) {
   const isLocal = isLocalRequest(request.headers.get("host"), request.headers.has(TUNNEL_CLIENT_IP_HEADER));
   if (isLocal) return NextResponse.next();
-  const isPublicPath = PUBLIC_PATH_PREFIXES.some((prefix) => request.nextUrl.pathname.startsWith(prefix));
-  if (isPublicPath) return NextResponse.next();
-  return new NextResponse("Not found", { status: 404 });
+  const prefix = PUBLIC_PATH_PREFIXES.find((candidate) => request.nextUrl.pathname.startsWith(candidate));
+  if (!prefix) return new NextResponse("Not found", { status: 404 });
+  const rule = PUBLIC_RATE_LIMITS[prefix as keyof typeof PUBLIC_RATE_LIMITS];
+  const client = request.headers.get(TUNNEL_CLIENT_IP_HEADER) ?? "unknown";
+  const result = limiter.check(`${prefix}${client}`, rule);
+  if (result.isAllowed) return NextResponse.next();
+  return new NextResponse("Too many requests", { status: 429, headers: { "Retry-After": String(result.retryAfterSec) } });
 }

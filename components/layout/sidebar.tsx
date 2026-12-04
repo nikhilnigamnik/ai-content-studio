@@ -5,20 +5,12 @@ import type { ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import {
-  ActivityLogIcon,
-  CalendarIcon,
-  ChatBubbleIcon,
-  GearIcon,
-  ImageIcon,
-  MixerHorizontalIcon,
-  PaperPlaneIcon,
-  TargetIcon,
-  VideoIcon,
-} from "@radix-ui/react-icons";
+import { ActivityLogIcon, BarChartIcon, CalendarIcon, ChatBubbleIcon, GearIcon, ImageIcon, MixerHorizontalIcon, PaperPlaneIcon, TargetIcon, VideoIcon } from "@radix-ui/react-icons";
 
 import { NAV_GROUPS } from "@/config/routes";
 import { APP_LOCATION_LABEL, APP_NAME } from "@/config/site";
+
+import { CommandMenu } from "./command-menu";
 
 type NavIcon = (typeof NAV_GROUPS)[number]["items"][number]["icon"];
 
@@ -31,6 +23,7 @@ const NAV_ICONS: Record<NavIcon, ComponentType<{ className?: string }>> = {
   ads: TargetIcon,
   whatsapp: ChatBubbleIcon,
   activity: ActivityLogIcon,
+  usage: BarChartIcon,
   settings: GearIcon,
 };
 
@@ -54,12 +47,15 @@ export function SidebarNav({ pathname }: { pathname: string }) {
   const current = activeHref(pathname);
   return (
     <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col bg-sidebar px-3 py-4">
-      <Link href="/" className="mb-6 flex items-center gap-2.5 px-2">
+      <Link href="/" className="mb-4 flex items-center gap-2.5 px-2">
         <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-lg bg-fg text-xs font-semibold text-surface">
           {APP_NAME.charAt(0)}
         </span>
         <span className="text-sm font-semibold tracking-tight text-fg">{APP_NAME}</span>
       </Link>
+      <div className="mb-5">
+        <CommandMenu icons={NAV_ICONS} />
+      </div>
       <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto">
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="space-y-1">

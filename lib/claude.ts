@@ -7,6 +7,7 @@ import type { z } from "zod";
 
 import { CLAUDE_FALLBACK_BETA, type ClaudeTask } from "@/config/ai";
 import { PermanentJobError } from "@/features/jobs/errors";
+import { recordClaudeUsage } from "@/features/usage/service";
 
 export type ContentBlock = Anthropic.Beta.BetaContentBlockParam;
 
@@ -61,6 +62,12 @@ export async function requestStructured<Schema extends z.ZodType>({
       messages: [{ role: "user", content }],
     });
 
+    recordClaudeUsage(label, response.model, {
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens,
+      cacheReadTokens: response.usage.cache_read_input_tokens ?? 0,
+      cacheWriteTokens: response.usage.cache_creation_input_tokens ?? 0,
+    });
     if (response.stop_reason === "refusal") {
       throw new PermanentJobError(`Claude declined the ${label} (${response.stop_details?.category ?? "no category"})`);
     }

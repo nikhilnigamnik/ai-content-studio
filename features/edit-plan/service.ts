@@ -13,6 +13,7 @@ import { db } from "@/lib/db";
 import { edits, type Edit } from "@/lib/db-schema";
 
 import { requestEditPlan } from "./claude";
+import { listGradeOptions } from "./look";
 import { normalizePlan } from "./normalize-plan";
 
 export interface CreateEditInput {
@@ -69,6 +70,7 @@ export async function handlePlan(editId: string): Promise<void> {
       ? { title: track.title, durationSec: track.durationSec, beatGrid }
       : null;
 
+  const gradeOptions = await listGradeOptions();
   const draft = await requestEditPlan({
     fileName: asset.fileName,
     durationSec: asset.durationSec,
@@ -77,6 +79,7 @@ export async function handlePlan(editId: string): Promise<void> {
     format,
     music,
     instructions: edit.instructions,
+    gradeOptions,
   });
 
   const plan = normalizePlan({
@@ -86,6 +89,7 @@ export async function handlePlan(editId: string): Promise<void> {
     maxDurationSec: Math.min(format.maxDurationSec, preset.targetDurationSec * TARGET_DURATION_TOLERANCE),
     musicBeats: beatGrid?.beats ?? null,
     musicDurationSec: music?.durationSec ?? null,
+    gradeOptions,
   });
 
   updateEdit(editId, { plan, status: "rendering" });

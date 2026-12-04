@@ -4,8 +4,10 @@ import path from "node:path";
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { DATA_PATHS } from "@/config/paths";
 import { MIN_ORIGINAL_VOLUME_FOR_CAPTIONS } from "@/config/presets";
+import { resolveLook } from "@/features/edit-plan/look";
 import { getEdit, updateEdit } from "@/features/edit-plan/service";
 import { PermanentJobError } from "@/features/jobs/errors";
+import { ffmpegProgressReporter } from "@/features/jobs/progress";
 import { assertSourceAvailable } from "@/features/media/handlers";
 import { getAsset } from "@/features/media/service";
 import { getMusicTrack } from "@/features/music/service";
@@ -54,14 +56,15 @@ export async function handleRender(editId: string): Promise<void> {
     fs.mkdir(DATA_PATHS.renders, { recursive: true }),
   ]);
 
+  const look = resolveLook(edit.plan, preset);
   let lutFile: string | null = null;
-  if (preset.lutFile) {
-    const lutSource = path.join(DATA_PATHS.luts, preset.lutFile);
+  if (look.lutFile) {
+    const lutSource = path.join(DATA_PATHS.luts, look.lutFile);
     if (await fileExists(lutSource)) {
       await fs.copyFile(lutSource, path.join(workDir, LUT_FILE));
       lutFile = LUT_FILE;
     } else {
-      log.warn(`LUT ${preset.lutFile} not found, rendering without a grade`);
+      log.warn(`LUT ${look.lutFile} not found, rendering without a grade`);
     }
   }
 
@@ -74,7 +77,7 @@ export async function handleRender(editId: string): Promise<void> {
   const ass = buildAssDocument({
     width: format.width,
     height: format.height,
-    style: preset.captionStyle,
+    style: look.captionStyle,
     words,
     hookText: edit.plan.hookText,
     durationSec: edit.plan.durationSec,
@@ -93,8 +96,8 @@ export async function handleRender(editId: string): Promise<void> {
     hasSourceAudio: asset.hasAudio,
     musicPath,
     format,
-    transition: preset.transition,
-    crossfadeSec: preset.crossfadeSec,
+    transitions: look.transitions,
+    crossfadeSec: look.crossfadeSec,
     musicVolume: preset.musicVolume,
     originalAudioVolume: preset.originalAudioVolume,
     lutFile,
@@ -104,7 +107,7 @@ export async function handleRender(editId: string): Promise<void> {
   });
 
   try {
-    await runCommand(env.FFMPEG_PATH, args, { cwd: workDir });
+    await runCommand(env.FFMPEG_PATH, args, { cwd: workDir, onStdoutLine: ffmpegProgressReporter(edit.plan.durationSec) });
   } catch (error) {
     await fs.rm(partialPath, { force: true });
     throw error;

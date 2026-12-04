@@ -171,7 +171,7 @@ async function enhance(thumbnailId: string): Promise<void> {
     `scale=${FLUX_INPUT_MAX_SIDE}:${FLUX_INPUT_MAX_SIDE}:force_original_aspect_ratio=decrease`,
     small,
   ]);
-  const enhanced = await runFlux({ model: FLUX_MODELS.default, prompt: ENHANCE_PROMPT, ...size, inputImages: [small] });
+  const enhanced = await runFlux({ feature: "thumbnail enhance", model: FLUX_MODELS.default, prompt: ENHANCE_PROMPT, ...size, inputImages: [small] });
   const enhancedFrame = thumbnail.framePath.replace(/\.jpg$/, `-enhanced-${Date.now()}.png`);
   await fs.writeFile(enhancedFrame, enhanced);
   await fs.rm(small, { force: true });

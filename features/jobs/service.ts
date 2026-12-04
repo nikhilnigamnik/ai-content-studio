@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { addSeconds } from "date-fns";
-import { and, asc, desc, eq, lte } from "drizzle-orm";
+import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 
 import { DEFAULT_MAX_ATTEMPTS, RETRY_BASE_DELAY_SEC } from "@/config/jobs";
 import { db } from "@/lib/db";
@@ -44,7 +44,7 @@ export function claimNextJob(now = new Date()): Job | null {
         .get();
       if (!next) return null;
 
-      const claimed = { status: "running" as const, attempts: next.attempts + 1, startedAt: now };
+      const claimed = { status: "running" as const, attempts: next.attempts + 1, startedAt: now, progress: null };
       tx.update(jobs)
         .set({ ...claimed, updatedAt: now })
         .where(eq(jobs.id, next.id))
@@ -58,7 +58,7 @@ export function claimNextJob(now = new Date()): Job | null {
 export function completeJob(id: string): void {
   const now = new Date();
   db.update(jobs)
-    .set({ status: "done", finishedAt: now, updatedAt: now, lastError: null })
+    .set({ status: "done", finishedAt: now, updatedAt: now, lastError: null, progress: null })
     .where(eq(jobs.id, id))
     .run();
 }
@@ -76,6 +76,7 @@ export function failJob(job: Job, error: string, isPermanent = false): FailJobRe
       lastError: error,
       runAfter: willRetry ? addSeconds(now, retryDelaySec(job.attempts)) : job.runAfter,
       finishedAt: willRetry ? null : now,
+      progress: null,
       updatedAt: now,
     })
     .where(eq(jobs.id, job.id))
@@ -95,4 +96,20 @@ export function requeueInterruptedJobs(): number {
 
 export function listRecentJobs(limit = 20): Job[] {
   return db.select().from(jobs).orderBy(desc(jobs.createdAt)).limit(limit).all();
+}
+
+// Progress of the running job of a type for one record, such as the render of an edit
+export function getRunningJobProgress(type: JobType, payloadKey: string, id: string): number | null {
+  const job = db
+    .select({ progress: jobs.progress })
+    .from(jobs)
+    .where(
+      and(
+        eq(jobs.type, type),
+        eq(jobs.status, "running"),
+        eq(sql`json_extract(${jobs.payload}, ${`$.${payloadKey}`})`, id),
+      ),
+    )
+    .get();
+  return job?.progress ?? null;
 }

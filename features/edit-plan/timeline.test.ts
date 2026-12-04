@@ -16,7 +16,7 @@ const plan: EditPlan = {
 };
 
 function clip(sourceStart: number, duration: number, focusX = 0.5): ManualClip {
-  return { sourceStart, duration, focusX, reason: "" };
+  return { sourceStart, duration, focusX, reason: "", transition: "cut" };
 }
 
 function rebuild(clips: ManualClip[], overrides: { tailSec?: number; maxDurationSec?: number } = {}) {
@@ -24,6 +24,7 @@ function rebuild(clips: ManualClip[], overrides: { tailSec?: number; maxDuration
     plan,
     clips,
     hookText: "  New hook ",
+    look: { gradeLut: null, captionStyle: "clean" },
     sourceDurationSec: 30,
     tailSec: overrides.tailSec ?? 0,
     maxDurationSec: overrides.maxDurationSec ?? 60,
@@ -55,6 +56,7 @@ describe("rebuildTimeline", () => {
       plan,
       clips: [clip(0, 1)],
       hookText: "   ",
+      look: { gradeLut: null, captionStyle: "clean" },
       sourceDurationSec: 30,
       tailSec: 0,
       maxDurationSec: 60,

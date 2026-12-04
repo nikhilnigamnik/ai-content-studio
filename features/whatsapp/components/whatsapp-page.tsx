@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { EmptyState } from "@/components/common/empty-state";
 import { ActionButton } from "@/components/common/action-button";
 import { PageContainer } from "@/components/layout/page-container";
 import { Section } from "@/components/layout/section";
 import { Badge } from "@/components/ui/badge";
+import { TABLE_CLASSES } from "@/components/ui/table";
 import { Tabs } from "@/components/ui/tabs";
 import { ROUTES } from "@/config/routes";
 import { listImages } from "@/features/images/service";
@@ -18,10 +20,17 @@ import { deleteContactAction, setOptInAction, syncAccountAction } from "../actio
 import { campaignCounts, listWaCampaigns } from "../campaigns";
 import { listTemplates, templateVariables } from "../cloud-api";
 import { listContacts, listSegments } from "../contacts";
+import { numberCapacity } from "../limits";
 import { CampaignForm } from "./campaign-form";
 import { ContactsImport } from "./contacts-import";
 
 const CONTACTS_SHOWN = 300;
+// Meta rates numbers GREEN, YELLOW or RED; a low rating can lower the messaging tier
+const QUALITY_CLASSES: Record<string, string> = {
+  GREEN: "font-medium text-success",
+  YELLOW: "font-medium text-warning",
+  RED: "font-medium text-danger",
+};
 
 async function WhatsappContent() {
   await connection();
@@ -89,34 +98,42 @@ async function WhatsappContent() {
       <p className="text-sm text-secondary">
         {contacts.length} contacts · {contacts.filter((contact) => contact.isOptedIn && !contact.optedOutAt).length} opted in · segments: {segments.map((segment) => `${segment.tag} (${segment.count})`).join(", ") || "none"}
       </p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs text-muted">
-            <tr>
-              <th className="py-2">Name</th>
-              <th>Phone</th>
-              <th>Tags</th>
-              <th>Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {contacts.slice(0, CONTACTS_SHOWN).map((contact) => (
-              <tr key={contact.id}>
-                <td className="py-2">{contact.name ?? "-"}</td>
-                <td>+{contact.phone}</td>
-                <td className="text-secondary">{contact.tags.join(", ")}</td>
-                <td>{contact.optedOutAt ? <span className="text-danger">opted out</span> : contact.isOptedIn ? <span className="text-success">opted in</span> : <span className="text-muted">no consent</span>}</td>
-                <td className="space-x-2 text-right">
-                  <ActionButton label={contact.isOptedIn ? "Opt out" : "Mark opted in"} action={setOptInAction.bind(null, contact.id, !contact.isOptedIn)} />
-                  <ActionButton label="Delete" variant="danger" action={deleteContactAction.bind(null, contact.id)} />
-                </td>
+      {contacts.length === 0 ? (
+        <EmptyState title="No contacts yet" description="Import a CSV of people who agreed to hear from you on WhatsApp." />
+      ) : (
+        <div className={TABLE_CLASSES.wrapper}>
+          <table className={TABLE_CLASSES.table}>
+            <thead className={TABLE_CLASSES.head}>
+              <tr>
+                <th className={TABLE_CLASSES.headCell}>Name</th>
+                <th className={TABLE_CLASSES.headCell}>Phone</th>
+                <th className={TABLE_CLASSES.headCell}>Tags</th>
+                <th className={TABLE_CLASSES.headCell}>Status</th>
+                <th className={TABLE_CLASSES.headCell}>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {contacts.length > CONTACTS_SHOWN && <p className="pt-2 text-xs text-muted">Showing the first {CONTACTS_SHOWN}.</p>}
-      </div>
+            </thead>
+            <tbody className={TABLE_CLASSES.body}>
+              {contacts.slice(0, CONTACTS_SHOWN).map((contact) => (
+                <tr key={contact.id}>
+                  <td className={TABLE_CLASSES.cell}>{contact.name ?? "-"}</td>
+                  <td className={`${TABLE_CLASSES.cell} tabular-nums`}>+{contact.phone}</td>
+                  <td className={`${TABLE_CLASSES.cell} text-secondary`}>{contact.tags.join(", ")}</td>
+                  <td className={TABLE_CLASSES.cell}>
+                    <Badge status={contact.optedOutAt ? "opted out" : contact.isOptedIn ? "opted in" : "no consent"} />
+                  </td>
+                  <td className={`${TABLE_CLASSES.cell} space-x-2 text-right`}>
+                    <ActionButton label={contact.isOptedIn ? "Opt out" : "Mark opted in"} action={setOptInAction.bind(null, contact.id, !contact.isOptedIn)} />
+                    <ActionButton label="Delete" variant="danger" action={deleteContactAction.bind(null, contact.id)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {contacts.length > CONTACTS_SHOWN && <p className="text-xs text-muted">Showing the first {CONTACTS_SHOWN}.</p>}
     </div>
   );
 
@@ -126,15 +143,42 @@ async function WhatsappContent() {
         <ActionButton label="Sync templates and numbers" action={syncAccountAction} successMessage="Queued. Refresh in a few seconds." />
         <span className="text-xs text-muted">{account.syncedAt ? `Last synced ${formatAgo(new Date(account.syncedAt))}` : "Never synced"}</span>
       </div>
-      <Section title="Numbers">
+      <Section title="Numbers" description="Studio keeps each number under 90% of its Meta limit of new conversations per 24 hours.">
         {account.numbers.length === 0 ? (
           <p className="text-muted">No numbers synced.</p>
         ) : (
-          account.numbers.map((number) => (
-            <p key={number.id}>
-              +{number.displayPhoneNumber.replace(/^\+/, "")} · {number.verifiedName ?? "unverified name"} · quality {number.qualityRating ?? "unknown"} · limit {number.messagingLimit ?? "unknown"}
-            </p>
-          ))
+          <div className={TABLE_CLASSES.wrapper}>
+            <table className={TABLE_CLASSES.table}>
+              <thead className={TABLE_CLASSES.head}>
+                <tr>
+                  <th className={TABLE_CLASSES.headCell}>Number</th>
+                  <th className={TABLE_CLASSES.headCell}>Quality</th>
+                  <th className={TABLE_CLASSES.headCell}>Tier</th>
+                  <th className={TABLE_CLASSES.headCell}>Used, last 24 h</th>
+                </tr>
+              </thead>
+              <tbody className={TABLE_CLASSES.body}>
+                {account.numbers.map((number) => {
+                  const capacity = numberCapacity(number.id);
+                  return (
+                    <tr key={number.id}>
+                      <td className={TABLE_CLASSES.cell}>
+                        <span className="tabular-nums">+{number.displayPhoneNumber.replace(/^\+/, "")}</span>
+                        <span className="block text-xs text-muted">{number.verifiedName ?? "Unverified name"}</span>
+                      </td>
+                      <td className={TABLE_CLASSES.cell}>
+                        <span className={QUALITY_CLASSES[number.qualityRating ?? ""] ?? "text-muted"}>{number.qualityRating?.toLowerCase() ?? "unknown"}</span>
+                      </td>
+                      <td className={`${TABLE_CLASSES.cell} text-secondary`}>{number.messagingLimit?.replace("TIER_", "").toLowerCase() ?? "unknown (250 assumed)"}</td>
+                      <td className={`${TABLE_CLASSES.cell} tabular-nums text-secondary`}>
+                        {capacity.limit === null ? `${capacity.sentInWindow} (no limit)` : `${capacity.sentInWindow} of ${capacity.limit}`}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </Section>
       <Section title="Templates">
@@ -168,7 +212,7 @@ async function WhatsappContent() {
 export function WhatsappPage() {
   return (
     <PageContainer title="WhatsApp" description="Template campaigns to opted-in contacts, with number rotation, delays, and delivery, read and reply tracking.">
-      <Suspense fallback={<p className="text-sm text-muted">Loading WhatsApp...</p>}>
+      <Suspense fallback={<LoadingState label="Loading WhatsApp" />}>
         <WhatsappContent />
       </Suspense>
     </PageContainer>

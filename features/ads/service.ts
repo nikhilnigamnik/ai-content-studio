@@ -33,12 +33,14 @@ export function updateCampaign(id: string, values: Partial<Omit<AdCampaign, "id"
 interface CreativeChoice {
   editId: string | null;
   imageId: string | null;
+  // Claude picks from the library when it plans the campaign
+  isAuto: boolean;
 }
 
 export function createCampaignFromBrief(brief: AdBrief, creative: CreativeChoice): string {
   const limits = getSettings("adLimits");
   assertTotalBudget(brief.totalBudget, limits);
-  if (brief.platform === "youtube") {
+  if (brief.platform === "youtube" && !creative.isAuto) {
     if (!creative.editId) throw new Error("YouTube ads need a video. Choose a final edit as the creative.");
     if (!youtubeVideoIdForEdit(creative.editId)) throw new Error("Publish this edit to YouTube first. Google plays the ad from the YouTube video.");
   }

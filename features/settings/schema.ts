@@ -95,6 +95,8 @@ export const whatsappAccountSchema = z.object({
 
 export const schedulerSchema = z.record(z.string(), z.string()).default({});
 
+export const queueSchema = z.object({ isPaused: z.boolean().default(false) }).default({ isPaused: false });
+
 export const SETTINGS_SCHEMAS = {
   connections: connectionsSchema,
   brandVoice: brandVoiceSchema,
@@ -105,6 +107,7 @@ export const SETTINGS_SCHEMAS = {
   performanceReport: performanceReportSchema,
   whatsappAccount: whatsappAccountSchema,
   scheduler: schedulerSchema,
+  queue: queueSchema,
 };
 
 export type SettingsKey = keyof typeof SETTINGS_SCHEMAS;

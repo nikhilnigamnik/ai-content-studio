@@ -199,10 +199,11 @@ export async function createMetaCampaign(campaign: AdCampaign): Promise<AdRemote
   return remote;
 }
 
-export async function setMetaStatus(remote: AdRemoteIds, status: "ACTIVE" | "PAUSED"): Promise<void> {
+export async function setMetaStatus(remote: AdRemoteIds, status: "ACTIVE" | "PAUSED", pausedAdSetIds: string[] = []): Promise<void> {
   if (!remote.campaignId) throw new Error("The campaign was not created on Meta");
-  // Ad sets and ads were created paused too, so activating turns on every level
-  const ids = status === "ACTIVE" ? [...remote.adIds, ...remote.adSetIds, remote.campaignId] : [remote.campaignId];
+  // Ad sets and ads were created paused too, so activating turns on every level except ad sets paused for poor results
+  const adSetIds = remote.adSetIds.filter((id) => !pausedAdSetIds.includes(id));
+  const ids = status === "ACTIVE" ? [...remote.adIds, ...adSetIds, remote.campaignId] : [remote.campaignId];
   for (const id of ids) await metaPost("Meta status change", id, { status }, z.object({ success: z.boolean() }));
 }
 
@@ -212,6 +213,7 @@ export async function setMetaDailyBudget(campaign: AdCampaign, dailyBudget: numb
   if (!plan || !remote) throw new Error("The campaign was not created on Meta");
   for (const [index, adSetId] of remote.adSetIds.entries()) {
     const share = plan.adSets[index]?.budgetShare ?? 1 / remote.adSetIds.length;
+    if (share <= 0) continue;
     await metaPost("Meta budget change", adSetId, { daily_budget: toMinorUnits(dailyBudget * share, campaign.currency) }, z.object({ success: z.boolean() }));
   }
 }
@@ -232,6 +234,12 @@ const insightsSchema = z.object({
     .default([]),
 });
 
+// Meta reports many action types; these are the ones that count as a result for a small business
+export function conversionsFrom(actions: { action_type: string; value: string }[] | undefined): number | null {
+  if (!actions) return null;
+  return actions.filter((action) => /lead|purchase|complete_registration|landing_page_view/.test(action.action_type)).reduce((sum, action) => sum + Number(action.value), 0);
+}
+
 export async function fetchMetaStats(remote: AdRemoteIds): Promise<AdStats> {
   if (!remote.campaignId) throw new Error("The campaign was not created on Meta");
   const [{ data }, status] = await Promise.all([
@@ -240,8 +248,7 @@ export async function fetchMetaStats(remote: AdRemoteIds): Promise<AdStats> {
   ]);
   const row = data[0];
   const number = (value: string | undefined) => (value === undefined ? null : Number(value));
-  const conversions = row?.actions?.filter((action) => /lead|purchase|complete_registration|landing_page_view/.test(action.action_type))
-    .reduce((sum, action) => sum + Number(action.value), 0);
+  const conversions = conversionsFrom(row?.actions);
   return {
     spend: number(row?.spend) ?? 0,
     impressions: number(row?.impressions) ?? 0,

@@ -2,7 +2,7 @@ import { CLAUDE_TASKS } from "@/config/ai";
 import { imageBlock, requestStructured, textBlock, type ContentBlock } from "@/lib/claude";
 
 import { buildEditPlanBrief, EDIT_PLAN_SYSTEM_PROMPT, type EditPlanPromptInput } from "./prompt";
-import { editPlanSchema, type EditPlanDraft } from "./schema";
+import { buildRequestedPlanSchema, type EditPlanDraft } from "./schema";
 
 async function buildContent(input: EditPlanPromptInput): Promise<ContentBlock[]> {
   const content: ContentBlock[] = [textBlock(buildEditPlanBrief(input))];
@@ -24,6 +24,6 @@ export async function requestEditPlan(input: EditPlanPromptInput): Promise<EditP
     label: "edit plan",
     system: EDIT_PLAN_SYSTEM_PROMPT,
     content: await buildContent(input),
-    schema: editPlanSchema,
+    schema: buildRequestedPlanSchema(input.gradeOptions),
   });
 }

@@ -45,7 +45,7 @@ async function runFluxEdit(imageId: string, sourcePath: string, prompt: string, 
   const size = fluxOutputSize(source.width, source.height);
   const inputs = [await fluxInput(sourcePath, "source", imageId)];
   for (const [index, reference] of references.entries()) inputs.push(await fluxInput(reference, `ref-${index}`, imageId));
-  const bytes = await runFlux({ model: FLUX_MODELS.default, prompt, ...size, inputImages: inputs });
+  const bytes = await runFlux({ feature: "image edit", model: FLUX_MODELS.default, prompt, ...size, inputImages: inputs });
   await Promise.all(inputs.map((input) => fs.rm(input, { force: true })));
   const output = newVersionPath(imageId);
   await fs.writeFile(output, bytes);

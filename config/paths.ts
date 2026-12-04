@@ -8,6 +8,9 @@ export const DATA_PATHS = {
   root,
   database: path.join(root, "studio.db"),
   inbox: path.join(root, "inbox"),
+  // Partial uploads; finished ones move to `uploaded`, which Studio owns and the inbox scan skips
+  uploads: path.join(root, "uploads"),
+  uploaded: path.join(root, "uploaded"),
   proxies: path.join(root, "proxies"),
   audio: path.join(root, "audio"),
   keyframes: path.join(root, "keyframes"),

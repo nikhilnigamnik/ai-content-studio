@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { AUTO_CREATIVE_VALUE } from "@/config/ads";
 import { ROUTES } from "@/config/routes";
 import { enqueueJob } from "@/features/jobs/service";
 import { toResult } from "@/lib/action-result";
@@ -23,7 +24,11 @@ export async function createBriefAction(_previous: ActionResult<string>, formDat
   const creative = String(values.creative ?? NONE);
   const [kind, id] = creative.split(":");
   return toResult(() =>
-    createCampaignFromBrief(parsed.data, { editId: kind === "edit" ? id : null, imageId: kind === "image" ? id : null }),
+    createCampaignFromBrief(parsed.data, {
+      editId: kind === "edit" ? id : null,
+      imageId: kind === "image" ? id : null,
+      isAuto: creative === AUTO_CREATIVE_VALUE,
+    }),
   );
 }
 

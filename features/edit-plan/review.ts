@@ -14,7 +14,8 @@ import { db } from "@/lib/db";
 import { edits, type Edit } from "@/lib/db-schema";
 
 import { createEdit, getEdit, updateEdit } from "./service";
-import { rebuildTimeline, type ManualClip } from "./timeline";
+import { tailSecFor } from "./look";
+import { rebuildTimeline, type ManualClip, type ManualLook } from "./timeline";
 
 const BUSY_STATUSES = new Set<Edit["status"]>(["planning", "rendering"]);
 
@@ -24,7 +25,7 @@ function assertIdle(edit: Edit): void {
   }
 }
 
-export function saveManualPlan(editId: string, clips: ManualClip[], hookText: string | null): void {
+export function saveManualPlan(editId: string, clips: ManualClip[], hookText: string | null, look: ManualLook): void {
   const edit = getEdit(editId);
   assertIdle(edit);
   if (!edit.plan) throw new Error("This edit has no plan to change");
@@ -38,8 +39,9 @@ export function saveManualPlan(editId: string, clips: ManualClip[], hookText: st
     plan: edit.plan,
     clips,
     hookText,
+    look,
     sourceDurationSec: asset.durationSec,
-    tailSec: preset.transition === "crossfade" ? preset.crossfadeSec : 0,
+    tailSec: tailSecFor(clips.slice(1).map((clip) => clip.transition), preset),
     maxDurationSec: format.maxDurationSec,
   });
 

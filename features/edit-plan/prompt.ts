@@ -18,6 +18,11 @@ How to choose shots:
 - focusX is where the main subject sits horizontally (0 left, 1 right). It is used to crop wide footage to vertical, so judge it from the nearest keyframe.
 - hookText is optional. Use it only when a short on-screen line clearly helps, and never repeat what is said in the audio.
 
+How to choose the look:
+- transitionIn for each shot: the style gives a default. Hard cuts on the beat are the norm for energetic edits; use a crossfade only where the mood or location changes, or into the closing shot. Never crossfade every shot in a fast edit.
+- grade: start from the style's default grade. Pick another from the list only when the keyframes clearly call for it (for example daylight footage in a club style), or none when the footage is already well graded.
+- captionStyle: start from the style's default. Use none when there is no meaningful speech and no hook line.
+
 Aim for the target duration, but never pad: if the footage only supports a shorter edit, make it shorter. The last shot you list is the closing shot, so do not add spare or filler shots after it.`;
 
 function formatSeconds(value: number): string {
@@ -32,6 +37,7 @@ export interface EditPlanPromptInput {
   format: ExportFormat;
   music: { title: string; durationSec: number; beatGrid: BeatGrid } | null;
   instructions: string | null;
+  gradeOptions: string[];
 }
 
 export function buildEditPlanBrief(input: EditPlanPromptInput): string {
@@ -60,6 +66,8 @@ export function buildEditPlanBrief(input: EditPlanPromptInput): string {
     `Pacing: shots between ${preset.minShotSec}s and ${preset.maxShotSec}s. Target duration about ${targetDuration}s.`,
     `Output frame: ${format.label}, ${format.width}x${format.height}.`,
     `Original audio level in the mix: ${Math.round(preset.originalAudioVolume * 100)}%.`,
+    `Default look: ${preset.transition === "crossfade" ? "crossfades" : "hard cuts"}, grade ${preset.lutFile ?? "none"}, captions ${preset.captionStyle}.`,
+    `Grades available: ${input.gradeOptions.length > 0 ? input.gradeOptions.join(", ") : "none installed"}.`,
     musicSection,
     input.instructions ? `\nExtra instructions from the user:\n${input.instructions}` : "",
     "",

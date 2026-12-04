@@ -2,8 +2,10 @@
 
 import { useState, useTransition } from "react";
 
+import { ReloadIcon, TrashIcon } from "@radix-ui/react-icons";
+
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 
 import { deleteAssetAction, retryAssetAction } from "../actions";
 
@@ -12,9 +14,10 @@ interface AssetActionsProps {
   fileName: string;
   isFailed: boolean;
   isBusy: boolean;
+  isUploadedCopy: boolean;
 }
 
-export function AssetActions({ assetId, fileName, isFailed, isBusy }: AssetActionsProps) {
+export function AssetActions({ assetId, fileName, isFailed, isBusy, isUploadedCopy }: AssetActionsProps) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -27,24 +30,26 @@ export function AssetActions({ assetId, fileName, isFailed, isBusy }: AssetActio
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex items-center gap-1.5">
       {isFailed && (
-        <Button type="button" variant="secondary" disabled={isPending} onClick={() => run(() => retryAssetAction(assetId))}>
-          Retry
-        </Button>
+        <IconButton label="Retry" disabled={isPending} onClick={() => run(() => retryAssetAction(assetId))}>
+          <ReloadIcon className="size-3.5" />
+        </IconButton>
       )}
       <ConfirmDialog
         title={`Remove ${fileName}?`}
-        description="Removes it from the library with its proxy, analysis, edits and rendered videos. The original file is not touched."
+        description={`Removes it from the library with its proxy, analysis, edits and rendered videos. ${
+          isUploadedCopy ? "The copy uploaded to Studio is deleted too; the file on your computer is not touched." : "The original file is not touched."
+        }`}
         confirmLabel="Remove video and edits"
         onConfirm={() => run(() => deleteAssetAction(assetId))}
         trigger={
-          <Button type="button" variant="secondary" disabled={isPending || isBusy}>
-            Remove
-          </Button>
+          <IconButton label="Remove video" tone="danger" disabled={isPending || isBusy}>
+            <TrashIcon className="size-3.5" />
+          </IconButton>
         }
       />
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
     </div>
   );
 }

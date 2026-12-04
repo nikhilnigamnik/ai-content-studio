@@ -1,7 +1,9 @@
 import type { SelectOption } from "@/types/common";
 
-export type CaptionStyleId = "pop" | "karaoke" | "clean" | "none";
-export type TransitionId = "cut" | "crossfade";
+export const CAPTION_STYLE_IDS = ["pop", "karaoke", "clean", "none"] as const;
+export const TRANSITION_IDS = ["cut", "crossfade"] as const;
+export type CaptionStyleId = (typeof CAPTION_STYLE_IDS)[number];
+export type TransitionId = (typeof TRANSITION_IDS)[number];
 
 export interface StylePreset {
   id: string;

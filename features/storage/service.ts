@@ -22,6 +22,8 @@ const USAGE_DIRS = [
   { label: "Keyframes", dir: DATA_PATHS.keyframes },
   { label: "Renders", dir: DATA_PATHS.renders },
   { label: "Cache", dir: DATA_PATHS.work },
+  { label: "Uploaded videos", dir: DATA_PATHS.uploaded },
+  { label: "Unfinished uploads", dir: DATA_PATHS.uploads },
 ];
 
 export async function getStorageReport(): Promise<StorageReport> {

@@ -1,4 +1,7 @@
 export const AD_PLATFORMS = ["meta", "google", "youtube"] as const;
+
+// Creative select value meaning Claude picks from final edits and images when it plans
+export const AUTO_CREATIVE_VALUE = "auto";
 export type AdPlatform = (typeof AD_PLATFORMS)[number];
 
 export const AD_PLATFORM_LABELS: Record<AdPlatform, string> = {

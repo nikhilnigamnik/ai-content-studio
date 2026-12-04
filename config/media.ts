@@ -12,5 +12,9 @@ export const MIN_SCENE_DURATION_SEC = 1.0;
 export const KEYFRAME_WIDTH = 512;
 export const MAX_KEYFRAMES_PER_ASSET = 24;
 
+// Under the 10 MB body that proxy.ts can buffer
+export const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024;
+export const STALE_UPLOAD_MS = 7 * 24 * 60 * 60 * 1000;
+
 // A file still growing on disk (being copied in) is skipped until its size is stable
 export const INBOX_STABLE_CHECK_MS = 3000;

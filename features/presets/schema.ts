@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { NO_LUT_VALUE, PRESET_LIMITS, type PresetSettings } from "@/config/presets";
+import { NO_LUT_VALUE, PRESET_LIMITS, TRANSITION_IDS, type PresetSettings } from "@/config/presets";
 
 const { shotSec, volume } = PRESET_LIMITS;
 
@@ -19,7 +19,7 @@ export const presetFormSchema = z
     minShotSec: shotLength,
     maxShotSec: shotLength,
     beatsPerCut: z.coerce.number().int().min(1).max(16),
-    transition: z.enum(["cut", "crossfade"]),
+    transition: z.enum(TRANSITION_IDS),
     crossfadeSec: z.coerce.number().optional(),
     lutFile: z.string().min(1),
     captionStyle: z.enum(["pop", "karaoke", "clean", "none"]),

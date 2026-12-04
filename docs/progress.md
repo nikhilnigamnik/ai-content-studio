@@ -20,6 +20,7 @@ Done:
 - `pnpm studio` runs the dashboard and worker together after a build
 - Form controls use Radix UI (Select, Slider, Dialog, AlertDialog, Label) wrapped in `components/ui` and `components/common`
 - Light theme with a floating page panel, icon sidebar, one blue accent and tinted status badges (`docs/decisions/2026-12-04-ui-system.md`)
+- Cmd+K page switcher, skeleton loading states, library overview tiles, labelled new-edit form, icon actions with tooltips on shot rows, floating save bar in the shot editor, switches for on/off settings, activity grouped by day
 
 Verified:
 - Unit tests for plan normalisation, captions and the FFmpeg command builder
@@ -54,13 +55,18 @@ Done:
 - Ads at `/ads`: brief to Claude plan (objective, budget split, targeting, copy, risks), caps enforced in code, approve creates the campaign paused on Meta, Google Search or YouTube (Google Demand Gen, using the edit's YouTube upload), start and pause, stats, spend alerts, auto-pause at the cap or end date, Claude recommendations with optional auto-apply
 - WhatsApp at `/whatsapp`: CSV contacts with consent, segments by tag, template and number sync, personalised template variables, header images, number rotation, random delays, scheduling, pause and resume, signed webhook for delivered/read/failed and replies, STOP opt-out
 - Worker: recurring scheduler (stats, ad sync, daily maintenance), daily SQLite backups (14 kept), Threads token refresh
+- Scope gaps closed (`docs/decisions/2026-12-04-scope-completion.md`): Claude picks each cut or crossfade, the grade and the caption style, all editable in the shot editor; progress bars for proxy and render jobs; pause and resume for the job queue; resumable drag-and-drop upload with a disk-space check; "Let Claude choose" ad creative; Meta ad set results and budget rebalancing recommendations; WhatsApp per-number daily limits from the messaging tier; Usage and costs page; rate limits on the tunnel endpoints
 
 Verified:
 - 101 tests, including platform API calls replayed through a fake fetch (YouTube, Instagram, LinkedIn and Threads publishing; Meta, Google Search and Demand Gen campaign creation; WhatsApp sending, throttling and token errors), budget caps, units, CSV and phone parsing, webhook signatures, signed media links, LinkedIn escaping, thumbnail template, FLUX sizing, image analysis requests), typecheck, lint, production build
 - Image analysis end to end through the worker with a real Claude call (13.5 s)
 - In the browser and worker: settings connection panels and the OAuth error path; image import, auto pop edit through the worker, portrait export (1080x1350); thumbnails on a final edit (3 options in 14 s, real Claude call); Claude drafts for YouTube and LinkedIn within limits; publish confirmation dialog; publish, ads, calendar and WhatsApp pages with no console errors
 
+- Scope gaps, live in the running app: chunked upload of a 20 MB and an 880 MB 4K clip with a pause and resume (checksum identical), cross-site and non-video uploads refused, proxy progress 2% to 98% on the 4K clip, queue pause and resume from the dashboard, a mixed cut and crossfade re-render (22.5 s plan, 22.53 s output, progress shown), tunnel requests limited after 120 a minute with Retry-After, real Claude calls priced on the Usage page. 122 tests, typecheck, lint, production build
+- Fixed during that check: xfade after a concat failed on mismatched time bases; removing an uploaded video let the inbox scan import it again
+
 Not yet verified (needs real accounts):
+- "Let Claude choose" with two or more creatives, Meta ad set insights and rebalancing, WhatsApp tier limits against a synced number
 - Any real post, ad or WhatsApp message. Every platform client follows the official docs (see `docs/integrations/`) but has only been exercised against its error paths
 - FLUX edits (needs a Cloudflare token), background removal on a real photo (test footage has no subject)
 - YouTube video ads: the `targetSpend` (Maximize clicks) bid strategy and the Demand Gen text limits are not confirmed by Google's docs; test with a small budget first

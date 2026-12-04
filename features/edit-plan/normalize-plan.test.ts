@@ -9,6 +9,8 @@ const cutPreset = {
   beatsPerCut: 1,
   transition: "cut" as const,
   crossfadeSec: 0,
+  lutFile: "event-clean.cube",
+  captionStyle: "clean" as const,
 };
 
 function draft(segments: EditPlanDraft["segments"], musicStartSec = 0): EditPlanDraft {
@@ -144,5 +146,34 @@ describe("normalizePlan", () => {
     expect(() => normalizePlan(input({ draft: draft([segment(200, 210)]) }))).toThrow(
       "no usable segments",
     );
+  });
+});
+
+describe("normalizePlan look", () => {
+  it("keeps per-shot transitions, makes the first shot a cut and reserves crossfade footage", () => {
+    const plan = normalizePlan(
+      input({
+        draft: draft([
+          { ...segment(10, 12), transitionIn: "crossfade" },
+          { ...segment(20, 22), transitionIn: "crossfade" },
+          { ...segment(30, 32), transitionIn: "cut" },
+        ]),
+      }),
+    );
+    expect(plan.clips.map((clip) => clip.transition)).toEqual(["cut", "crossfade", "cut"]);
+  });
+
+  it("uses the chosen grade only when the LUT exists, and none means no grade", () => {
+    const chosen = normalizePlan(input({ draft: { ...draft([segment(10, 12)]), grade: "club-neon.cube" }, gradeOptions: ["club-neon.cube"] }));
+    const missing = normalizePlan(input({ draft: { ...draft([segment(10, 12)]), grade: "made-up.cube" }, gradeOptions: ["club-neon.cube"] }));
+    const none = normalizePlan(input({ draft: { ...draft([segment(10, 12)]), grade: "none" }, gradeOptions: [] }));
+    expect(chosen.gradeLut).toBe("club-neon.cube");
+    expect(missing.gradeLut).toBe("event-clean.cube");
+    expect(none.gradeLut).toBeNull();
+  });
+
+  it("falls back to the preset caption style", () => {
+    expect(normalizePlan(input({})).captionStyle).toBe("clean");
+    expect(normalizePlan(input({ draft: { ...draft([segment(10, 12)]), captionStyle: "karaoke" } })).captionStyle).toBe("karaoke");
   });
 });

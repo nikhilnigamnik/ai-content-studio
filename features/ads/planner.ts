@@ -7,6 +7,7 @@ import { brandVoicePrompt, getSettings } from "@/features/settings/service";
 import { listThumbnails } from "@/features/thumbnails/service";
 import { imageBlock, requestStructured, textBlock, type ContentBlock } from "@/lib/claude";
 
+import { pickCreative } from "./creative-picker";
 import { campaignDays, capDailyBudget, normaliseShares } from "./limits";
 import { adPlanSchema, type AdPlan } from "./schema";
 import { getCampaign, updateCampaign } from "./service";
@@ -38,7 +39,13 @@ async function creativeBlocks(editId: string | null, imageId: string | null): Pr
   return blocks;
 }
 
+function hasCreative(campaignId: string): boolean {
+  const campaign = getCampaign(campaignId);
+  return campaign.editId !== null || campaign.imageId !== null;
+}
+
 export async function handleAdPlan(campaignId: string): Promise<void> {
+  if (!hasCreative(campaignId)) await pickCreative(campaignId);
   const campaign = getCampaign(campaignId);
   const limits = getSettings("adLimits");
   const days = campaignDays(campaign.startDate, campaign.endDate);

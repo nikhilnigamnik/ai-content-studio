@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { CAPTION_STYLE_IDS, TRANSITION_IDS } from "@/config/presets";
 import { ROUTES } from "@/config/routes";
 import type { ActionResult } from "@/types/common";
 
@@ -19,10 +20,16 @@ const manualPlanSchema = z.object({
         duration: z.number().finite().positive(),
         focusX: z.number().finite(),
         reason: z.string().max(200),
+        transition: z.enum(TRANSITION_IDS),
       }),
     )
     .min(1, "Keep at least one shot")
     .max(200),
+  look: z.object({
+    // A LUT file name in the data folder; the renderer skips names it cannot find
+    gradeLut: z.string().regex(/^[\w.-]+\.cube$/).nullable(),
+    captionStyle: z.enum(CAPTION_STYLE_IDS),
+  }),
 });
 
 function errorMessage(error: unknown): string {
@@ -33,7 +40,7 @@ export async function saveShotsAction(input: z.input<typeof manualPlanSchema>): 
   const parsed = manualPlanSchema.safeParse(input);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
   try {
-    saveManualPlan(parsed.data.editId, parsed.data.clips, parsed.data.hookText);
+    saveManualPlan(parsed.data.editId, parsed.data.clips, parsed.data.hookText, parsed.data.look);
   } catch (error) {
     return { success: false, error: errorMessage(error) };
   }

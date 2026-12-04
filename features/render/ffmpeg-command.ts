@@ -14,7 +14,8 @@ export interface RenderCommandInput {
   hasSourceAudio: boolean;
   musicPath: string | null;
   format: ExportFormat;
-  transition: TransitionId;
+  // Transition into each clip; the first is ignored
+  transitions: TransitionId[];
   crossfadeSec: number;
   musicVolume: number;
   originalAudioVolume: number;
@@ -36,14 +37,14 @@ function cropExpression(focusX: number): string {
 export function buildRenderArgs(input: RenderCommandInput): string[] {
   const { plan, format } = input;
   const clips = plan.clips;
-  const tail = input.transition === "crossfade" ? input.crossfadeSec : 0;
+  const fadesInto = (index: number) => index > 0 && input.transitions[index] === "crossfade";
+  // A clip followed by a crossfade carries extra footage for the next clip to fade over
+  const inputLength = (index: number) => clips[index].duration + (fadesInto(index + 1) ? input.crossfadeSec : 0);
   const total = plan.durationSec;
 
-  const args: string[] = ["-hide_banner", "-y"];
+  const args: string[] = ["-hide_banner", "-y", "-progress", "pipe:1", "-nostats"];
   clips.forEach((clip, index) => {
-    const isLast = index === clips.length - 1;
-    const length = clip.duration + (isLast ? 0 : tail);
-    args.push("-ss", n(clip.sourceStart), "-t", n(length), "-i", input.videoPath);
+    args.push("-ss", n(clip.sourceStart), "-t", n(inputLength(index)), "-i", input.videoPath);
   });
 
   const musicInputIndex = clips.length;
@@ -57,26 +58,36 @@ export function buildRenderArgs(input: RenderCommandInput): string[] {
     filters.push(
       `[${index}:v]scale=${format.width}:${format.height}:force_original_aspect_ratio=increase,` +
         `crop=${format.width}:${format.height}:${cropExpression(clip.focusX)}:'(ih-oh)/2',` +
-        `setsar=1,format=yuv420p,setpts=PTS-STARTPTS,fps=${format.fps}[v${index}]`,
+        // concat outputs the AVTB time base and xfade needs both inputs to match, so every clip uses it
+        `setsar=1,format=yuv420p,setpts=PTS-STARTPTS,fps=${format.fps},settb=AVTB[v${index}]`,
     );
   });
 
   if (clips.length === 1) {
     filters.push(`[v0]null[vjoined]`);
-  } else if (tail > 0) {
-    let previous = "v0";
-    let offset = 0;
-    clips.slice(0, -1).forEach((clip, index) => {
-      offset += clip.duration;
-      const label = index === clips.length - 2 ? "vjoined" : `x${index}`;
-      filters.push(
-        `[${previous}][v${index + 1}]xfade=transition=fade:duration=${n(tail)}:offset=${n(offset)}[${label}]`,
-      );
-      previous = label;
-    });
-  } else {
+  } else if (!clips.some((_, index) => fadesInto(index))) {
     const inputs = clips.map((_, index) => `[v${index}]`).join("");
     filters.push(`${inputs}concat=n=${clips.length}:v=1:a=0[vjoined]`);
+  } else {
+    // Join clip by clip: a crossfade starts where the next clip's slot begins on the
+    // timeline, so captions and music stay in sync with plan.clips[].outStart
+    let previous = "v0";
+    let joinedLength = inputLength(0);
+    clips.slice(1).forEach((_, offsetIndex) => {
+      const index = offsetIndex + 1;
+      const label = index === clips.length - 1 ? "vjoined" : `j${index}`;
+      if (fadesInto(index)) {
+        const offset = joinedLength - input.crossfadeSec;
+        filters.push(
+          `[${previous}][v${index}]xfade=transition=fade:duration=${n(input.crossfadeSec)}:offset=${n(offset)}[${label}]`,
+        );
+        joinedLength = offset + inputLength(index);
+      } else {
+        filters.push(`[${previous}][v${index}]concat=n=2:v=1:a=0[${label}]`);
+        joinedLength += inputLength(index);
+      }
+      previous = label;
+    });
   }
 
   const videoChain: string[] = [];

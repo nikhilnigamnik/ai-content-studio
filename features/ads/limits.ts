@@ -25,6 +25,13 @@ export function normaliseShares(shares: number[]): number[] {
   return positive.map((share) => share / total);
 }
 
+// Checks a proposed split: one share per ad set, at least one ad set left running
+export function validAdSetShares(shares: number[] | null | undefined, adSetCount: number): number[] | null {
+  if (!shares || shares.length !== adSetCount || adSetCount < 2) return null;
+  if (!shares.some((share) => Number.isFinite(share) && share > 0)) return null;
+  return normaliseShares(shares);
+}
+
 export function spendPercent(spend: number, totalBudget: number): number {
   return totalBudget > 0 ? (spend / totalBudget) * 100 : 0;
 }

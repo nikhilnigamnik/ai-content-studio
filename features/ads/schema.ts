@@ -41,8 +41,12 @@ export type AdPlan = z.infer<typeof adPlanSchema>;
 
 export const adOptimisationSchema = z.object({
   summary: z.string().describe("Plain-language report on how the campaign is doing"),
-  action: z.enum(["pause", "resume", "set_daily_budget", "none"]),
+  action: z.enum(["pause", "resume", "set_daily_budget", "rebalance_ad_sets", "none"]),
   dailyBudget: z.number().nullable().describe("New daily budget for set_daily_budget, else null"),
+  adSetShares: z
+    .array(z.number())
+    .nullable()
+    .describe("For rebalance_ad_sets: new budget share per ad set, in the order given, 0 pauses it; else null"),
   reason: z.string(),
 });
 

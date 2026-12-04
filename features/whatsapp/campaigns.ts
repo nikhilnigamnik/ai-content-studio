@@ -15,6 +15,7 @@ import { createLogger } from "@/lib/logger";
 
 import { getTemplate, sendTemplateMessage, templateVariables, uploadWhatsappMedia, whatsappErrorCode } from "./cloud-api";
 import { contactsForSegment } from "./contacts";
+import { nextResetAt, numberCapacity, pickNumber } from "./limits";
 import { jpegCopyForFile } from "./media";
 
 const log = createLogger("whatsapp");
@@ -124,6 +125,7 @@ export async function handleWaSend(campaignId: string): Promise<void> {
   const variables = templateVariables(body);
   const isNamed = variables.some((name) => !/^\d+$/.test(name));
   const mediaIds = new Map<string, string>();
+  const capacities = campaign.phoneNumberIds.map((id) => numberCapacity(id));
 
   const batch = db
     .select({ message: waMessages, contact: waContacts })
@@ -139,7 +141,16 @@ export async function handleWaSend(campaignId: string): Promise<void> {
       db.update(waMessages).set({ status: "skipped", error: "Contact has not opted in" }).where(eq(waMessages.id, message.id)).run();
       continue;
     }
-    const phoneNumberId = campaign.phoneNumberIds[index % campaign.phoneNumberIds.length];
+    const number = pickNumber(capacities, index);
+    if (!number) {
+      const resumeAt = nextResetAt(capacities);
+      log.warn(`Every number reached its daily WhatsApp limit, resuming at ${resumeAt.toISOString()}`);
+      recordAudit("system", "whatsapp.daily_limit", campaignId, { resumeAt: resumeAt.toISOString() });
+      enqueueJob("waSend", { campaignId }, { runAfter: resumeAt, maxAttempts: 1 });
+      return;
+    }
+    if (number.remaining !== null) number.remaining -= 1;
+    const phoneNumberId = number.phoneNumberId;
     try {
       let headerMediaId: string | null = null;
       if (campaign.headerImageId) {

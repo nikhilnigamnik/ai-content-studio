@@ -3,18 +3,23 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { BackLink } from "@/components/layout/back-link";
 import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { AutoRefresh } from "@/components/common/auto-refresh";
+import { EmptyState } from "@/components/common/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
 import { ROUTES } from "@/config/routes";
+import { getRunningJobProgress } from "@/features/jobs/service";
 import { getAsset } from "@/features/media/service";
 import { getPreset } from "@/features/presets/service";
 import { PublishPanel } from "@/features/publishing/components/publish-panel";
 import { ThumbnailPanel } from "@/features/thumbnails/components/thumbnail-panel";
 import { formatAgo, formatDuration } from "@/lib/format";
 
+import { listGradeOptions, resolveLook } from "../look";
 import { getEdit } from "../service";
 import { EditActions } from "./edit-actions";
 import { ShotEditor } from "./shot-editor";
@@ -39,23 +44,27 @@ async function EditDetail({ params }: EditDetailPageProps) {
   const format = EXPORT_FORMATS[edit.formatId as ExportFormatId];
   const isBusy = edit.status === "planning" || edit.status === "rendering";
   const isPortrait = format ? format.height > format.width : false;
+  const preset = getPreset(edit.presetId);
+  const renderProgress = edit.status === "rendering" ? getRunningJobProgress("render", "editId", edit.id) : null;
+  const look = edit.plan && preset ? resolveLook(edit.plan, preset) : null;
+  const gradeOptions = await listGradeOptions();
 
   return (
     <div className="space-y-8">
       <AutoRefresh isActive={isBusy} />
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex items-start justify-between gap-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-xl font-semibold">{edit.plan?.title ?? asset.fileName}</h1>
-          <p className="text-sm text-muted">
-            {asset.fileName} · {getPreset(edit.presetId)?.label ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
+          <h1 className="text-2xl font-semibold tracking-tight">{edit.plan?.title ?? asset.fileName}</h1>
+          <p className="mt-1.5 text-sm text-muted">
+            {asset.fileName} · {preset?.label ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
             {edit.quality} · {formatAgo(edit.createdAt)}
           </p>
         </div>
         <Badge status={edit.status} />
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr]">
-        <div className="space-y-4">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
+        <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           {edit.outputPath && !isBusy ? (
             <video
               key={edit.updatedAt.getTime()}
@@ -64,8 +73,12 @@ async function EditDetail({ params }: EditDetailPageProps) {
               className={`w-full rounded-lg bg-black ${isPortrait ? "max-h-[70vh]" : ""}`}
             />
           ) : (
-            <div className="flex aspect-[9/16] w-full items-center justify-center rounded-lg bg-subtle text-sm text-muted">
-              {isBusy ? `${edit.status === "planning" ? "Planning" : "Rendering"}...` : "No video"}
+            <div className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-3 rounded-lg bg-subtle px-8 text-sm text-muted">
+              <span>
+                {isBusy ? `${edit.status === "planning" ? "Planning" : "Rendering"}` : "No video"}
+                {renderProgress !== null ? ` ${Math.round(renderProgress * 100)}%` : isBusy ? "..." : ""}
+              </span>
+              {renderProgress !== null && <ProgressBar value={renderProgress} label="Render progress" />}
             </div>
           )}
           {edit.plan && (
@@ -84,7 +97,7 @@ async function EditDetail({ params }: EditDetailPageProps) {
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-fg">Shots</h2>
+          <h2 className="text-base font-semibold tracking-tight text-fg">Shots</h2>
           {edit.plan ? (
             <ShotEditor
               key={edit.updatedAt.getTime()}
@@ -92,10 +105,13 @@ async function EditDetail({ params }: EditDetailPageProps) {
               assetId={edit.assetId}
               clips={edit.plan.clips}
               hookText={edit.plan.hookText}
+              look={{ gradeLut: look?.lutFile ?? null, captionStyle: look?.captionStyle ?? "none" }}
+              transitions={look?.transitions ?? []}
+              gradeOptions={gradeOptions}
               isBusy={isBusy}
             />
           ) : (
-            <p className="text-sm text-muted">The shot list appears once Claude has planned the edit.</p>
+            <EmptyState title="No shots yet" description="The shot list appears once Claude has planned the edit." />
           )}
         </section>
       </div>
@@ -107,7 +123,9 @@ async function EditDetail({ params }: EditDetailPageProps) {
         </>
       )}
       {edit.outputPath && !isBusy && edit.quality !== "final" && (
-        <p className="text-sm text-muted">Render final quality to make thumbnails and publish this edit.</p>
+        <p className="rounded-lg border border-accent/20 bg-accent-soft px-4 py-3 text-sm text-secondary">
+          This is a preview. Render final quality to make thumbnails and publish this edit.
+        </p>
       )}
     </div>
   );
@@ -117,7 +135,7 @@ export function EditDetailPage({ params }: EditDetailPageProps) {
   return (
     <main className={PAGE_CLASSES}>
       <BackLink href={ROUTES.home} label="Back to library" />
-      <Suspense fallback={<p className="text-sm text-muted">Loading edit...</p>}>
+      <Suspense fallback={<LoadingState label="Loading edit" />}>
         <EditDetail params={params} />
       </Suspense>
     </main>

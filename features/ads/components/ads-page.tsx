@@ -3,11 +3,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageContainer } from "@/components/layout/page-container";
 import { Section } from "@/components/layout/section";
 import { Badge } from "@/components/ui/badge";
-import { AD_PLATFORM_SHORT_LABELS } from "@/config/ads";
+import { AD_PLATFORM_SHORT_LABELS, AUTO_CREATIVE_VALUE } from "@/config/ads";
 import { ROUTES } from "@/config/routes";
 import { listEdits } from "@/features/edit-plan/service";
 import { listImages } from "@/features/images/service";
@@ -21,12 +22,14 @@ async function AdsContent() {
   await connection();
   const limits = getSettings("adLimits");
   const campaigns = listCampaigns();
-  const creativeOptions = [
+  const libraryOptions = [
     ...listEdits()
       .filter((edit) => edit.quality === "final" && edit.outputPath)
       .map((edit) => ({ value: `edit:${edit.id}`, label: `Video: ${edit.plan?.title ?? edit.id.slice(0, 8)}` })),
     ...listImages().map((image) => ({ value: `image:${image.id}`, label: `Image: ${image.title}` })),
   ];
+  const creativeOptions =
+    libraryOptions.length > 1 ? [{ value: AUTO_CREATIVE_VALUE, label: "Let Claude choose" }, ...libraryOptions] : libraryOptions;
   return (
     <div className="space-y-10">
       <Section title="New campaign">
@@ -64,7 +67,7 @@ async function AdsContent() {
 export function AdsPage() {
   return (
     <PageContainer title="Ads" description="Give a goal and a budget; Claude plans the campaign, you approve it, and Studio watches spend against your caps.">
-      <Suspense fallback={<p className="text-sm text-muted">Loading campaigns...</p>}>
+      <Suspense fallback={<LoadingState label="Loading campaigns" />}>
         <AdsContent />
       </Suspense>
     </PageContainer>

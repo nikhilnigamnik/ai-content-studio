@@ -2,11 +2,13 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { INBOX_SCAN_INTERVAL_MS, JOB_POLL_INTERVAL_MS, SCHEDULER_CHECK_INTERVAL_MS } from "@/config/jobs";
 import { PermanentJobError } from "@/features/jobs/errors";
+import { runInJobContext } from "@/features/jobs/progress";
 import { claimNextJob, completeJob, failJob, requeueInterruptedJobs } from "@/features/jobs/service";
 import type { JobType } from "@/features/jobs/types";
 import { enqueueDueRecurringJobs } from "@/features/maintenance/service";
 import { scanInbox } from "@/features/media/service";
 import { scanMusicLibrary } from "@/features/music/service";
+import { getSettings } from "@/features/settings/service";
 import { createLogger } from "@/lib/logger";
 
 import { JOB_HANDLERS } from "./handlers";
@@ -25,6 +27,8 @@ async function scanLibraries(): Promise<void> {
 }
 
 async function runNextJob(): Promise<boolean> {
+  // A paused queue lets the current job finish and starts nothing new
+  if (getSettings("queue").isPaused) return false;
   const job = claimNextJob();
   if (!job) return false;
 
@@ -37,7 +41,7 @@ async function runNextJob(): Promise<boolean> {
   const startedAt = Date.now();
   log.info(`Running ${job.type} (attempt ${job.attempts}/${job.maxAttempts})`, job.payload);
   try {
-    await handler.run(job.payload);
+    await runInJobContext(job.id, () => handler.run(job.payload));
     completeJob(job.id);
     log.info(`Finished ${job.type} in ${((Date.now() - startedAt) / 1000).toFixed(1)}s`);
   } catch (error) {

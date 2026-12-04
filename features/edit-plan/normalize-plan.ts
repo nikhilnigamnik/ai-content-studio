@@ -1,5 +1,7 @@
 import type { StylePreset } from "@/config/presets";
 
+import { crossfadeSecFor, pickCaptionStyle, pickGrade } from "./look";
+
 import type { EditPlan, EditPlanDraft, ResolvedClip } from "./schema";
 
 const MIN_USABLE_SEGMENT_SEC = 0.2;
@@ -10,8 +12,10 @@ export interface NormalizePlanInput {
   sourceDurationSec: number;
   preset: Pick<
     StylePreset,
-    "minShotSec" | "maxShotSec" | "beatsPerCut" | "transition" | "crossfadeSec"
+    "minShotSec" | "maxShotSec" | "beatsPerCut" | "transition" | "crossfadeSec" | "lutFile" | "captionStyle"
   >;
+  // LUT files that exist; a grade outside this list falls back to the preset's
+  gradeOptions?: string[];
   maxDurationSec: number;
   musicBeats: number[] | null;
   musicDurationSec: number | null;
@@ -78,7 +82,8 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
   const grid = buildCutGrid(input.musicBeats, musicStartSec, preset.beatsPerCut);
   // With crossfades each clip (except the last) carries extra footage that the
   // next clip fades over, so the transition starts exactly on the cut point
-  const tailSec = preset.transition === "crossfade" ? preset.crossfadeSec : 0;
+  const transitionOf = (segment: EditPlanDraft["segments"][number]) => segment.transitionIn ?? preset.transition;
+  const tailSec = draft.segments.some((segment) => transitionOf(segment) === "crossfade") ? crossfadeSecFor(preset) : 0;
 
   const clips: ResolvedClip[] = [];
   let cursor = 0;
@@ -117,6 +122,7 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
       outStart: round3(cursor),
       focusX: clamp(Number.isFinite(segment.focusX) ? segment.focusX : 0.5, 0, 1),
       reason: segment.reason,
+      transition: clips.length === 0 ? "cut" : transitionOf(segment),
     });
     cursor = round3(cursor + duration);
   });
@@ -132,5 +138,7 @@ export function normalizePlan(input: NormalizePlanInput): EditPlan {
     musicStartSec: round3(musicStartSec),
     durationSec: cursor,
     clips,
+    gradeLut: pickGrade(draft.grade, input.gradeOptions ?? [], preset.lutFile),
+    captionStyle: pickCaptionStyle(draft.captionStyle, preset.captionStyle),
   };
 }

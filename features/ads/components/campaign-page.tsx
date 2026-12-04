@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { BackLink } from "@/components/layout/back-link";
 import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
+import { Stat } from "@/components/common/stat";
 import { Section } from "@/components/layout/section";
 import { Badge } from "@/components/ui/badge";
 import { AD_PLATFORM_LABELS } from "@/config/ads";
@@ -26,6 +28,8 @@ import {
 } from "../actions";
 import { campaignDays, spendPercent } from "../limits";
 import { getCampaign } from "../service";
+import type { AdRecommendation } from "../types";
+import { AdSetResults } from "./ad-set-results";
 
 interface CampaignPageProps {
   params: Promise<{ id: string }>;
@@ -39,13 +43,15 @@ function loadCampaign(id: string): AdCampaign {
   }
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-line bg-subtle p-3">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="text-lg font-semibold">{value}</p>
-    </div>
-  );
+function recommendationTitle(item: AdRecommendation, campaign: AdCampaign, money: (value: number) => string): string {
+  if (item.action === "set_daily_budget") return `Set daily budget to ${money(item.dailyBudget ?? 0)}`;
+  if (item.action === "pause") return "Pause the campaign";
+  if (item.action === "resume") return "Resume the campaign";
+  const split = (item.adSetShares ?? []).map((share, index) => {
+    const name = campaign.plan?.adSets[index]?.name ?? `Ad set ${index + 1}`;
+    return share > 0 ? `${name} ${Math.round(share * 100)}%` : `pause ${name}`;
+  });
+  return `Shift budget: ${split.join(", ")}`;
 }
 
 function PlanView({ campaign }: { campaign: AdCampaign }) {
@@ -163,6 +169,7 @@ async function CampaignDetail({ params }: CampaignPageProps) {
             <Stat label="Cost per click" value={stats.cpc !== null ? money(stats.cpc) : "-"} />
             <Stat label="Results" value={stats.conversions !== null ? stats.conversions.toLocaleString() : "-"} />
           </div>
+          <AdSetResults campaign={campaign} money={money} />
           {campaign.alertSentAt && <p className="text-sm text-warning">Spend passed your alert level {formatAgo(campaign.alertSentAt)}.</p>}
           {campaign.report && <p className="text-sm text-secondary">{campaign.report}</p>}
         </Section>
@@ -174,7 +181,7 @@ async function CampaignDetail({ params }: CampaignPageProps) {
             <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface shadow-xs p-3 text-sm">
               <p>
                 <span className="font-medium">
-                  {item.action === "set_daily_budget" ? `Set daily budget to ${money(item.dailyBudget ?? 0)}` : item.action === "pause" ? "Pause the campaign" : "Resume the campaign"}
+                  {recommendationTitle(item, campaign, money)}
                 </span>
                 <span className="text-secondary"> · {item.reason}</span>
               </p>
@@ -196,7 +203,7 @@ export function CampaignPage({ params }: CampaignPageProps) {
   return (
     <main className={PAGE_CLASSES}>
       <BackLink href={ROUTES.ads} label="Back to ads" />
-      <Suspense fallback={<p className="text-sm text-muted">Loading campaign...</p>}>
+      <Suspense fallback={<LoadingState label="Loading campaign" />}>
         <CampaignDetail params={params} />
       </Suspense>
     </main>

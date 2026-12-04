@@ -1,3 +1,5 @@
+import type { CaptionStyleId, TransitionId } from "@/config/presets";
+
 import type { EditPlan, ResolvedClip } from "./schema";
 
 export const MIN_MANUAL_SHOT_SEC = 0.2;
@@ -7,12 +9,19 @@ export interface ManualClip {
   duration: number;
   focusX: number;
   reason: string;
+  transition: TransitionId;
+}
+
+export interface ManualLook {
+  gradeLut: string | null;
+  captionStyle: CaptionStyleId;
 }
 
 export interface RebuildTimelineInput {
   plan: EditPlan;
   clips: ManualClip[];
   hookText: string | null;
+  look: ManualLook;
   sourceDurationSec: number;
   tailSec: number;
   maxDurationSec: number;
@@ -46,6 +55,7 @@ export function rebuildTimeline(input: RebuildTimelineInput): EditPlan {
       outStart: round3(cursor),
       focusX: clamp(Number.isFinite(clip.focusX) ? clip.focusX : 0.5, 0, 1),
       reason: clip.reason,
+      transition: clips.length === 0 ? "cut" : clip.transition,
     });
     cursor = round3(cursor + duration);
   }
@@ -57,5 +67,7 @@ export function rebuildTimeline(input: RebuildTimelineInput): EditPlan {
     hookText: input.hookText?.trim() || null,
     durationSec: cursor,
     clips,
+    gradeLut: input.look.gradeLut,
+    captionStyle: input.look.captionStyle,
   };
 }

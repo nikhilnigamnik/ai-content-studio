@@ -7,6 +7,7 @@ import type { MediaAsset, MusicTrack } from "@/lib/db-schema";
 import { formatBytes, formatDuration } from "@/lib/format";
 import type { SelectOption } from "@/types/common";
 
+import { isUploadedCopy } from "../uploads";
 import { AssetActions } from "./asset-actions";
 
 const BUSY_STATUSES = new Set(["queued", "probing", "proxying", "analyzing"]);
@@ -15,9 +16,10 @@ interface MediaLibraryProps {
   assets: MediaAsset[];
   musicTracks: MusicTrack[];
   presetOptions: SelectOption[];
+  analysingAssetIds: Set<string>;
 }
 
-export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibraryProps) {
+export function MediaLibrary({ assets, musicTracks, presetOptions, analysingAssetIds }: MediaLibraryProps) {
   if (assets.length === 0) {
     return <EmptyState title="No videos yet" description="Paste a file or folder path above, or drop files into the inbox folder." />;
   }
@@ -27,10 +29,10 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
   return (
     <ul className="space-y-3">
       {assets.map((asset) => (
-        <li key={asset.id} className="space-y-3 rounded-xl border border-line bg-surface shadow-card p-4">
+        <li key={asset.id} className="space-y-4 rounded-xl border border-line bg-surface p-4 shadow-card">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="truncate font-medium">{asset.fileName}</p>
+              <p className="truncate font-medium text-fg">{asset.fileName}</p>
               <p className="text-xs text-muted">
                 {formatDuration(asset.durationSec)} · {asset.width && asset.height ? `${asset.width}x${asset.height}` : "-"} ·{" "}
                 {formatBytes(asset.sizeBytes)}
@@ -40,6 +42,13 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Badge status={asset.status} />
+              <AssetActions
+                assetId={asset.id}
+                fileName={asset.fileName}
+                isFailed={asset.status === "failed"}
+                isUploadedCopy={isUploadedCopy(asset.sourcePath)}
+                isBusy={BUSY_STATUSES.has(asset.status)}
+              />
             </div>
           </div>
           {asset.error && <p className="text-sm text-danger">{asset.error}</p>}
@@ -48,17 +57,11 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
               insights={asset.insights}
               musicId={asset.musicId}
               error={asset.insightsError}
-              isWorking={!asset.insights && !asset.insightsError}
+              isWorking={analysingAssetIds.has(asset.id)}
               analyse={reanalyseAction.bind(null, asset.id)}
             />
           )}
           {asset.status === "ready" && <NewEditForm assetId={asset.id} presetOptions={presetOptions} musicOptions={musicOptions} />}
-          <AssetActions
-            assetId={asset.id}
-            fileName={asset.fileName}
-            isFailed={asset.status === "failed"}
-            isBusy={BUSY_STATUSES.has(asset.status)}
-          />
         </li>
       ))}
     </ul>

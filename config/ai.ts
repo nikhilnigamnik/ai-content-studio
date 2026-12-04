@@ -18,6 +18,7 @@ export const CLAUDE_TASKS = {
   performance: { model: "claude-sonnet-5-5", effort: "medium", maxTokens: 4000 },
   adPlan: { model: "claude-opus-5-5", effort: "high", maxTokens: 8000 },
   adOptimise: { model: "claude-opus-5-5", effort: "high", maxTokens: 6000 },
+  adCreative: { model: "claude-sonnet-5-5", effort: "medium", maxTokens: 2000 },
 } as const satisfies Record<string, ClaudeTask>;
 
 export const DEFAULT_WHISPER_MODEL = "mlx-community/whisper-large-v3-turbo";

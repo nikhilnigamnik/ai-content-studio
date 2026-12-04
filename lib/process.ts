@@ -28,6 +28,8 @@ export interface RunCommandOptions {
   env?: NodeJS.ProcessEnv;
   // Written to stdin, for values that must not appear in the process list
   input?: string;
+  // Called with each complete stdout line, such as ffmpeg -progress output
+  onStdoutLine?: (line: string) => void;
 }
 
 export interface CommandResult {
@@ -50,8 +52,15 @@ export async function runCommand(
     if (options.input !== undefined) child.stdin?.end(options.input);
     const stdout: Buffer[] = [];
     let stderr = "";
+    let pendingLine = "";
 
-    child.stdout?.on("data", (chunk: Buffer) => stdout.push(chunk));
+    child.stdout?.on("data", (chunk: Buffer) => {
+      stdout.push(chunk);
+      if (!options.onStdoutLine) return;
+      const lines = (pendingLine + chunk.toString()).split("\n");
+      pendingLine = lines.pop() ?? "";
+      for (const line of lines) options.onStdoutLine(line);
+    });
     child.stderr?.on("data", (chunk: Buffer) => {
       stderr = (stderr + chunk.toString()).slice(-STDERR_TAIL_CHARS * 4);
     });

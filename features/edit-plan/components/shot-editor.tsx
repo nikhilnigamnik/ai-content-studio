@@ -3,11 +3,13 @@
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { CAPTION_STYLE_IDS, CAPTION_STYLE_OPTIONS, NO_LUT_VALUE, type CaptionStyleId, type TransitionId } from "@/config/presets";
 import { formatDuration } from "@/lib/format";
 
 import { saveShotsAction } from "../review-actions";
 import type { ResolvedClip } from "../schema";
-import type { ManualClip } from "../timeline";
+import type { ManualClip, ManualLook } from "../timeline";
 import { ShotRow } from "./shot-row";
 
 interface ShotEditorProps {
@@ -15,16 +17,36 @@ interface ShotEditorProps {
   assetId: string;
   clips: ResolvedClip[];
   hookText: string | null;
+  // Resolved on the server: the plan's look, or the preset's for older plans
+  look: ManualLook;
+  transitions: TransitionId[];
+  gradeOptions: string[];
   isBusy: boolean;
 }
 
-function toManual(clips: ResolvedClip[]): ManualClip[] {
-  return clips.map(({ sourceStart, duration, focusX, reason }) => ({ sourceStart, duration, focusX, reason }));
+function toManual(clips: ResolvedClip[], transitions: TransitionId[]): ManualClip[] {
+  return clips.map(({ sourceStart, duration, focusX, reason }, index) => ({
+    sourceStart,
+    duration,
+    focusX,
+    reason,
+    transition: transitions[index] ?? "cut",
+  }));
 }
 
-export function ShotEditor({ editId, assetId, clips: initialClips, hookText: initialHook, isBusy }: ShotEditorProps) {
-  const [clips, setClips] = useState(() => toManual(initialClips));
+function gradeLabel(fileName: string): string {
+  return fileName.replace(/\.cube$/, "").replace(/[-_]+/g, " ");
+}
+
+export function ShotEditor(props: ShotEditorProps) {
+  const { editId, assetId, clips: initialClips, hookText: initialHook, look: initialLook, transitions, gradeOptions, isBusy } = props;
+  const [clips, setClips] = useState(() => toManual(initialClips, transitions));
   const [hookText, setHookText] = useState(initialHook ?? "");
+  const [look, setLook] = useState(initialLook);
+  const gradeSelectOptions = [
+    { value: NO_LUT_VALUE, label: "No grade" },
+    ...gradeOptions.map((fileName) => ({ value: fileName, label: gradeLabel(fileName) })),
+  ];
   const [error, setError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
   const isDisabled = isBusy || isSaving;
@@ -50,13 +72,38 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
   function save() {
     setError(null);
     startSaving(async () => {
-      const result = await saveShotsAction({ editId, clips, hookText: hookText || null });
+      const result = await saveShotsAction({ editId, clips, hookText: hookText || null, look });
       if (!result.success) setError(result.error ?? "Could not save");
     });
   }
 
   return (
     <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1 text-xs text-muted">
+          <p>Colour grade</p>
+          <Select
+            ariaLabel="Colour grade"
+            options={gradeSelectOptions}
+            value={look.gradeLut ?? NO_LUT_VALUE}
+            isDisabled={isDisabled}
+            onValueChange={(value) => setLook((current) => ({ ...current, gradeLut: value === NO_LUT_VALUE ? null : value }))}
+          />
+        </div>
+        <div className="space-y-1 text-xs text-muted">
+          <p>Captions</p>
+          <Select
+            ariaLabel="Caption style"
+            options={CAPTION_STYLE_OPTIONS}
+            value={look.captionStyle}
+            isDisabled={isDisabled}
+            onValueChange={(value) => {
+              const captionStyle: CaptionStyleId | undefined = CAPTION_STYLE_IDS.find((id) => id === value);
+              if (captionStyle) setLook((current) => ({ ...current, captionStyle }));
+            }}
+          />
+        </div>
+      </div>
       <label className="block text-xs text-muted">
         Hook text (first 2.5 seconds)
         <input
@@ -85,7 +132,7 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
           />
         ))}
       </ul>
-      <div className="flex items-center gap-3">
+      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface/95 px-3 py-2.5 shadow-float backdrop-blur">
         <Button type="button" disabled={isDisabled || clips.length === 0} onClick={save}>
           {isSaving ? "Saving..." : "Save and re-render"}
         </Button>
@@ -94,8 +141,9 @@ export function ShotEditor({ editId, assetId, clips: initialClips, hookText: ini
           variant="secondary"
           disabled={isDisabled}
           onClick={() => {
-            setClips(toManual(initialClips));
+            setClips(toManual(initialClips, transitions));
             setHookText(initialHook ?? "");
+            setLook(initialLook);
           }}
         >
           Reset

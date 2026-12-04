@@ -1,0 +1,115 @@
+import type { StylePreset } from "@/config/presets";
+
+import type { EditPlan, EditPlanDraft, ResolvedClip } from "./schema";
+
+const MIN_USABLE_SEGMENT_SEC = 0.2;
+const MUSIC_START_TAIL_SEC = 5;
+
+export interface NormalizePlanInput {
+  draft: EditPlanDraft;
+  sourceDurationSec: number;
+  preset: Pick<
+    StylePreset,
+    "minShotSec" | "maxShotSec" | "beatsPerCut" | "transition" | "crossfadeSec"
+  >;
+  maxDurationSec: number;
+  musicBeats: number[] | null;
+  musicDurationSec: number | null;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function round3(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+export function buildCutGrid(
+  musicBeats: number[] | null,
+  musicStartSec: number,
+  beatsPerCut: number,
+): number[] {
+  if (!musicBeats?.length) return [];
+  const step = Math.max(1, Math.round(beatsPerCut));
+  return musicBeats
+    .map((beat) => beat - musicStartSec)
+    .filter((beat) => beat > 0)
+    .filter((_, index) => index % step === 0);
+}
+
+export function snapToGrid(
+  grid: number[],
+  target: number,
+  earliest: number,
+  latest: number,
+): number | null {
+  let best: number | null = null;
+  for (const beat of grid) {
+    if (beat < earliest || beat > latest) continue;
+    if (best === null || Math.abs(beat - target) < Math.abs(best - target)) best = beat;
+  }
+  return best;
+}
+
+export function normalizePlan(input: NormalizePlanInput): EditPlan {
+  const { draft, sourceDurationSec, preset, maxDurationSec } = input;
+
+  const musicStartSec =
+    input.musicDurationSec === null
+      ? 0
+      : clamp(draft.musicStartSec, 0, Math.max(0, input.musicDurationSec - MUSIC_START_TAIL_SEC));
+
+  const grid = buildCutGrid(input.musicBeats, musicStartSec, preset.beatsPerCut);
+  // With crossfades each clip (except the last) carries extra footage that the
+  // next clip fades over, so the transition starts exactly on the cut point
+  const tailSec = preset.transition === "crossfade" ? preset.crossfadeSec : 0;
+
+  const clips: ResolvedClip[] = [];
+  let cursor = 0;
+
+  for (const segment of draft.segments) {
+    if (cursor >= maxDurationSec - MIN_USABLE_SEGMENT_SEC) break;
+
+    let start = clamp(Math.min(segment.sourceStart, segment.sourceEnd), 0, sourceDurationSec);
+    const end = clamp(Math.max(segment.sourceStart, segment.sourceEnd), 0, sourceDurationSec);
+    if (end - start < MIN_USABLE_SEGMENT_SEC) continue;
+
+    const desired = clamp(end - start, preset.minShotSec, preset.maxShotSec);
+    const snapped = snapToGrid(
+      grid,
+      cursor + desired,
+      cursor + preset.minShotSec,
+      cursor + preset.maxShotSec,
+    );
+    let duration = (snapped ?? cursor + desired) - cursor;
+    duration = Math.min(duration, maxDurationSec - cursor);
+
+    const needed = duration + tailSec;
+    if (start + needed > sourceDurationSec) start = Math.max(0, sourceDurationSec - needed);
+    if (sourceDurationSec < needed) duration = sourceDurationSec - tailSec;
+    if (duration < MIN_USABLE_SEGMENT_SEC) continue;
+
+    clips.push({
+      sourceStart: round3(start),
+      duration: round3(duration),
+      outStart: round3(cursor),
+      focusX: clamp(Number.isFinite(segment.focusX) ? segment.focusX : 0.5, 0, 1),
+      reason: segment.reason,
+    });
+    cursor = round3(cursor + duration);
+  }
+
+  if (clips.length === 0) {
+    throw new Error("Edit plan has no usable segments");
+  }
+
+  return {
+    title: draft.title,
+    summary: draft.summary,
+    hookText: draft.hookText?.trim() || null,
+    musicStartSec: round3(musicStartSec),
+    durationSec: cursor,
+    clips,
+  };
+}

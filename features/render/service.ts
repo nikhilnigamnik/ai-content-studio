@@ -1,0 +1,98 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+
+import { EXPORT_FORMATS, type ExportFormatId } from "@/config/export-formats";
+import { DATA_PATHS } from "@/config/paths";
+import { getPreset, MIN_ORIGINAL_VOLUME_FOR_CAPTIONS } from "@/config/presets";
+import { getEdit, updateEdit } from "@/features/edit-plan/service";
+import { PermanentJobError } from "@/features/jobs/errors";
+import { getAsset } from "@/features/media/service";
+import { getMusicTrack } from "@/features/music/service";
+import { env } from "@/lib/env";
+import { createLogger } from "@/lib/logger";
+import { runCommand } from "@/lib/process";
+
+import { buildAssDocument, mapWordsToTimeline } from "./captions";
+import { buildRenderArgs } from "./ffmpeg-command";
+
+const log = createLogger("render");
+const LUT_FILE = "grade.cube";
+const ASS_FILE = "captions.ass";
+
+async function fileExists(filePath: string): Promise<boolean> {
+  return fs
+    .access(filePath)
+    .then(() => true)
+    .catch(() => false);
+}
+
+export async function handleRender(editId: string): Promise<void> {
+  const edit = getEdit(editId);
+  const asset = getAsset(edit.assetId);
+  const preset = getPreset(edit.presetId);
+  const format = EXPORT_FORMATS[edit.formatId as ExportFormatId];
+
+  if (!edit.plan) throw new PermanentJobError(`Edit ${editId} has no plan`);
+  if (!preset || !format) throw new PermanentJobError(`Edit ${editId} has an unknown preset or format`);
+
+  const isPreview = edit.quality === "preview";
+  const videoPath = isPreview ? asset.proxyPath : asset.sourcePath;
+  if (!videoPath) throw new PermanentJobError(`${asset.fileName} has no proxy for a preview render`);
+
+  updateEdit(editId, { status: "rendering", error: null });
+  const workDir = path.join(DATA_PATHS.work, "edits", editId);
+  await Promise.all([
+    fs.mkdir(workDir, { recursive: true }),
+    fs.mkdir(DATA_PATHS.renders, { recursive: true }),
+  ]);
+
+  let lutFile: string | null = null;
+  if (preset.lutFile) {
+    const lutSource = path.join(DATA_PATHS.luts, preset.lutFile);
+    if (await fileExists(lutSource)) {
+      await fs.copyFile(lutSource, path.join(workDir, LUT_FILE));
+      lutFile = LUT_FILE;
+    } else {
+      log.warn(`LUT ${preset.lutFile} not found, rendering without a grade`);
+    }
+  }
+
+  const shouldCaptionSpeech =
+    asset.hasAudio && preset.originalAudioVolume >= MIN_ORIGINAL_VOLUME_FOR_CAPTIONS;
+  const words =
+    shouldCaptionSpeech && asset.analysis
+      ? mapWordsToTimeline(asset.analysis.transcript, edit.plan.clips)
+      : [];
+  const ass = buildAssDocument({
+    width: format.width,
+    height: format.height,
+    style: preset.captionStyle,
+    words,
+    hookText: edit.plan.hookText,
+    durationSec: edit.plan.durationSec,
+  });
+  const hasCaptions = ass.includes("Dialogue:");
+  if (hasCaptions) await fs.writeFile(path.join(workDir, ASS_FILE), ass);
+
+  const musicPath = edit.musicTrackId ? getMusicTrack(edit.musicTrackId).path : null;
+  const outputPath = path.join(DATA_PATHS.renders, `${editId}.mp4`);
+
+  const args = buildRenderArgs({
+    plan: edit.plan,
+    videoPath,
+    hasSourceAudio: asset.hasAudio,
+    musicPath,
+    format,
+    transition: preset.transition,
+    crossfadeSec: preset.crossfadeSec,
+    musicVolume: preset.musicVolume,
+    originalAudioVolume: preset.originalAudioVolume,
+    lutFile,
+    assFile: hasCaptions ? ASS_FILE : null,
+    outputFile: outputPath,
+    isPreview,
+  });
+
+  await runCommand(env.FFMPEG_PATH, args, { cwd: workDir });
+  updateEdit(editId, { status: "done", outputPath });
+}

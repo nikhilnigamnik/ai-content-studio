@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { EmptyState } from "@/components/common/empty-state";
@@ -95,7 +96,7 @@ export function PublishPage() {
         </Link>
       }
     >
-      <Suspense fallback={<p className="text-sm text-muted">Loading posts...</p>}>
+      <Suspense fallback={<LoadingState label="Loading posts" />}>
         <PublishQueue />
       </Suspense>
     </PageContainer>

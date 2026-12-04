@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import { addDays, addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isValid, parse, startOfMonth, startOfWeek } from "date-fns";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
 import { PLATFORM_RULES } from "@/config/platforms";
 import { buttonClasses } from "@/components/ui/button";
@@ -98,7 +99,7 @@ async function CalendarGrid({ searchParams }: CalendarPageProps) {
 export function CalendarPage({ searchParams }: CalendarPageProps) {
   return (
     <PageContainer title="Content calendar" description="Scheduled and published posts by day.">
-      <Suspense fallback={<p className="text-sm text-muted">Loading calendar...</p>}>
+      <Suspense fallback={<LoadingState label="Loading calendar" />}>
         <CalendarGrid searchParams={searchParams} />
       </Suspense>
     </PageContainer>

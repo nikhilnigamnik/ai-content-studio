@@ -17,6 +17,9 @@ const STATUS_TONES: Record<string, Tone> = {
   paused: "idle",
   skipped: "idle",
   completed: "idle",
+  "opted in": "success",
+  "opted out": "danger",
+  "no consent": "idle",
 };
 
 const TONE_CLASSES: Record<Tone, { pill: string; dot: string }> = {

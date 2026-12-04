@@ -25,33 +25,39 @@ export function EditList({ edits, assets, presetLabels }: EditListProps) {
       {edits.map((edit) => {
         const format = EXPORT_FORMATS[edit.formatId as ExportFormatId];
         return (
-          <li key={edit.id} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <Link href={ROUTES.editDetail(edit.id)} className="block truncate text-sm font-medium hover:underline">
-                  {edit.plan?.title ?? assetNames.get(edit.assetId)}
-                </Link>
-                <p className="text-xs text-muted">
-                  {presetLabels.get(edit.presetId) ?? edit.presetId} · {format?.label ?? edit.formatId} ·{" "}
-                  {edit.quality} · {formatAgo(edit.createdAt)}
-                </p>
-              </div>
-              <Badge status={edit.status} />
-            </div>
-            {edit.outputPath && (edit.status === "done" || edit.status === "failed") && (
+          <li key={edit.id} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+            {edit.outputPath && (edit.status === "done" || edit.status === "failed") ? (
               <video
                 src={ROUTES.renderFile(edit.id, edit.updatedAt.getTime())}
                 controls
                 preload="metadata"
-                className="aspect-[4/5] w-full rounded-lg bg-black object-contain"
+                className="aspect-[4/5] w-full bg-black object-contain"
               />
+            ) : (
+              <div className="flex aspect-[4/5] w-full items-center justify-center bg-subtle text-xs text-muted">
+                {edit.status === "planning" ? "Planning..." : edit.status === "rendering" ? "Rendering..." : "No video yet"}
+              </div>
             )}
-            {edit.plan && (
-              <p className="line-clamp-2 text-xs text-muted" title={edit.plan.summary}>
-                {formatDuration(edit.plan.durationSec)} · {edit.plan.clips.length} shots · {edit.plan.summary}
+            <div className="space-y-1.5 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <Link href={ROUTES.editDetail(edit.id)} className="min-w-0 truncate text-sm font-medium text-fg hover:text-accent">
+                  {edit.plan?.title ?? assetNames.get(edit.assetId)}
+                </Link>
+                <Badge status={edit.status} />
+              </div>
+              <p className="truncate text-xs text-secondary" title={`${presetLabels.get(edit.presetId) ?? edit.presetId} · ${format?.label ?? edit.formatId}`}>
+                {presetLabels.get(edit.presetId) ?? edit.presetId} · {format?.label ?? edit.formatId}
               </p>
-            )}
-            {edit.error && <p className="line-clamp-4 text-xs text-danger" title={edit.error}>{edit.error}</p>}
+              <p className="text-xs text-muted">
+                {edit.plan ? `${formatDuration(edit.plan.durationSec)} · ${edit.plan.clips.length} shots · ` : ""}
+                {edit.quality === "final" ? "Final" : "Preview"} · {formatAgo(edit.createdAt)}
+              </p>
+              {edit.error && (
+                <p className="line-clamp-3 text-xs text-danger" title={edit.error}>
+                  {edit.error}
+                </p>
+              )}
+            </div>
           </li>
         );
       })}

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { BackLink } from "@/components/layout/back-link";
 import { PAGE_CLASSES } from "@/components/layout/page-container";
 import { ActionButton } from "@/components/common/action-button";
@@ -39,22 +40,23 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
   return (
     <div className="space-y-8">
       <AutoRefresh isActive={isBusy || image.isAnalysing} />
-      <header>
-        <h1 className="text-xl font-semibold">{image.title}</h1>
-        <p className="text-sm text-muted">
+      <header className="border-b border-line pb-6">
+        <h1 className="text-2xl font-semibold tracking-tight">{image.title}</h1>
+        <p className="mt-1.5 text-sm text-muted">
           {version.operation === "original" ? "Original" : `Latest: ${version.operation}`} · {formatAgo(image.updatedAt)}
         </p>
       </header>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- local files served by our own route */}
-          <img src={ROUTES.imageFile(image.id, version.id)} alt={image.title} className="max-h-[70vh] w-full rounded bg-[repeating-conic-gradient(#262626_0_25%,#171717_0_50%)] bg-[length:24px_24px] object-contain" />
+          <img src={ROUTES.imageFile(image.id, version.id)} alt={image.title} className="max-h-[70vh] w-full rounded-xl border border-line bg-[repeating-conic-gradient(var(--color-surface-hover)_0_25%,var(--color-surface)_0_50%)] bg-[length:20px_20px] object-contain" />
           {image.error && <p className="text-sm text-danger">{image.error}</p>}
-          <ol className="flex gap-2 overflow-x-auto">
+          <p className="text-xs font-medium text-muted">Versions</p>
+          <ol className="flex gap-3 overflow-x-auto p-1">
             {image.versions.map((item, index) => (
               <li key={item.id} className="w-24 shrink-0 space-y-1 text-xs text-muted" title={item.prompt ?? item.operation}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- local files served by our own route */}
-                <img src={ROUTES.imageFile(image.id, item.id)} alt={`Version ${index + 1}`} className={`aspect-square w-24 rounded object-cover ${item.id === version.id ? "ring-2 ring-accent ring-offset-2" : ""}`} />
+                <img src={ROUTES.imageFile(image.id, item.id)} alt={`Version ${index + 1}`} className={`aspect-square w-24 rounded-lg border border-line bg-[repeating-conic-gradient(var(--color-surface-hover)_0_25%,var(--color-surface)_0_50%)] bg-[length:20px_20px] object-cover ${item.id === version.id ? "ring-2 ring-accent ring-offset-2" : ""}`} />
                 <p className="truncate">{item.operation}</p>
               </li>
             ))}
@@ -69,7 +71,7 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
             />
           </div>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <InsightsPanel
             insights={image.insights}
             error={image.insightsError}
@@ -77,7 +79,9 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
             isDefaultOpen={Boolean(image.insights)}
             analyse={analyseImageAction.bind(null, image.id)}
           />
-          <ImageTools imageId={image.id} isBusy={isBusy} brandColor={getSettings("brandKit").primaryColor} />
+          <div className="rounded-xl border border-line bg-surface p-4 shadow-card">
+            <ImageTools imageId={image.id} isBusy={isBusy} brandColor={getSettings("brandKit").primaryColor} />
+          </div>
         </div>
       </div>
       <PublishPanel source={{ kind: "image", id: image.id }} />
@@ -89,7 +93,7 @@ export function ImageDetailPage({ params }: ImageDetailPageProps) {
   return (
     <main className={PAGE_CLASSES}>
       <BackLink href={ROUTES.images} label="Back to images" />
-      <Suspense fallback={<p className="text-sm text-muted">Loading image...</p>}>
+      <Suspense fallback={<LoadingState label="Loading image" />}>
         <ImageDetail params={params} />
       </Suspense>
     </main>

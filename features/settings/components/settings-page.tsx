@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
 import { Tabs } from "@/components/ui/tabs";
 import { BRAND_SECTIONS, CONNECTION_SECTIONS, LIMIT_SECTIONS, type SettingsSectionDef } from "@/config/settings-fields";
@@ -34,10 +35,10 @@ function SectionCard({
 }) {
   const values = getAtPath(getSettings(section.settingsKey), section.path) as Record<string, FieldValue>;
   return (
-    <section className="space-y-4 rounded-xl border border-line bg-surface shadow-card p-5">
+    <section className="space-y-5 rounded-xl border border-line bg-surface p-5 shadow-card">
       <div>
-        <h2 className="font-medium">{section.title}</h2>
-        <p className="text-sm text-muted">{section.description}</p>
+        <h2 className="text-base font-semibold tracking-tight text-fg">{section.title}</h2>
+        <p className="mt-0.5 text-sm text-muted">{section.description}</p>
       </div>
       {extra}
       <SettingsForm sectionId={section.id} fields={section.fields} values={values} savedSecrets={savedSecrets} />
@@ -75,7 +76,7 @@ export function SettingsPage({ connectionPanels, notice }: SettingsPageProps) {
       description="Brand voice, account connections and safety limits. Credentials are stored in the macOS Keychain."
     >
       {notice && <Suspense>{notice}</Suspense>}
-      <Suspense fallback={<p className="text-sm text-muted">Loading settings...</p>}>
+      <Suspense fallback={<LoadingState label="Loading settings" />}>
         <SettingsTabs connectionPanels={connectionPanels} />
       </Suspense>
     </PageContainer>

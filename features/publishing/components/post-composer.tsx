@@ -35,7 +35,7 @@ export function PostComposer({ source, connectedPlatforms }: PostComposerProps) 
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-dashed border-line-strong p-4">
+    <div className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-card">
       <div className="flex flex-wrap gap-4">
         {available.map((platform) => (
           <Checkbox

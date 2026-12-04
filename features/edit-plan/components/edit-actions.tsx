@@ -65,7 +65,7 @@ export function EditActions({ editId, instructions, isFinal, hasPlan, isBusy }: 
         confirmLabel="Delete edit and video"
         onConfirm={() => run(() => deleteEditAction(editId))}
         trigger={
-          <Button type="button" variant="secondary" disabled={isBusy || isPending}>
+          <Button type="button" variant="danger" disabled={isBusy || isPending}>
             Delete
           </Button>
         }

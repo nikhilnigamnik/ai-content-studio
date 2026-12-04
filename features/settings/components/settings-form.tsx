@@ -5,6 +5,7 @@ import { useActionState, useTransition } from "react";
 import { FormField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import type { FieldDef } from "@/config/settings-fields";
 import type { ActionResult } from "@/types/common";
 
@@ -51,8 +52,6 @@ export function SettingsForm({ sectionId, fields, values, savedSecrets }: Settin
         );
       case "color":
         return <input id={id} name={field.name} type="color" defaultValue={textValue(value)} className="h-8 w-16 rounded" />;
-      case "checkbox":
-        return <input id={id} name={field.name} type="checkbox" defaultChecked={value === true} className="size-4" />;
       case "select":
         return (
           <Select
@@ -108,17 +107,29 @@ export function SettingsForm({ sectionId, fields, values, savedSecrets }: Settin
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="__section" value={sectionId} />
       <div className="grid gap-4 sm:grid-cols-2">
-        {fields.map((field) => (
-          <FormField
-            key={field.name}
-            label={field.label}
-            htmlFor={fieldId(field.name)}
-            hint={field.hint}
-            className={field.type === "textarea" ? "sm:col-span-2" : ""}
-          >
-            {renderInput(field)}
-          </FormField>
-        ))}
+        {fields.map((field) =>
+          field.type === "checkbox" ? (
+            <div key={field.name} className="sm:col-span-2">
+              <Switch
+                id={fieldId(field.name)}
+                name={field.name}
+                label={field.label}
+                hint={field.hint}
+                defaultChecked={values[field.name] === true}
+              />
+            </div>
+          ) : (
+            <FormField
+              key={field.name}
+              label={field.label}
+              htmlFor={fieldId(field.name)}
+              hint={field.hint}
+              className={field.type === "textarea" ? "sm:col-span-2" : ""}
+            >
+              {renderInput(field)}
+            </FormField>
+          ),
+        )}
       </div>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isSaving}>

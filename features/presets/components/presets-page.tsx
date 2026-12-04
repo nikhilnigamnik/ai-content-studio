@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { connection } from "next/server";
 
+import { LoadingState } from "@/components/common/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
 import { BUILT_IN_PRESETS, CAPTION_STYLE_OPTIONS, DEFAULT_PRESET_ID, TRANSITION_OPTIONS } from "@/config/presets";
 
@@ -70,7 +71,7 @@ export function PresetsPage() {
       title="Style presets"
       description="Pacing, colour grade, transitions, captions and audio mix for each kind of edit. Built-in presets are read-only; duplicate one to make your own."
     >
-      <Suspense fallback={<p className="text-sm text-muted">Loading presets...</p>}>
+      <Suspense fallback={<LoadingState label="Loading presets" />}>
         <PresetGrid />
       </Suspense>
     </PageContainer>

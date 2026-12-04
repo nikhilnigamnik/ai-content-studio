@@ -1,5 +1,8 @@
 export const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".heic"] as const;
 
+// Claude takes images up to 5 MB; it scales anything over 1568 px down anyway
+export const CLAUDE_IMAGE_MAX_SIDE = 1568;
+
 // klein-9b balances quality and price (about $0.015 per image); dev is sharper and slower
 export const FLUX_MODELS = {
   fast: "@cf/black-forest-labs/flux-2-klein-4b",

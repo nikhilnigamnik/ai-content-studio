@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CLAUDE_TASKS } from "@/config/ai";
 import { PLATFORM_RULES, type PlatformId } from "@/config/platforms";
 import { getEdit } from "@/features/edit-plan/service";
-import { currentVersion, getImage } from "@/features/images/service";
+import { claudePreview, getImage } from "@/features/images/service";
 import { getAsset } from "@/features/media/service";
 import { brandVoicePrompt, getSettings } from "@/features/settings/service";
 import { imageBlock, requestStructured, textBlock, type ContentBlock } from "@/lib/claude";
@@ -41,7 +41,13 @@ const copySchema = z.object({
 async function sourceContent(source: PostSource): Promise<ContentBlock[]> {
   if (source.kind === "image") {
     const image = getImage(source.id);
-    return [textBlock(`An image titled "${image.title}".`), await imageBlock(currentVersion(image).path)];
+    const lines = [
+      `An image titled "${image.title}".`,
+      image.insights && `Summary: ${image.insights.summary}`,
+      image.insights && `Mood: ${image.insights.mood.join(", ")}`,
+      image.insights && `Subjects: ${image.insights.subjects.join(", ")}`,
+    ];
+    return [textBlock(lines.filter(Boolean).join("\n")), await imageBlock(await claudePreview(image))];
   }
   const edit = getEdit(source.id);
   const asset = getAsset(edit.assetId);

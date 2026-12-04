@@ -1,12 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { ROUTES } from "@/config/routes";
 import { enqueueJob } from "@/features/jobs/service";
 import { toResult } from "@/lib/action-result";
 import type { ActionResult } from "@/types/common";
 
+import { requestImageInsights } from "./insights";
 import { imageOperationSchema, type ImageOperation } from "./schema";
 import { deleteImage, getImage, importImagePath, revertImage, updateImage } from "./service";
 
@@ -41,6 +44,12 @@ export async function revertImageAction(imageId: string): Promise<ActionResult> 
 
 export async function deleteImageAction(imageId: string): Promise<ActionResult> {
   const result = await toResult(() => deleteImage(idSchema.parse(imageId)));
+  if (!result.success) return { success: false, error: result.error };
+  redirect(ROUTES.images);
+}
+
+export async function analyseImageAction(imageId: string): Promise<ActionResult> {
+  const result = await toResult(() => requestImageInsights(idSchema.parse(imageId)));
   refresh();
   return { success: result.success, error: result.error };
 }

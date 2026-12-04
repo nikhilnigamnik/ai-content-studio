@@ -4,10 +4,11 @@ import path from "node:path";
 
 import { desc, eq } from "drizzle-orm";
 
-import { IMAGE_EXTENSIONS } from "@/config/images";
+import { CLAUDE_IMAGE_MAX_SIDE, IMAGE_EXTENSIONS } from "@/config/images";
 import { DATA_PATHS } from "@/config/paths";
 import { db } from "@/lib/db";
 import { images, type ImageRow } from "@/lib/db-schema-platform";
+import { fileExists } from "@/lib/files";
 import { runCommand } from "@/lib/process";
 
 import type { ImageVersion } from "./types";
@@ -75,15 +76,31 @@ export async function importImage(sourcePath: string, title?: string): Promise<s
   return id;
 }
 
+function previewPath(versionId: string): string {
+  return path.join(DATA_PATHS.work, "images", `${versionId}.jpg`);
+}
+
+// A small JPEG of the current version for Claude; full-size PNGs can pass Claude's 5 MB image limit
+export async function claudePreview(image: ImageRow): Promise<string> {
+  const version = currentVersion(image);
+  const preview = previewPath(version.id);
+  if (await fileExists(preview)) return preview;
+  await fs.mkdir(path.dirname(preview), { recursive: true });
+  await runCommand(SIPS, ["-Z", String(CLAUDE_IMAGE_MAX_SIDE), "-s", "format", "jpeg", "-s", "formatOptions", "85", version.path, "--out", preview]);
+  return preview;
+}
+
 export async function revertImage(imageId: string): Promise<void> {
   const image = getImage(imageId);
   if (image.versions.length < 2) throw new Error("This is the original version");
   const removed = image.versions.at(-1);
   updateImage(imageId, { versions: image.versions.slice(0, -1) });
-  if (removed) await fs.rm(removed.path, { force: true });
+  if (removed) await Promise.all([fs.rm(removed.path, { force: true }), fs.rm(previewPath(removed.id), { force: true })]);
 }
 
 export async function deleteImage(imageId: string): Promise<void> {
+  const image = getImage(imageId);
+  await Promise.all(image.versions.map((version) => fs.rm(previewPath(version.id), { force: true })));
   await fs.rm(imageDir(imageId), { recursive: true, force: true });
   db.delete(images).where(eq(images.id, imageId)).run();
 }

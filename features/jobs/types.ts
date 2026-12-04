@@ -14,6 +14,7 @@ export interface JobPayloads {
   publish: { postId: string };
   thumbnails: { editId: string; thumbnailId?: string; shouldEnhance?: boolean };
   imageEdit: { imageId: string; operation: ImageOperation };
+  imageInsights: { imageId: string };
   adPlan: { campaignId: string };
   adCreate: { campaignId: string };
   adSync: { campaignId?: string };

@@ -5,6 +5,7 @@ import { AD_PLATFORMS } from "@/config/ads";
 import type { AdPlan } from "@/features/ads/schema";
 import type { AdRecommendation, AdRemoteIds, AdStats } from "@/features/ads/types";
 import type { ImageVersion } from "@/features/images/types";
+import type { ContentInsight } from "@/features/insights/schema";
 import type { PostStats } from "@/features/publishing/types";
 import type { TemplateComponent } from "@/features/whatsapp/types";
 
@@ -24,6 +25,9 @@ export const images = sqliteTable("images", {
   versions: text("versions", { mode: "json" }).$type<ImageVersion[]>().notNull(),
   status: text("status", { enum: ["ready", "processing", "failed"] }).notNull().default("ready"),
   error: text("error"),
+  insights: text("insights", { mode: "json" }).$type<ContentInsight>(),
+  isAnalysing: integer("is_analysing", { mode: "boolean" }).notNull().default(false),
+  insightsError: text("insights_error"),
   createdAt,
   updatedAt,
 });

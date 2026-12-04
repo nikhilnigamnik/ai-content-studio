@@ -1,7 +1,7 @@
 import { AD_PLATFORM_PROMPTS } from "@/config/ads";
 import { CLAUDE_TASKS } from "@/config/ai";
 import { getEdit } from "@/features/edit-plan/service";
-import { currentVersion, getImage } from "@/features/images/service";
+import { claudePreview, getImage } from "@/features/images/service";
 import { getAsset } from "@/features/media/service";
 import { brandVoicePrompt, getSettings } from "@/features/settings/service";
 import { listThumbnails } from "@/features/thumbnails/service";
@@ -22,7 +22,7 @@ Rules:
 async function creativeBlocks(editId: string | null, imageId: string | null): Promise<ContentBlock[]> {
   if (imageId) {
     const image = getImage(imageId);
-    return [textBlock(`Creative: image "${image.title}"`), await imageBlock(currentVersion(image).path)];
+    return [textBlock([`Creative: image "${image.title}"`, image.insights?.summary].filter(Boolean).join("\n")), await imageBlock(await claudePreview(image))];
   }
   if (!editId) return [textBlock("No creative chosen yet; write copy that works with a short event video.")];
   const edit = getEdit(editId);

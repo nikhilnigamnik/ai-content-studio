@@ -6,6 +6,7 @@ import { updateCampaign } from "@/features/ads/service";
 import { handleAnalyze } from "@/features/analysis/handlers";
 import { handlePlan, updateEdit } from "@/features/edit-plan/service";
 import { handleImageEdit } from "@/features/images/editor";
+import { handleImageInsights, markImageInsightsFailed } from "@/features/images/insights";
 import { imageOperationSchema } from "@/features/images/schema";
 import { updateImage } from "@/features/images/service";
 import { handleInsights } from "@/features/insights/service";
@@ -32,6 +33,7 @@ const postPayload = z.object({ postId: z.string() });
 const campaignPayload = z.object({ campaignId: z.string() });
 const thumbnailPayload = z.object({ editId: z.string(), thumbnailId: z.string().optional(), shouldEnhance: z.boolean().optional() });
 const imagePayload = z.object({ imageId: z.string(), operation: imageOperationSchema });
+const imageIdPayload = z.object({ imageId: z.string() });
 const syncPayload = z.object({ campaignId: z.string().optional() });
 
 interface JobHandler {
@@ -85,6 +87,10 @@ export const JOB_HANDLERS: Record<JobType, JobHandler> = {
       return handleImageEdit(imageId, operation);
     },
     onFinalFailure: (payload, error) => updateImage(imagePayload.parse(payload).imageId, { status: "failed", error }),
+  },
+  imageInsights: {
+    run: (payload) => handleImageInsights(imageIdPayload.parse(payload).imageId),
+    onFinalFailure: (payload, error) => markImageInsightsFailed(imageIdPayload.parse(payload).imageId, error),
   },
   adPlan: {
     run: (payload) => handleAdPlan(campaignPayload.parse(payload).campaignId),

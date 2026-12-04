@@ -1,5 +1,7 @@
+import { EmptyState } from "@/components/common/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { NewEditForm } from "@/features/edit-plan/components/new-edit-form";
+import { reanalyseAction } from "@/features/insights/actions";
 import { InsightsPanel } from "@/features/insights/components/insights-panel";
 import type { MediaAsset, MusicTrack } from "@/lib/db-schema";
 import { formatBytes, formatDuration } from "@/lib/format";
@@ -17,7 +19,7 @@ interface MediaLibraryProps {
 
 export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibraryProps) {
   if (assets.length === 0) {
-    return <p className="text-sm text-neutral-500">No videos yet. Import a path or drop files into the inbox.</p>;
+    return <EmptyState title="No videos yet" description="Paste a file or folder path above, or drop files into the inbox folder." />;
   }
 
   const musicOptions = musicTracks.map((track) => ({ value: track.id, label: track.title }));
@@ -25,11 +27,11 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
   return (
     <ul className="space-y-3">
       {assets.map((asset) => (
-        <li key={asset.id} className="space-y-3 rounded-lg border border-neutral-800 p-4">
+        <li key={asset.id} className="space-y-3 rounded-lg border border-line p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="truncate font-medium">{asset.fileName}</p>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-muted">
                 {formatDuration(asset.durationSec)} · {asset.width && asset.height ? `${asset.width}x${asset.height}` : "-"} ·{" "}
                 {formatBytes(asset.sizeBytes)}
                 {asset.analysis &&
@@ -42,7 +44,13 @@ export function MediaLibrary({ assets, musicTracks, presetOptions }: MediaLibrar
           </div>
           {asset.error && <p className="text-sm text-red-400">{asset.error}</p>}
           {asset.status === "ready" && (
-            <InsightsPanel assetId={asset.id} insights={asset.insights} musicId={asset.musicId} error={asset.insightsError} />
+            <InsightsPanel
+              insights={asset.insights}
+              musicId={asset.musicId}
+              error={asset.insightsError}
+              isWorking={!asset.insights && !asset.insightsError}
+              analyse={reanalyseAction.bind(null, asset.id)}
+            />
           )}
           {asset.status === "ready" && <NewEditForm assetId={asset.id} presetOptions={presetOptions} musicOptions={musicOptions} />}
           <AssetActions

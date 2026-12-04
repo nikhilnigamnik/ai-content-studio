@@ -7,11 +7,12 @@ import { connection } from "next/server";
 import { ActionButton } from "@/components/common/action-button";
 import { AutoRefresh } from "@/components/common/auto-refresh";
 import { ROUTES } from "@/config/routes";
+import { InsightsPanel } from "@/features/insights/components/insights-panel";
 import { PublishPanel } from "@/features/publishing/components/publish-panel";
 import { getSettings } from "@/features/settings/service";
 import { formatAgo } from "@/lib/format";
 
-import { deleteImageAction, revertImageAction } from "../actions";
+import { analyseImageAction, deleteImageAction, revertImageAction } from "../actions";
 import { currentVersion, getImage } from "../service";
 import { ImageTools } from "./image-tools";
 
@@ -36,10 +37,10 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
 
   return (
     <div className="space-y-8">
-      <AutoRefresh isActive={isBusy} />
+      <AutoRefresh isActive={isBusy || image.isAnalysing} />
       <header>
         <h1 className="text-xl font-semibold">{image.title}</h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-muted">
           {version.operation === "original" ? "Original" : `Latest: ${version.operation}`} · {formatAgo(image.updatedAt)}
         </p>
       </header>
@@ -50,7 +51,7 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
           {image.error && <p className="text-sm text-red-400">{image.error}</p>}
           <ol className="flex gap-2 overflow-x-auto">
             {image.versions.map((item, index) => (
-              <li key={item.id} className="w-24 shrink-0 space-y-1 text-xs text-neutral-500" title={item.prompt ?? item.operation}>
+              <li key={item.id} className="w-24 shrink-0 space-y-1 text-xs text-muted" title={item.prompt ?? item.operation}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- local files served by our own route */}
                 <img src={ROUTES.imageFile(image.id, item.id)} alt={`Version ${index + 1}`} className={`aspect-square w-24 rounded object-cover ${item.id === version.id ? "ring-2 ring-white" : ""}`} />
                 <p className="truncate">{item.operation}</p>
@@ -67,7 +68,16 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
             />
           </div>
         </div>
-        <ImageTools imageId={image.id} isBusy={isBusy} brandColor={getSettings("brandKit").primaryColor} />
+        <div className="space-y-4">
+          <InsightsPanel
+            insights={image.insights}
+            error={image.insightsError}
+            isWorking={image.isAnalysing}
+            isDefaultOpen={Boolean(image.insights)}
+            analyse={analyseImageAction.bind(null, image.id)}
+          />
+          <ImageTools imageId={image.id} isBusy={isBusy} brandColor={getSettings("brandKit").primaryColor} />
+        </div>
       </div>
       <PublishPanel source={{ kind: "image", id: image.id }} />
     </div>
@@ -76,11 +86,11 @@ async function ImageDetail({ params }: ImageDetailPageProps) {
 
 export function ImageDetailPage({ params }: ImageDetailPageProps) {
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
-      <Link href={ROUTES.images} className="text-sm text-neutral-400 hover:text-neutral-200">
+    <main className="mx-auto w-full max-w-6xl space-y-8 px-8 py-8">
+      <Link href={ROUTES.images} className="text-sm text-secondary hover:text-fg">
         Back to images
       </Link>
-      <Suspense fallback={<p className="text-sm text-neutral-500">Loading image...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading image...</p>}>
         <ImageDetail params={params} />
       </Suspense>
     </main>

@@ -18,7 +18,7 @@ import { env } from "@/lib/env";
 import { CommandError, runCommand } from "@/lib/process";
 
 import { interpretedEditSchema, type ImageOperation, type InterpretedEdit } from "./schema";
-import { addVersion, currentVersion, getImage, imageDir, imageSize, newVersionPath, updateImage } from "./service";
+import { addVersion, claudePreview, currentVersion, getImage, imageDir, imageSize, newVersionPath, updateImage } from "./service";
 import { runFlux } from "./workers-ai";
 
 const REMOVE_BG_BINARY = path.resolve("bin/remove-bg");
@@ -168,7 +168,7 @@ async function apply(imageId: string, sourcePath: string, operation: ImageOperat
     case "adjust":
       return { output: await adjust(imageId, sourcePath, operation), prompt: null };
     case "instruction": {
-      const interpreted = await interpretInstruction(sourcePath, operation.text);
+      const interpreted = await interpretInstruction(await claudePreview(getImage(imageId)), operation.text);
       const result = await apply(imageId, sourcePath, toOperation(interpreted));
       return { output: result.output, prompt: `${operation.text} (${interpreted.explanation})` };
     }

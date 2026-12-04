@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
@@ -57,7 +57,7 @@ export function ImageTools({ imageId, isBusy, brandColor }: ImageToolsProps) {
                 <Button type="button" disabled={isDisabled || instruction.trim().length < 3} onClick={() => run({ type: "instruction", text: instruction })}>
                   Edit with AI
                 </Button>
-                <p className="text-xs text-neutral-500">Claude turns this into the right tool. AI edits use Cloudflare Workers AI (about $0.015 each).</p>
+                <p className="text-xs text-muted">Claude turns this into the right tool. AI edits use Cloudflare Workers AI (about $0.015 each).</p>
               </>,
             ),
           },
@@ -134,10 +134,10 @@ export function ImageTools({ imageId, isBusy, brandColor }: ImageToolsProps) {
               <>
                 <Select ariaLabel="Format" options={FORMAT_OPTIONS} value={exportFormat} onValueChange={(value) => setExportFormat(value as SocialImageFormatId)} />
                 <div className="flex gap-2">
-                  <a href={ROUTES.imageExport(imageId, exportFormat, "crop")} className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-neutral-950 hover:bg-neutral-200">
+                  <a href={ROUTES.imageExport(imageId, exportFormat, "crop")} className={buttonClasses()}>
                     Download (crop to fill)
                   </a>
-                  <a href={ROUTES.imageExport(imageId, exportFormat, "blur")} className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm hover:bg-neutral-800">
+                  <a href={ROUTES.imageExport(imageId, exportFormat, "blur")} className={buttonClasses("secondary")}>
                     Download (fit with blur)
                   </a>
                 </div>

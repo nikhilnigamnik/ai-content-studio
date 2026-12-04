@@ -9,6 +9,7 @@ export const JOB_TYPES = [
   "publish",
   "thumbnails",
   "imageEdit",
+  "imageInsights",
   "adPlan",
   "adCreate",
   "adSync",

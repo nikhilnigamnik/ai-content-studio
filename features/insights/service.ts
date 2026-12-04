@@ -39,7 +39,10 @@ export async function analyseImage(imagePath: string, note: string): Promise<Con
     task: CLAUDE_TASKS.contentAnalysis,
     label: "image analysis",
     system: INSIGHT_SYSTEM_PROMPT,
-    content: [textBlock(`${note}\n\nBrand:\n${brandVoicePrompt()}\nFor a still image, use 0 for every key moment time.`), await imageBlock(imagePath)],
+    content: [
+      textBlock(`${note}\n\nBrand:\n${brandVoicePrompt()}\n\nThis is a still image, not footage: leave key moments empty.`),
+      await imageBlock(imagePath),
+    ],
     schema: contentInsightSchema,
   });
 }

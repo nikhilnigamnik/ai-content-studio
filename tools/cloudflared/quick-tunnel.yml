@@ -1,0 +1,5 @@
+# Used by `pnpm tunnel`. Passing this file keeps cloudflared from reading ~/.cloudflared/config.yml,
+# whose ingress rules would otherwise answer every quick tunnel request with 404.
+no-autoupdate: true
+# QUIC (UDP/7844) is blocked on some networks; HTTP/2 over TCP/443 works everywhere
+protocol: http2

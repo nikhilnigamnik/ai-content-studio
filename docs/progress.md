@@ -69,6 +69,7 @@ Verified:
 - Events, live in the running app with real Claude calls: three clips (one silent, one portrait) imported with recording times; an event pack for Reels and LinkedIn planned shots from all three clips with cuts and crossfades, rendered at 1080x1920 and 1080x1350 with sound and captions on the right shots (13.03 s output for a 13.026 s plan), made 3 thumbnails each and drafts proposed for 18:30 on consecutive days; removing a shot and re-rendering gave 9.03 s and no duplicate drafts; removing a clip from the library removed only the edit that used it. 137 tests, typecheck, lint, production build
 - Fixed during that check: deleting an edit left its unsent drafts behind with no video
 - Jobs that fail because a setting, credential or published post is missing now fail at once instead of retrying 3 times (`PermanentJobError`)
+- Remote access (`docs/decisions/2026-12-16-remote-access.md`): `pnpm tunnel` runs a Cloudflare quick tunnel; through it the whole dashboard needs a shared password set in Settings (Keychain), with a 30-day signed session cookie, Server Actions refused without a session and password attempts rate limited. Verified with tunnel-style requests against a production build; the quick tunnel itself could not be tested end to end because trycloudflare.com did not publish new addresses that day (NXDOMAIN, error 1016)
 
 Not yet verified (needs real accounts or footage):
 - Events with real phone footage: many clips, variable frame rates, mixed rotations, long files

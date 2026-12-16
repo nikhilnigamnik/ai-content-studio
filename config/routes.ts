@@ -1,5 +1,7 @@
 export const ROUTES = {
   home: "/",
+  login: "/login",
+  remoteLogin: "/api/remote/login",
   presets: "/presets",
   publish: "/publish",
   calendar: "/publish/calendar",

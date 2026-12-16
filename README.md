@@ -118,14 +118,17 @@ Everything is in Settings > Connections. Credentials are stored in the macOS Key
 - **Threads:** paste a long-lived Threads token. Studio refreshes it automatically.
 - **Cloudflare Workers AI** (AI image edits, about $0.015 each): enter your account ID and an API token with the Workers AI permission.
 
-### Public URL (optional)
+### Public URL and remote access (optional)
 
-Three features need the internet to reach this Mac: Threads posts, single-image Instagram posts and WhatsApp delivery tracking.
+A tunnel gives this Mac a public HTTPS address. Three features need one: Threads posts, single-image Instagram posts and WhatsApp delivery tracking. It also lets you use the dashboard from other devices.
 
-1. Run a Cloudflare Tunnel to `http://127.0.0.1:3000`.
-2. Put its HTTPS URL in Settings > Public URL.
+1. Start Studio, then run `pnpm tunnel` in a second terminal. It prints an address like `https://word-word-word.trycloudflare.com`.
+2. Put that address in Settings > Public URL.
+3. To use the dashboard from other devices, set a dashboard password (at least 12 characters) in the same section.
 
-Through the tunnel, Studio only answers two paths: `/api/public/` (signed media links that expire) and `/api/webhooks/`. The dashboard returns 404 there.
+Through the tunnel, signed media links (`/api/public/`) and webhooks (`/api/webhooks/`) are public. Every other page asks for the dashboard password and keeps you signed in for 30 days. Changing the password signs everyone out. Without a password, the dashboard stays closed to the tunnel. Anyone with the password can do everything you can, including publishing and ad spend.
+
+The quick tunnel gets a new address each time it starts, so update the Public URL (and the WhatsApp webhook) after a restart.
 
 For WhatsApp, set up the webhook in the Meta app:
 

@@ -6,6 +6,7 @@ import { formatISO } from "date-fns";
 
 import { DEMAND_GEN_LOGO_MAX_BYTES, DEMAND_GEN_LOGO_SIZE, DEMAND_GEN_TEXT } from "@/config/ads";
 import { DATA_PATHS } from "@/config/paths";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { getSettings } from "@/features/settings/service";
 import { db } from "@/lib/db";
 import { posts, type AdCampaign } from "@/lib/db-schema-platform";
@@ -49,7 +50,7 @@ export async function squareLogo(logoPath: string, campaignId: string): Promise<
 
 function businessName(): string {
   const name = getSettings("brandVoice").businessName.trim();
-  if (!name) throw new Error("Add the business name in Settings > Brand voice");
+  if (!name) throw new PermanentJobError("Add the business name in Settings > Brand voice");
   const { max } = DEMAND_GEN_TEXT.businessName;
   if (name.length > max) throw new Error(`Google allows ${max} characters for the business name. Shorten it in Settings > Brand voice.`);
   return name;
@@ -63,7 +64,7 @@ export async function createDemandGenCampaign(campaign: AdCampaign): Promise<AdR
   const videoId = youtubeVideoIdForEdit(campaign.editId);
   if (!videoId) throw new Error("Publish this edit to YouTube first. Google plays the ad from the YouTube video.");
   const logoPath = getSettings("brandKit").logoPath;
-  if (!logoPath || !(await fileExists(logoPath))) throw new Error("Add a logo file in Settings > Brand kit. Google requires one for video ads.");
+  if (!logoPath || !(await fileExists(logoPath))) throw new PermanentJobError("Add a logo file in Settings > Brand kit. Google requires one for video ads.");
   const name = businessName();
 
   const cid = customerId();

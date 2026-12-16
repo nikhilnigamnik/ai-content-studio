@@ -1,4 +1,5 @@
 import { KEYCHAIN_SERVICE, SECURITY_CLI } from "@/config/security";
+import { PermanentJobError } from "@/features/jobs/errors";
 
 import { CommandError, runCommand } from "./process";
 
@@ -35,7 +36,7 @@ export async function getSecret(key: string): Promise<string | null> {
 
 export async function requireSecret(key: string, description: string): Promise<string> {
   const value = await getSecret(key);
-  if (!value) throw new Error(`${description} is not set. Add it in Settings.`);
+  if (!value) throw new PermanentJobError(`${description} is not set. Add it in Settings.`);
   return value;
 }
 

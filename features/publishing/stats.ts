@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { CLAUDE_TASKS } from "@/config/ai";
 import { STATS_REFRESH_WINDOW_DAYS } from "@/config/platforms";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { brandVoicePrompt, getSettings, saveSettings } from "@/features/settings/service";
 import { requestStructured, textBlock } from "@/lib/claude";
 import { createLogger } from "@/lib/logger";
@@ -38,7 +39,7 @@ export type PerformanceReport = z.infer<typeof reportSchema> & { createdAt: stri
 
 export async function handlePerformanceReport(): Promise<void> {
   const published = listPosts(["published"]).filter((post) => post.stats);
-  if (published.length === 0) throw new Error("No published posts with stats yet. Refresh stats after posting.");
+  if (published.length === 0) throw new PermanentJobError("No published posts with stats yet. Refresh stats after posting.");
   const rows = published.slice(0, 60).map((post) =>
     JSON.stringify({
       platform: post.platform,

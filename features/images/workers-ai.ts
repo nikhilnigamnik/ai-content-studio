@@ -6,6 +6,7 @@ import { FLUX_INPUT_MAX_SIDE } from "@/config/images";
 import { CLOUDFLARE_API_BASE } from "@/config/integrations";
 import { SECRET_KEYS } from "@/config/settings-fields";
 import { apiFetch, setConnection } from "@/features/connections/service";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { getSettings } from "@/features/settings/service";
 import { megapixels } from "@/features/usage/cost";
 import { recordImageUsage } from "@/features/usage/service";
@@ -18,7 +19,7 @@ interface Credentials {
 
 async function credentials(): Promise<Credentials> {
   const accountId = getSettings("integrations").cloudflare.accountId;
-  if (!accountId) throw new Error("Add the Cloudflare account ID in Settings > Connections");
+  if (!accountId) throw new PermanentJobError("Add the Cloudflare account ID in Settings > Connections");
   return { accountId, token: await requireSecret(SECRET_KEYS.cloudflareApiToken, "Cloudflare API token") };
 }
 

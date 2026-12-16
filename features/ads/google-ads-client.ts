@@ -3,6 +3,7 @@ import { z } from "zod";
 import { GOOGLE_ADS_API_BASE } from "@/config/integrations";
 import { getGoogleAccessToken } from "@/features/connections/google";
 import { apiFetch } from "@/features/connections/service";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { getSettings } from "@/features/settings/service";
 import type { AdCampaign } from "@/lib/db-schema-platform";
 
@@ -12,7 +13,7 @@ export const MICROS = 1_000_000;
 
 export function customerId(): string {
   const id = getSettings("integrations").google.adsCustomerId.replace(/-/g, "");
-  if (!id) throw new Error("Add the Google Ads customer ID in Settings > Connections");
+  if (!id) throw new PermanentJobError("Add the Google Ads customer ID in Settings > Connections");
   return id;
 }
 

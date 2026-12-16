@@ -37,6 +37,8 @@ export const SECRET_KEYS = {
   acoustidUserKey: "acoustid.user_key",
   whatsappVerifyToken: "whatsapp.verify_token",
   mediaSigningKey: "media.signing_key",
+  remotePassword: "remote.password",
+  remoteSessionKey: "remote.session_key",
 } as const;
 
 export const BRAND_SECTIONS: SettingsSectionDef[] = [
@@ -162,6 +164,13 @@ export const CONNECTION_SECTIONS: SettingsSectionDef[] = [
     settingsKey: "integrations",
     fields: [
       { name: "publicBaseUrl", label: "Public base URL", type: "text", placeholder: "https://studio.example.com" },
+      {
+        name: "remotePassword",
+        label: "Dashboard password for the public URL",
+        type: "secret",
+        secretKey: SECRET_KEYS.remotePassword,
+        hint: "Anyone with this password can use the whole dashboard through the tunnel. At least 12 characters. Changing it signs everyone out.",
+      },
       { name: "whatsappVerifyToken", label: "WhatsApp webhook verify token", type: "secret", secretKey: SECRET_KEYS.whatsappVerifyToken },
       { name: "acoustidApiKey", label: "AcoustID application key (music identification)", type: "secret", secretKey: SECRET_KEYS.acoustidApiKey },
       { name: "acoustidUserKey", label: "AcoustID user key", type: "secret", secretKey: SECRET_KEYS.acoustidUserKey },

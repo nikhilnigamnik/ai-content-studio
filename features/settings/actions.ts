@@ -2,7 +2,8 @@
 
 import { refresh } from "next/cache";
 
-import { ALL_SETTINGS_SECTIONS } from "@/config/settings-fields";
+import { REMOTE_PASSWORD_MIN_LENGTH } from "@/config/security";
+import { ALL_SETTINGS_SECTIONS, SECRET_KEYS } from "@/config/settings-fields";
 import { recordAudit } from "@/features/audit/service";
 import { deleteSecret, setSecret } from "@/lib/secrets";
 import type { ActionResult } from "@/types/common";
@@ -26,6 +27,11 @@ export async function saveSettingsSectionAction(
 
   const parsed = SETTINGS_SCHEMAS[section.settingsKey].safeParse(next);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
+
+  const password = String(formData.get("remotePassword") ?? "").trim();
+  if (section.fields.some((field) => field.secretKey === SECRET_KEYS.remotePassword) && password && password.length < REMOTE_PASSWORD_MIN_LENGTH) {
+    return { success: false, error: `Use at least ${REMOTE_PASSWORD_MIN_LENGTH} characters for the dashboard password` };
+  }
 
   try {
     for (const field of section.fields) {

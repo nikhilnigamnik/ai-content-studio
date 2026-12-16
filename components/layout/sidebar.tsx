@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 
 import { ActivityLogIcon, BarChartIcon, CalendarIcon, ChatBubbleIcon, GearIcon, ImageIcon, LayersIcon, MixerHorizontalIcon, PaperPlaneIcon, TargetIcon, VideoIcon } from "@radix-ui/react-icons";
 
-import { NAV_GROUPS } from "@/config/routes";
+import { NAV_GROUPS, ROUTES } from "@/config/routes";
 import { APP_LOCATION_LABEL, APP_NAME } from "@/config/site";
 
 import { CommandMenu } from "./command-menu";
@@ -40,7 +40,9 @@ function activeHref(pathname: string): string | null {
 }
 
 export function Sidebar() {
-  return <SidebarNav pathname={usePathname()} />;
+  const pathname = usePathname();
+  if (pathname === ROUTES.login) return null;
+  return <SidebarNav pathname={pathname} />;
 }
 
 // Also used as the static fallback while the current path streams in

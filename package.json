@@ -16,6 +16,7 @@
     "studio": "next build && node --import tsx scripts/studio.ts",
     "studio:fast": "node --import tsx scripts/studio.ts",
     "data:relocate": "node --env-file-if-exists=.env.local --import tsx scripts/relocate-data.ts",
+    "tunnel": "cloudflared tunnel --config tools/cloudflared/quick-tunnel.yml --url http://127.0.0.1:3000",
     "tools:build": "mkdir -p bin && swiftc -O tools/vision/remove-bg.swift -o bin/remove-bg"
   },
   "dependencies": {

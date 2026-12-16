@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { META_GRAPH_BASE } from "@/config/platforms";
 import { SECRET_KEYS } from "@/config/settings-fields";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { getSettings, saveSettings } from "@/features/settings/service";
 import type { Integrations } from "@/features/settings/schema";
 import { requireSecret } from "@/lib/secrets";
@@ -20,7 +21,7 @@ export function metaSettings(): Integrations["meta"] {
 
 export function requireMetaId(field: keyof Integrations["meta"], label: string): string {
   const value = metaSettings()[field];
-  if (!value) throw new Error(`Add the ${label} in Settings > Connections > Meta`);
+  if (!value) throw new PermanentJobError(`Add the ${label} in Settings > Connections > Meta`);
   return value;
 }
 

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { LINKEDIN_API_BASE, LINKEDIN_API_VERSION } from "@/config/platforms";
 import { SECRET_KEYS } from "@/config/settings-fields";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { getSettings } from "@/features/settings/service";
 import { requireSecret } from "@/lib/secrets";
 
@@ -29,11 +30,11 @@ export async function linkedInHeaders(): Promise<Record<string, string>> {
 export function linkedInAuthor(): string {
   const settings = getSettings("integrations").linkedin;
   if (settings.postAs === "organization") {
-    if (!settings.organizationUrn) throw new Error("Add the LinkedIn company page URN in Settings");
+    if (!settings.organizationUrn) throw new PermanentJobError("Add the LinkedIn company page URN in Settings");
     return settings.organizationUrn;
   }
   const memberUrn = getConnection("linkedin")?.externalId;
-  if (!memberUrn) throw new Error("Connect LinkedIn in Settings first");
+  if (!memberUrn) throw new PermanentJobError("Connect LinkedIn in Settings first");
   return memberUrn;
 }
 

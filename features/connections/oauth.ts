@@ -5,6 +5,7 @@ import { z } from "zod";
 import { LOCAL_BASE_URL, OAUTH_CONFIG, LINKEDIN_ORGANIZATION_SCOPES, type OAuthProvider } from "@/config/integrations";
 import { SECRET_KEYS } from "@/config/settings-fields";
 import { ROUTES } from "@/config/routes";
+import { PermanentJobError } from "@/features/jobs/errors";
 import { getSettings } from "@/features/settings/service";
 import { requireSecret, setSecret } from "@/lib/secrets";
 
@@ -36,7 +37,7 @@ export function redirectUri(provider: OAuthProvider): string {
 
 function clientId(provider: OAuthProvider): string {
   const id = getSettings("integrations")[provider].clientId;
-  if (!id) throw new Error(`Add the ${provider} client ID in Settings first`);
+  if (!id) throw new PermanentJobError(`Add the ${provider} client ID in Settings first`);
   return id;
 }
 

@@ -4,6 +4,8 @@ import path from "node:path";
 
 import { vi } from "vitest";
 
+import { PermanentJobError } from "@/features/jobs/errors";
+
 // Call before importing anything that touches the database: each test file gets its own SQLite file
 export function createTempDataDir(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "studio-test-"));
@@ -17,7 +19,7 @@ export function mockKeychain(initial: Record<string, string> = {}): Map<string, 
     getSecret: async (key: string) => store.get(key) ?? null,
     requireSecret: async (key: string, label: string) => {
       const value = store.get(key);
-      if (!value) throw new Error(`Add the ${label} in Settings first`);
+      if (!value) throw new PermanentJobError(`${label} is not set. Add it in Settings.`);
       return value;
     },
     setSecret: async (key: string, value: string) => void store.set(key, value),
